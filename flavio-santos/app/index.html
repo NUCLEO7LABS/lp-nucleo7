@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Escala 5×2 · Ápice</title>
+<meta name="description" content="Monte o quadro ideal e a escala 5×2 da sua empresa em poucos minutos. Método Flávio Santos, Ápice Consultoria.">
+<meta name="theme-color" content="#0d1b2a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0d1b2a;--navy-mid:#162235;--navy-light:#1e3050;--gold:#b8953a;--gold-light:#d4ae5e;--white:#fff;--muted:#8a9ab0;--border:#b8953a33;--subtle:#ffffff14;--ok:#7fc29b;--bad:#e59a7a;
+--serif:"Cormorant Garamond",Georgia,serif;--sans:"Outfit",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--navy);color:var(--white);font-family:var(--sans);font-weight:300;line-height:1.55;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--gold-light)}
+.lim{width:min(1080px,100% - 32px);margin-inline:auto}
+header.topo{border-bottom:1px solid var(--subtle);position:sticky;top:0;z-index:20;background:rgba(13,27,42,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+header.topo .lim{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+.marca{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--white)}
+.marca img{width:38px;height:38px;object-fit:contain}
+.marca b{font-family:var(--serif);font-weight:500;font-size:1.35rem;letter-spacing:.02em;line-height:1}
+.marca small{display:block;font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+.passos-nav{display:flex;gap:6px;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.passos-nav span{padding:6px 10px;border:1px solid transparent}
+.passos-nav span.on{color:var(--gold-light);border-color:var(--border)}
+@media (max-width:720px){.passos-nav{display:none}}
+.titulo{font-family:var(--serif);font-weight:300;font-size:clamp(2.1rem,5vw,3.4rem);line-height:1.08;letter-spacing:-.01em}
+.titulo em{color:var(--gold-light);font-style:italic}
+.eyebrow{font-size:.72rem;letter-spacing:.26em;text-transform:uppercase;color:var(--gold)}
+.intro{padding:56px 0 28px}
+.intro p{color:var(--muted);max-width:40rem;margin-top:14px}
+.cartao{background:var(--navy-mid);border:1px solid var(--subtle);padding:clamp(20px,3.4vw,36px);margin-bottom:20px}
+.cartao h2{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin-bottom:4px}
+.cartao .dica{color:var(--muted);font-size:.9rem;margin-bottom:22px}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.campo{display:grid;gap:6px}
+.campo label,.rot{font-size:.8rem;color:var(--muted);letter-spacing:.02em}
+.campo input,.campo select{background:var(--navy);border:1px solid var(--subtle);padding:12px 12px;font-size:1rem;outline:none;width:100%;border-radius:0}
+.campo input:focus,.campo select:focus{border-color:var(--gold)}
+.dias{display:flex;flex-wrap:wrap;gap:8px}
+.dias label{cursor:pointer}
+.dias input{position:absolute;opacity:0;pointer-events:none}
+.dias span{display:inline-grid;place-items:center;min-width:52px;height:44px;padding:0 12px;border:1px solid var(--subtle);font-size:.9rem;transition:border-color .2s,background .2s}
+.dias input:checked+span{border-color:var(--gold);background:rgba(184,149,58,.14);color:var(--gold-light)}
+.dias input:focus-visible+span{outline:2px solid var(--gold-light)}
+.opcao{display:flex;gap:10px;flex-wrap:wrap}
+.opcao label{cursor:pointer}
+.opcao input{position:absolute;opacity:0;pointer-events:none}
+.opcao span{display:block;padding:12px 16px;border:1px solid var(--subtle);font-size:.92rem}
+.opcao span small{display:block;color:var(--muted);font-size:.76rem}
+.opcao input:checked+span{border-color:var(--gold);background:rgba(184,149,58,.14)}
+.setor{border:1px solid var(--subtle);padding:18px;margin-bottom:14px;background:var(--navy)}
+.setor .cab{display:flex;gap:12px;align-items:end;margin-bottom:14px}
+.setor .cab .campo{flex:1}
+.remover{background:none;border:1px solid var(--subtle);width:44px;height:46px;cursor:pointer;color:var(--muted);flex:none}
+.remover:hover{color:var(--bad);border-color:var(--bad)}
+.alterna{display:flex;align-items:center;gap:10px;font-size:.9rem;cursor:pointer;margin-bottom:14px}
+.alterna input{accent-color:var(--gold);width:18px;height:18px}
+.oculto{display:none!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 26px;border:1px solid var(--gold);background:var(--gold);color:var(--navy);font-weight:500;font-size:.82rem;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;text-decoration:none;transition:background .2s}
+.btn:hover{background:var(--gold-light)}
+.btn.linha{background:transparent;color:var(--gold-light)}
+.btn.linha:hover{background:rgba(184,149,58,.12)}
+.acoes{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0 48px}
+.erro{color:var(--bad);font-size:.9rem;min-height:1.4em;margin-top:-6px;margin-bottom:10px}
+.tela{display:none}.tela.on{display:block;animation:entra .5s ease}
+@keyframes entra{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+/* resultado */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1px;background:var(--subtle);border:1px solid var(--subtle);margin-bottom:20px}
+.kpi{background:var(--navy-mid);padding:22px}
+.kpi b{display:block;font-family:var(--serif);font-weight:300;font-size:2.6rem;line-height:1;color:var(--gold-light)}
+.kpi span{font-size:.82rem;color:var(--muted)}
+.tab{width:100%;border-collapse:collapse;font-size:.9rem}
+.tab th,.tab td{padding:10px 8px;border-bottom:1px solid var(--subtle);text-align:center;white-space:nowrap}
+.tab th{font-weight:500;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.tab td:first-child,.tab th:first-child{text-align:left}
+.tab.custo td{white-space:normal}
+.rolagem{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.t-A,.t-B,.t-F,.t-X{display:inline-grid;place-items:center;width:34px;height:28px;font-weight:500}
+.t-A{background:rgba(184,149,58,.22);color:var(--gold-light)}
+.t-B{background:rgba(120,160,220,.18);color:#b9d0f2}
+.t-F{color:var(--muted)}
+.t-X{color:#4f5f75}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.legenda{display:flex;flex-wrap:wrap;gap:18px;margin-top:14px;font-size:.84rem;color:var(--muted)}
+.aviso{border-left:2px solid var(--gold);padding:12px 16px;background:rgba(184,149,58,.07);font-size:.88rem;color:#d6dce5;margin-top:16px}
+.cta{display:grid;grid-template-columns:1.3fr .7fr;gap:24px;align-items:center;background:linear-gradient(135deg,var(--navy-light),var(--navy-mid));border:1px solid var(--border)}
+.cta .preco{font-family:var(--serif);font-size:2.6rem;color:var(--gold-light);line-height:1}
+.cta .preco small{font-family:var(--sans);font-size:.85rem;color:var(--muted)}
+@media (max-width:720px){.cta{grid-template-columns:1fr}}
+.setor-res{margin-top:22px}
+.setor-res h3{font-family:var(--serif);font-weight:500;font-size:1.45rem;margin-bottom:6px}
+.setor-res .meta{font-size:.86rem;color:var(--muted);margin-bottom:10px}
+footer{border-top:1px solid var(--subtle);padding:26px 0 40px;font-size:.78rem;color:var(--muted)}
+@media print{
+  header.topo,.acoes,.cta,footer,.nao-imprime{display:none!important}
+  body{background:#fff;color:#000}
+  .cartao,.kpi,.setor{background:#fff;border-color:#ccc}
+  .kpi b,.titulo em{color:#8a6d1f}
+  .tab th,.tab td{border-color:#ddd;color:#000}
+  .tela{display:none!important}.tela.res{display:block!important}
+}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="lim">
+    <a class="marca" href="../"><img src="../img/apice-logo.png" alt=""><span><b>Escala 5×2</b><small>Ápice · Flávio Santos</small></span></a>
+    <nav class="passos-nav" aria-label="Etapas"><span data-n="0">1 Empresa</span><span data-n="1">2 Setores</span><span data-n="2">3 Resultado</span></nav>
+  </div>
+</header>
+
+<main class="lim">
+  <!-- ETAPA 1 -->
+  <section class="tela on" id="t0">
+    <div class="intro">
+      <span class="eyebrow">Acabou a 6×1. E agora?</span>
+      <h1 class="titulo" style="margin-top:12px">Descubra o <em>quadro ideal</em><br>e a escala da sua empresa.</h1>
+      <p>Responda como sua empresa funciona e de quantas pessoas cada setor precisa ao mesmo tempo. O app calcula a equipe necessária, os turnos, as folgas e o custo, seguindo o método do consultor Flávio Santos.</p>
+    </div>
+    <div class="cartao">
+      <h2>Sua empresa</h2>
+      <p class="dica">Horário em que a empresa precisa estar funcionando, e não o horário que você gostaria.</p>
+      <div class="grade">
+        <div class="campo"><label for="nome">Nome da empresa</label><input id="nome" placeholder="Ex.: Clínica Bem Estar"></div>
+        <div class="campo"><label for="segmento">Segmento</label>
+          <select id="segmento">
+            <option value="clinica">Clínica / saúde</option>
+            <option value="loja">Loja / comércio</option>
+            <option value="restaurante">Restaurante / alimentação</option>
+            <option value="escritorio">Escritório / serviços</option>
+            <option value="outro">Outro</option>
+          </select></div>
+        <div class="campo"><label for="abre">Abre às</label><input id="abre" type="time" value="08:00" step="300"></div>
+        <div class="campo"><label for="fecha">Fecha às</label><input id="fecha" type="time" value="18:00" step="300"></div>
+      </div>
+      <div style="margin-top:20px"><span class="rot">Dias de funcionamento</span>
+        <div class="dias" id="dias" style="margin-top:8px"></div></div>
+      <div style="margin-top:22px"><span class="rot">Jornada semanal</span>
+        <div class="opcao" style="margin-top:8px">
+          <label><input type="radio" name="jornada" value="42" checked><span>42 horas<small>Regra atual (8h24 por dia)</small></span></label>
+          <label><input type="radio" name="jornada" value="40"><span>40 horas<small>A partir de dez/2027 (8h por dia)</small></span></label>
+        </div></div>
+    </div>
+    <div class="cartao">
+      <h2>Custos <span style="font-size:1rem;color:var(--muted)">(opcional)</span></h2>
+      <p class="dica">Para comparar a folha de hoje com a do quadro ideal. Use valores reais da sua folha.</p>
+      <div class="grade">
+        <div class="campo"><label for="custo">Custo médio por colaborador (R$/mês)</label><input id="custo" inputmode="decimal" placeholder="3.000" value="3000"></div>
+        <div class="campo"><label for="receita">Faturamento mensal (R$)</label><input id="receita" inputmode="decimal" placeholder="100.000"></div>
+        <div class="campo"><label for="margem">Margem de contribuição (%)</label><input id="margem" inputmode="decimal" placeholder="30"></div>
+      </div>
+    </div>
+    <p class="erro" id="erro0" role="alert"></p>
+    <div class="acoes"><span></span><button class="btn" data-ir="1">Continuar →</button></div>
+  </section>
+
+  <!-- ETAPA 2 -->
+  <section class="tela" id="t1">
+    <div class="intro">
+      <span class="eyebrow">Etapa 2</span>
+      <h1 class="titulo" style="margin-top:12px">Quantas pessoas cada setor<br>precisa <em>ao mesmo tempo</em>?</h1>
+      <p>Calcule cada setor separado: uma pessoa da recepção não substitui alguém do atendimento. Se existir um horário de pico, informe para o app reforçar só essa faixa.</p>
+    </div>
+    <div id="setores"></div>
+    <button class="btn linha" id="addSetor" style="margin-bottom:24px">+ Adicionar setor</button>
+    <p class="erro" id="erro1" role="alert"></p>
+    <div class="acoes"><button class="btn linha" data-ir="0">← Voltar</button><button class="btn" data-ir="2">Calcular escala →</button></div>
+  </section>
+
+  <!-- RESULTADO -->
+  <section class="tela res" id="t2">
+    <div class="intro">
+      <span class="eyebrow" id="resEmpresa">Resultado</span>
+      <h1 class="titulo" style="margin-top:12px">Seu <em>quadro ideal</em><br>e a jornada sugerida.</h1>
+      <p>Avalie se a escala faz sentido para a sua realidade. Ela é um ponto de partida: confira normas coletivas, jornadas especiais e a cobertura de férias e faltas.</p>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="cartao" id="turnos"></div>
+    <div id="resSetores"></div>
+    <div class="cartao" id="resCusto"></div>
+    <div class="cartao cta">
+      <div>
+        <span class="eyebrow">Quer ajuda para implantar?</span>
+        <h2 style="margin-top:8px">Fale com o consultor Flávio Santos</h2>
+        <p class="dica" style="margin:6px 0 0">Uma hora de consultoria para revisar sua escala, os custos e a melhor forma de contratar, com base nos números reais da sua empresa.</p>
+      </div>
+      <div style="display:grid;gap:12px;justify-items:start">
+        <div class="preco">R$ 250 <small>/ hora</small></div>
+        <a class="btn" id="btnConsultor" href="#" target="_blank" rel="noopener">Agendar consultoria</a>
+      </div>
+    </div>
+    <div class="acoes"><button class="btn linha" data-ir="1">← Ajustar setores</button><button class="btn linha" id="imprimir">Imprimir / salvar PDF</button></div>
+  </section>
+</main>
+<footer><div class="lim">Ferramenta educativa baseada no material “Acabou a 6×1, e agora?” da Ápice Consultoria. Não substitui a análise de normas coletivas, contratos e regras específicas de cada profissão. Seus dados ficam só neste aparelho.</div></footer>
+
+<script>
+const CONFIG = {
+  // WhatsApp do consultor (só números, com DDI e DDD) e/ou link de agenda paga.
+  whatsapp: "5511998138350",
+  agenda: "",
+};
+</script>
+<script>
+(() => {
+"use strict";
+const DIAS = ["SEG","TER","QUA","QUI","SEX","SÁB","DOM"];
+const PADROES = {
+  clinica:[{nome:"Recepção",continuo:true,min:1,pico:1,pi:"10:00",pf:"12:00",atual:2},{nome:"Assistência",continuo:true,min:1,pico:1,pi:"14:00",pf:"16:00",atual:2},{nome:"Administração",continuo:false,horas:42,atual:1}],
+  loja:[{nome:"Vendas",continuo:true,min:2,pico:1,pi:"16:00",pf:"19:00",atual:4},{nome:"Caixa",continuo:true,min:1,pico:0,pi:"",pf:"",atual:2},{nome:"Estoque",continuo:false,horas:42,atual:1}],
+  restaurante:[{nome:"Salão",continuo:true,min:2,pico:2,pi:"11:30",pf:"14:30",atual:4},{nome:"Cozinha",continuo:true,min:2,pico:1,pi:"11:00",pf:"14:00",atual:4},{nome:"Caixa",continuo:true,min:1,pico:0,pi:"",pf:"",atual:1}],
+  escritorio:[{nome:"Atendimento",continuo:true,min:1,pico:1,pi:"09:00",pf:"12:00",atual:2},{nome:"Administrativo",continuo:false,horas:84,atual:2}],
+  outro:[{nome:"Atendimento",continuo:true,min:1,pico:0,pi:"",pf:"",atual:2}],
+};
+const $ = s => document.querySelector(s);
+const min = t => { const [h,m] = String(t||"").split(":").map(Number); return Number.isFinite(h) ? h*60 + (m||0) : NaN; };
+const hhmm = m => `${String(Math.floor(m/60)).padStart(2,"0")}h${String(Math.round(m%60)).padStart(2,"0")}`;
+const num = v => { const n = Number(String(v||"").replace(/\./g,"").replace(",",".")); return Number.isFinite(n) ? n : 0; };
+const brl = v => v.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- estado ---------- */
+let estado = carregar() || { dias:[1,1,1,1,1,0,0], setores: PADROES.clinica.map(s=>({...s})) };
+function carregar(){ try { return JSON.parse(localStorage.getItem("escala5x2")); } catch { return null; } }
+function salvar(){ try { localStorage.setItem("escala5x2", JSON.stringify(estado)); } catch {} }
+
+/* dias */
+const diasEl = $("#dias");
+DIAS.forEach((d,i) => {
+  const l = document.createElement("label");
+  l.innerHTML = `<input type="checkbox" value="${i}"><span>${d}</span>`;
+  diasEl.appendChild(l);
+});
+["nome","segmento","abre","fecha","custo","receita","margem"].forEach(id => { if (estado[id] != null) $("#"+id).value = estado[id]; });
+if (estado.jornada) document.querySelector(`input[name=jornada][value="${estado.jornada}"]`).checked = true;
+diasEl.querySelectorAll("input").forEach((c,i) => c.checked = !!estado.dias[i]);
+
+$("#segmento").addEventListener("change", e => {
+  estado.setores = PADROES[e.target.value].map(s=>({...s}));
+  if (e.target.value === "loja" || e.target.value === "restaurante") {
+    diasEl.querySelectorAll("input").forEach((c,i) => c.checked = i < 6);
+    if (e.target.value === "restaurante") { $("#abre").value = "10:00"; $("#fecha").value = "23:00"; }
+    else { $("#abre").value = "09:00"; $("#fecha").value = "20:00"; }
+  }
+  desenharSetores();
+});
+
+/* ---------- setores ---------- */
+function desenharSetores(){
+  const box = $("#setores"); box.textContent = "";
+  estado.setores.forEach((s, i) => {
+    const d = document.createElement("div"); d.className = "setor";
+    d.innerHTML = `
+      <div class="cab"><div class="campo"><label>Setor</label><input data-k="nome"></div>
+        <button class="remover" title="Remover setor" aria-label="Remover setor">✕</button></div>
+      <label class="alterna"><input type="checkbox" data-k="continuo"> Precisa ter alguém durante todo o horário de funcionamento</label>
+      <div class="grade bloco-cont">
+        <div class="campo"><label>Pessoas ao mesmo tempo (mínimo)</label><input data-k="min" type="number" min="0" max="30"></div>
+        <div class="campo"><label>Reforço no pico (+ pessoas)</label><input data-k="pico" type="number" min="0" max="30"></div>
+        <div class="campo"><label>Pico começa</label><input data-k="pi" type="time" step="300"></div>
+        <div class="campo"><label>Pico termina</label><input data-k="pf" type="time" step="300"></div>
+      </div>
+      <div class="grade bloco-horas"><div class="campo"><label>Horas de trabalho por semana que o setor precisa</label><input data-k="horas" type="number" min="0" max="2000"></div></div>
+      <div class="grade" style="margin-top:14px"><div class="campo"><label>Quantas pessoas o setor tem hoje</label><input data-k="atual" type="number" min="0" max="500"></div></div>`;
+    d.querySelectorAll("[data-k]").forEach(inp => {
+      const k = inp.dataset.k;
+      if (inp.type === "checkbox") inp.checked = !!s[k]; else inp.value = s[k] ?? "";
+      inp.addEventListener("input", () => {
+        s[k] = inp.type === "checkbox" ? inp.checked : inp.value;
+        if (k === "continuo") alternar(); salvar();
+      });
+    });
+    const alternar = () => {
+      d.querySelector(".bloco-cont").classList.toggle("oculto", !s.continuo);
+      d.querySelector(".bloco-horas").classList.toggle("oculto", !!s.continuo);
+    };
+    alternar();
+    d.querySelector(".remover").addEventListener("click", () => { estado.setores.splice(i,1); desenharSetores(); salvar(); });
+    box.appendChild(d);
+  });
+}
+$("#addSetor").addEventListener("click", () => { estado.setores.push({nome:"Novo setor",continuo:true,min:1,pico:0,pi:"",pf:"",atual:1}); desenharSetores(); salvar(); });
+desenharSetores();
+
+/* ---------- navegação ---------- */
+let telaAtual = 0;
+function ir(n){
+  if (n > telaAtual) {
+    const msg = n >= 1 && telaAtual === 0 ? validar0() : (n === 2 ? validar1() : "");
+    if (msg) { $("#erro"+telaAtual).textContent = msg; return; }
+  }
+  $("#erro0").textContent = ""; $("#erro1").textContent = "";
+  if (n === 2) calcular();
+  document.querySelectorAll(".tela").forEach((t,i) => t.classList.toggle("on", i === n));
+  document.querySelectorAll(".passos-nav span").forEach((s,i) => s.classList.toggle("on", i === n));
+  telaAtual = n; scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll("[data-ir]").forEach(b => b.addEventListener("click", () => ir(Number(b.dataset.ir))));
+
+function lerEmpresa(){
+  ["nome","segmento","abre","fecha","custo","receita","margem"].forEach(id => estado[id] = $("#"+id).value);
+  estado.jornada = Number(document.querySelector("input[name=jornada]:checked").value);
+  estado.dias = [...diasEl.querySelectorAll("input")].map(c => c.checked ? 1 : 0);
+  salvar();
+}
+function validar0(){
+  lerEmpresa();
+  const a = min(estado.abre), f = min(estado.fecha);
+  if (!Number.isFinite(a) || !Number.isFinite(f)) return "Informe o horário de abertura e fechamento.";
+  if (f <= a) return "O horário de fechamento precisa ser depois da abertura (sem virar a noite).";
+  if (!estado.dias.some(Boolean)) return "Marque pelo menos um dia de funcionamento.";
+  const P = estado.jornada/5*60 + 60;
+  if (f - a > 2*P - 60) return `Abertura acima de ${hhmm(2*P-60)} por dia precisa de um terceiro turno. Fale com o consultor para esse caso.`;
+  return "";
+}
+function validar1(){
+  if (!estado.setores.length) return "Adicione pelo menos um setor.";
+  const a = min(estado.abre), f = min(estado.fecha);
+  for (const s of estado.setores) {
+    if (!String(s.nome||"").trim()) return "Dê um nome para cada setor.";
+    if (s.continuo) {
+      if (num(s.min) + num(s.pico) <= 0) return `Informe quantas pessoas o setor ${s.nome} precisa ao mesmo tempo.`;
+      if (num(s.pico) > 0) {
+        const pi = min(s.pi), pf = min(s.pf);
+        if (!Number.isFinite(pi) || !Number.isFinite(pf) || pf <= pi) return `Confira o horário de pico do setor ${s.nome}.`;
+        if (pi < a || pf > f) return `O pico do setor ${s.nome} precisa estar dentro do horário de funcionamento.`;
+      }
+    } else if (num(s.horas) <= 0) return `Informe as horas semanais do setor ${s.nome}.`;
+  }
+  return "";
+}
+
+/* ---------- motor da escala ---------- */
+function turnos(abre, fecha, jornada){
+  const trab = jornada/5*60;           // 504 min (8h24) ou 480 min (8h)
+  const P = trab + 60;                 // permanência com 1h de almoço
+  const a0 = abre, a1 = abre + P;
+  const b1 = Math.max(fecha, abre + P), b0 = b1 - P;
+  const aL = a0 + 240;                 // almoço do A: 4h após entrar
+  let bL = aL + 60;                    // almoço do B logo depois do A
+  if (bL - b0 < 120 || b1 - (bL + 60) < 120) bL = b0 + 240;
+  return { A:{ini:a0, fim:a1, alm:aL}, B:{ini:b0, fim:b1, alm:bL}, trab, P };
+}
+const trabalhando = (t, s) => t >= s.ini && t < s.fim && !(t >= s.alm && t < s.alm + 60);
+
+function necessidade(s, t){
+  let n = num(s.min);
+  if (num(s.pico) > 0) { const pi = min(s.pi), pf = min(s.pf); if (t >= pi && t < pf) n += num(s.pico); }
+  return n;
+}
+function cobreDia(s, T, nA, nB, abre, fecha){
+  let folgaMin = Infinity;
+  for (let t = abre; t < fecha; t += 6) {
+    const tem = (trabalhando(t,T.A) ? nA : 0) + (trabalhando(t,T.B) ? nB : 0);
+    const f = tem - necessidade(s, t);
+    if (f < 0) return -1;
+    folgaMin = Math.min(folgaMin, f);
+  }
+  return folgaMin;
+}
+function melhorDivisao(s, T, abre, fecha){
+  for (let tot = 1; tot <= 60; tot++) {
+    let melhor = null;
+    for (let nA = 0; nA <= tot; nA++) {
+      const nB = tot - nA, f = cobreDia(s, T, nA, nB, abre, fecha);
+      if (f >= 0) { const eq = -Math.abs(nA - nB); if (!melhor || f > melhor.f || (f === melhor.f && eq > melhor.eq)) melhor = {nA, nB, f, eq}; }
+    }
+    if (melhor) return melhor;
+  }
+  return null;
+}
+/* pessoas por turno e folgas distribuídas em rodízio */
+function montarTurno(n, abertos, inicio, fixo){
+  const o = abertos.length;
+  if (n <= 0) return [];
+  const folgasPorPessoa = Math.max(0, o - 5);
+  const P = folgasPorPessoa && !fixo ? Math.ceil(n*o/5) : n;
+  const pessoas = Array.from({length:P}, () => new Set());
+  let ptr = inicio % Math.max(o,1);
+  for (let p = 0; p < P; p++) for (let k = 0; k < folgasPorPessoa; k++) { pessoas[p].add(abertos[ptr]); ptr = (ptr + 1) % o; }
+  return pessoas;
+}
+
+function calcular(){
+  lerEmpresa();
+  const abre = min(estado.abre), fecha = min(estado.fecha), J = estado.jornada;
+  const T = turnos(abre, fecha, J);
+  const abertos = estado.dias.map((v,i) => v ? i : -1).filter(i => i >= 0);
+  const o = abertos.length;
+  const horasDia = (fecha - abre)/60;
+  const res = [];
+  for (const s of estado.setores) {
+    let linhas = [], nA = 0, nB = 0, horasNec = 0;
+    if (s.continuo) {
+      const d = melhorDivisao(s, T, abre, fecha);
+      nA = d.nA; nB = d.nB;
+      for (let t = abre; t < fecha; t += 6) horasNec += necessidade(s, t) * 6 / 60;
+      horasNec *= o;
+      const pa = montarTurno(nA, abertos, 0), pb = montarTurno(nB, abertos, Math.floor(o/2));
+      pa.forEach(f => linhas.push({ turno:"A", folga:f }));
+      pb.forEach(f => linhas.push({ turno:"B", folga:f }));
+    } else {
+      horasNec = num(s.horas);
+      const P = Math.ceil(horasNec / J);
+      const pa = montarTurno(P, abertos, 1, true);
+      pa.forEach(f => linhas.push({ turno:"A", folga:f }));
+    }
+    // cobertura real por dia
+    const cobertura = abertos.map(dia => {
+      const ca = linhas.filter(l => l.turno === "A" && !l.folga.has(dia)).length;
+      const cb = linhas.filter(l => l.turno === "B" && !l.folga.has(dia)).length;
+      if (!s.continuo) return { dia, ok:true, menor: ca + cb };
+      let menor = Infinity, ok = true;
+      for (let t = abre; t < fecha; t += 6) {
+        const tem = (trabalhando(t,T.A) ? ca : 0) + (trabalhando(t,T.B) ? cb : 0);
+        menor = Math.min(menor, tem); if (tem < necessidade(s,t)) ok = false;
+      }
+      return { dia, ok, menor };
+    });
+    const diasTrab = Math.min(5, o);
+    res.push({ s, linhas, nA, nB, horasNec, disponivel: linhas.length * (T.trab/60) * diasTrab, cobertura, atual: num(s.atual) });
+  }
+  desenhar(res, T, abertos, horasDia);
+}
+
+/* ---------- saída ---------- */
+function desenhar(res, T, abertos, horasDia){
+  const total = res.reduce((a,r) => a + r.linhas.length, 0);
+  const atual = res.reduce((a,r) => a + r.atual, 0);
+  const nec = res.reduce((a,r) => a + r.horasNec, 0);
+  const disp = res.reduce((a,r) => a + r.disponivel, 0);
+  const o = abertos.length, J = estado.jornada;
+  $("#resEmpresa").textContent = estado.nome ? `Resultado · ${estado.nome}` : "Resultado";
+  const dif = total - atual;
+  $("#kpis").innerHTML = `
+    <div class="kpi"><b>${total}</b><span>pessoas no quadro ideal</span></div>
+    <div class="kpi"><b class="${dif>0?"bad":dif<0?"ok":""}">${dif>0?"+":""}${dif}</b><span>em relação à equipe de hoje (${atual})</span></div>
+    <div class="kpi"><b>${Math.round(nec)}h</b><span>horas-pessoa por semana necessárias</span></div>
+    <div class="kpi"><b>${Math.round(disp)}h</b><span>horas disponíveis com o quadro ideal</span></div>`;
+
+  const parcial = o < 5;
+  $("#turnos").innerHTML = `
+    <h2>Turnos sugeridos</h2>
+    <p class="dica">Empresa aberta ${hhmm(min(estado.abre))}–${hhmm(min(estado.fecha))} (${horasDia.toLocaleString("pt-BR")}h por dia), ${o} dia(s) por semana. Jornada de ${J}h: ${hhmm(T.trab)} de trabalho por dia em 5 dias, com 1h de almoço.</p>
+    <div class="rolagem"><table class="tab"><thead><tr><th>Turno</th><th>Entrada</th><th>Almoço</th><th>Saída</th></tr></thead><tbody>
+      <tr><td><span class="t-A">A</span></td><td>${hhmm(T.A.ini)}</td><td>${hhmm(T.A.alm)}–${hhmm(T.A.alm+60)}</td><td>${hhmm(T.A.fim)}</td></tr>
+      <tr><td><span class="t-B">B</span></td><td>${hhmm(T.B.ini)}</td><td>${hhmm(T.B.alm)}–${hhmm(T.B.alm+60)}</td><td>${hhmm(T.B.fim)}</td></tr>
+    </tbody></table></div>
+    <p class="aviso">Os almoços são alternados de propósito: assim o setor não fica vazio quando uma pessoa sai para comer.${T.A.fim > min(estado.fecha) ? " Como o expediente é mais curto que a permanência do turno, parte da jornada fica fora do horário de atendimento (preparação/fechamento)." : ""}${parcial ? " Com menos de 5 dias de funcionamento, cada pessoa trabalha menos que a jornada semanal: avalie contrato parcial." : ""}${estado.dias[6] ? " A empresa abre aos domingos: garanta que cada pessoa tenha folga em pelo menos um domingo no período previsto pela regra da sua categoria." : ""}</p>`;
+
+  const box = $("#resSetores"); box.textContent = "";
+  res.forEach(r => {
+    const c = document.createElement("div"); c.className = "cartao setor-res";
+    const falta = r.linhas.length - r.atual;
+    const situacao = falta > 0 ? `<span class="bad">faltam ${falta}</span>` : falta < 0 ? `<span class="ok">sobram ${-falta}</span>` : `<span class="ok">equipe atual suficiente</span>`;
+    let corpo = "";
+    r.linhas.forEach((l, i) => {
+      corpo += `<tr><td>${esc(r.s.nome)} ${String(i+1).padStart(2,"0")}</td>` + DIAS.map((_,d) => {
+        if (!estado.dias[d]) return `<td><span class="t-F">F</span></td>`;
+        return l.folga.has(d) ? `<td><span class="t-F">F</span></td>` : `<td><span class="t-${l.turno}">${l.turno}</span></td>`;
+      }).join("") + `</tr>`;
+    });
+    const cob = r.s.continuo ? `<tr><td><b style="font-weight:500">Menor cobertura</b></td>` + DIAS.map((_,d) => {
+      const x = r.cobertura.find(k => k.dia === d); if (!x) return "<td>—</td>";
+      return `<td class="${x.ok?"ok":"bad"}">${x.menor} ${x.ok?"✓":"✗"}</td>`;
+    }).join("") + "</tr>" : "";
+    c.innerHTML = `
+      <h3>${esc(r.s.nome)}</h3>
+      <p class="meta">${r.s.continuo
+        ? `Mínimo de ${num(r.s.min)} pessoa(s) o tempo todo${num(r.s.pico)>0 ? `, +${num(r.s.pico)} das ${hhmm(min(r.s.pi))} às ${hhmm(min(r.s.pf))}` : ""}. Por dia: ${r.nA} no turno A e ${r.nB} no turno B.`
+        : `Tarefas programáveis, sem cobertura contínua: ${num(r.s.horas)}h por semana.`}
+        Necessário: ${Math.round(r.horasNec)}h/semana · Disponível: ${Math.round(r.disponivel)}h · Hoje: ${r.atual} pessoa(s) → <b style="font-weight:500">${r.linhas.length} no quadro ideal</b> (${situacao}).</p>
+      <div class="rolagem"><table class="tab"><thead><tr><th>Colaborador</th>${DIAS.map(d=>`<th>${d}</th>`).join("")}</tr></thead><tbody>${corpo}${cob}</tbody></table></div>`;
+    box.appendChild(c);
+  });
+
+  const custo = num(estado.custo), receita = num(estado.receita), margem = num(estado.margem)/100;
+  let html = `<h2>Impacto financeiro</h2><p class="dica">O salário não diminui com a nova jornada. A hora de trabalho fica mais cara (divisor 220 → ${J===42?210:200}, +${J===42?"4,76":"10"}%), mas a folha só aumenta se você contratar, pagar horas extras ou benefícios ligados a horas.</p>`;
+  if (custo > 0) {
+    const fa = atual*custo, fi = total*custo, d = fi - fa;
+    html += `<div class="rolagem"><table class="tab custo"><tbody>
+      <tr><td>Folha estimada hoje (${atual} pessoas)</td><td style="text-align:right">${brl(fa)}</td></tr>
+      <tr><td>Folha com o quadro ideal (${total} pessoas)</td><td style="text-align:right">${brl(fi)}</td></tr>
+      <tr><td><b style="font-weight:500">Diferença por mês</b></td><td style="text-align:right" class="${d>0?"bad":"ok"}">${d>0?"+":""}${brl(d)}</td></tr>
+    </tbody></table></div>`;
+    if (d > 0 && margem > 0) {
+      const precisa = d / margem;
+      html += `<p class="aviso">Com margem de contribuição de ${(margem*100).toLocaleString("pt-BR")}%, o reforço de ${brl(d)} por mês precisa gerar ou preservar <b>${brl(precisa)}</b> em faturamento para se pagar.${receita > 0 ? ` Isso é ${(precisa/receita*100).toLocaleString("pt-BR",{maximumFractionDigits:1})}% do seu faturamento atual.` : ""} Antes de contratar, veja se a reorganização das folgas e dos almoços resolve, e se deixar de contratar não faria você perder clientes.</p>`;
+    } else if (d < 0) {
+      html += `<p class="aviso">O quadro ideal é menor que a equipe atual. Antes de qualquer decisão, confira férias, faltas e tarefas que não entraram no cálculo: a sobra de horas pode estar cobrindo isso.</p>`;
+    }
+  } else html += `<p class="dica">Informe o custo médio por colaborador na etapa 1 para ver a comparação da folha.</p>`;
+  $("#resCusto").innerHTML = html;
+
+  const linhasMsg = res.map(r => `• ${r.s.nome}: hoje ${r.atual}, ideal ${r.linhas.length}`).join("\n");
+  const texto = encodeURIComponent(`Olá, Flávio! Usei o app Escala 5×2${estado.nome ? ` para a ${estado.nome}` : ""} e quero agendar uma consultoria (R$ 250/h).\n\n${linhasMsg}`);
+  $("#btnConsultor").href = CONFIG.agenda || (CONFIG.whatsapp ? `https://wa.me/${CONFIG.whatsapp}?text=${texto}` : "#");
+}
+$("#imprimir").addEventListener("click", () => print());
+})();
+</script>
+</body>
+</html>
