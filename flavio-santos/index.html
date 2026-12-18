@@ -144,6 +144,29 @@ section{position:relative}
 .mini .a{color:var(--gold-light)} .mini .b{color:#b9d0f2}
 @media (max-width:900px){.metodo .lim{grid-template-columns:1fr;gap:20px}.metodo .fixo{position:static}.passo{grid-template-columns:60px 1fr}.passo .n{font-size:2.6rem}}
 
+/* diagnóstico */
+.diag{background:var(--navy-mid);border:1px solid var(--border);padding:30px;display:grid;gap:18px}
+.diag-topo{display:grid;gap:10px;font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.diag-barra{height:2px;background:var(--subtle)}.diag-barra i{display:block;height:100%;width:25%;background:var(--gold);transition:width .5s}
+.etapa{display:none;border:0;gap:18px}.etapa.ativa{display:grid}
+.etapa legend{font-family:var(--serif);font-size:1.9rem;font-weight:400;margin-bottom:18px;padding:0}
+.campo{display:grid;gap:8px;font-size:.85rem;color:var(--tx-2)}.campo small{color:var(--muted)}
+.campo input{background:var(--navy-deep);border:1px solid var(--subtle);color:var(--white);font:inherit;font-size:1rem;padding:.8rem .9rem;outline:0;transition:border-color .3s}
+.campo input:focus{border-color:var(--gold)}
+.duas{display:grid;grid-template-columns:1fr 90px;gap:12px}
+.opcoes{display:flex;flex-wrap:wrap;gap:8px}
+.opcoes button{background:transparent;border:1px solid var(--subtle);color:var(--tx-2);font:inherit;font-size:.88rem;padding:.6rem .9rem;cursor:pointer;transition:border-color .3s,background .3s,color .3s}
+.opcoes button:hover{border-color:var(--gold)}
+.opcoes button.sel{background:var(--gold);border-color:var(--gold);color:var(--navy);font-weight:500}
+.aceite{display:flex;gap:10px;align-items:flex-start;font-size:.82rem;color:var(--muted)}.aceite input{margin-top:.25em;accent-color:var(--gold)}
+.diag-erro{color:#f0a37a;font-size:.85rem;min-height:1.2em}
+.diag-acoes{display:flex;justify-content:space-between;gap:12px}.diag-acoes .btn{padding:.85rem 1.3rem}
+#diag-voltar{visibility:hidden}
+.fim h3{font-family:var(--serif);font-weight:400;font-size:2rem}.fim p{color:var(--tx-2)}
+.selo{justify-self:start;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;border:1px solid var(--gold);color:var(--gold-light);padding:.35rem .7rem}
+.resumo{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:.85rem;border-top:1px solid var(--subtle);padding-top:14px}
+.resumo dt{color:var(--muted)}.resumo dd{color:var(--white)}
+@media (max-width:480px){.diag{padding:22px 18px}.diag-acoes .btn{flex:1}}
 /* app */
 .app{background:linear-gradient(180deg,var(--navy),var(--navy-deep));overflow:hidden}
 .app .lim{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
@@ -225,8 +248,8 @@ footer .lim{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;a
 <header class="barra" id="barra">
   <div class="lim">
     <a href="#topo" class="marca" aria-label="Flávio Santos, início"><img src="img/apice-logo.png" alt="Ápice"><span><b>Flávio Santos</b><small>Consultor empresarial · Ápice</small></span></a>
-    <nav class="menu" aria-label="Seções"><a href="#mudanca">O que mudou</a><a href="#metodo">Método</a><a href="#app">Aplicativo</a><a href="#solucoes">Soluções</a><a href="#sobre">Sobre</a></nav>
-    <a href="app/" class="btn btn-ouro ima">Usar o app</a>
+    <nav class="menu" aria-label="Seções"><a href="#mudanca">O que mudou</a><a href="#metodo">Método</a><a href="#diagnostico">Diagnóstico</a><a href="#solucoes">Soluções</a><a href="#sobre">Sobre</a></nav>
+    <a href="#diagnostico" class="btn btn-ouro ima">Diagnóstico</a>
   </div>
 </header>
 
@@ -244,7 +267,7 @@ footer .lim{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;a
         </h1>
         <p class="sub aparece" style="--atraso:6">A jornada caiu para 42 horas e a equipe ganhou dois dias de folga. Sua empresa continua aberta. Eu te ajudo a <span class="gira" aria-hidden="true"><span class="ativa">organizar a equipe</span><span>manter o atendimento</span><span>proteger o lucro</span></span><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">organizar a equipe, manter o atendimento e proteger o lucro</span>.</p>
         <div class="acoes aparece" style="--atraso:8">
-          <a href="app/" class="btn btn-ouro ima">Montar minha escala</a>
+          <a href="#diagnostico" class="btn btn-ouro ima">Fazer o diagnóstico</a>
           <a href="#mudanca" class="btn btn-linha ima">Entender a mudança →</a>
         </div>
       </div>
@@ -313,34 +336,68 @@ footer .lim{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;a
     </div>
   </section>
 
-  <section class="bloco app" id="app" data-p>
+  <section class="bloco app" id="diagnostico">
     <div class="lim">
       <div class="txt">
-        <span class="eyebrow aparece">Aplicativo Escala 5×2</span>
-        <h2 class="titulo aparece" style="margin-top:18px">O método inteiro,<br><em class="ouro">em poucos minutos</em>.</h2>
-        <p class="aparece">Responda como sua empresa funciona e de quantas pessoas cada setor precisa. O app devolve o quadro ideal, os turnos, a escala da semana com as folgas e o impacto na folha.</p>
+        <span class="eyebrow aparece">Diagnóstico da escala</span>
+        <h2 class="titulo aparece" style="margin-top:18px">Sua empresa está<br><em class="ouro">pronta para a 5×2</em>?</h2>
+        <p class="aparece">Responda quatro perguntas rápidas sobre como sua empresa funciona hoje. Eu analiso o seu caso e retorno pelo WhatsApp com o caminho mais seguro para a mudança.</p>
         <ul>
-          <li class="aparece" style="--atraso:0">Quadro ideal por setor, comparado com sua equipe de hoje</li>
-          <li class="aparece" style="--atraso:1">Turnos com almoços alternados e cobertura conferida</li>
-          <li class="aparece" style="--atraso:2">Escala semanal pronta para imprimir</li>
-          <li class="aparece" style="--atraso:3">Custo da folha e quanto um reforço precisa faturar</li>
+          <li class="aparece" style="--atraso:0">Leva menos de 2 minutos</li>
+          <li class="aparece" style="--atraso:1">Avaliação feita por mim, com os números do seu negócio</li>
+          <li class="aparece" style="--atraso:2">Sem compromisso: você decide o próximo passo</li>
         </ul>
-        <a href="app/" class="btn btn-ouro ima aparece">Abrir o aplicativo</a>
       </div>
-      <div class="tela-app aparece" aria-hidden="true">
-        <div class="janela"><div class="tb"><i></i><i></i><i></i></div>
-          <div class="ct">
-            <div class="kp"><div><b>10</b><span>quadro ideal</span></div><div><b>420h</b><span>disponíveis</span></div><div><b>+0</b><span>contratações</span></div></div>
-            <table class="esc"><thead><tr><th></th><th>SEG</th><th>TER</th><th>QUA</th><th>QUI</th><th>SEX</th><th>SÁB</th></tr></thead><tbody>
-              <tr><td>Recepção 01</td><td class="F">F</td><td><span class="A">A</span></td><td><span class="A">A</span></td><td><span class="A">A</span></td><td><span class="A">A</span></td><td><span class="A">A</span></td></tr>
-              <tr><td>Recepção 02</td><td><span class="B">B</span></td><td><span class="B">B</span></td><td><span class="B">B</span></td><td class="F">F</td><td><span class="B">B</span></td><td><span class="B">B</span></td></tr>
-              <tr><td>Recepção 03</td><td><span class="A">A</span></td><td class="F">F</td><td><span class="A">A</span></td><td><span class="A">A</span></td><td><span class="A">A</span></td><td><span class="A">A</span></td></tr>
-              <tr><td>Recepção 04</td><td><span class="B">B</span></td><td><span class="B">B</span></td><td><span class="B">B</span></td><td><span class="B">B</span></td><td class="F">F</td><td><span class="B">B</span></td></tr>
-              <tr><td>Assistência 01</td><td class="F">F</td><td><span class="A">A</span></td><td><span class="A">A</span></td><td><span class="A">A</span></td><td><span class="A">A</span></td><td><span class="A">A</span></td></tr>
-              <tr><td>Assistência 02</td><td><span class="B">B</span></td><td><span class="B">B</span></td><td><span class="B">B</span></td><td class="F">F</td><td><span class="B">B</span></td><td><span class="B">B</span></td></tr>
-            </tbody></table>
-          </div></div>
-      </div>
+      <form class="diag aparece" id="diag" novalidate>
+        <div class="diag-topo"><span id="diag-passo">Passo 1 de 4</span><div class="diag-barra"><i id="diag-prog"></i></div></div>
+
+        <fieldset class="etapa ativa" data-etapa="1">
+          <legend>Sobre a empresa</legend>
+          <label class="campo">Nome da empresa<input name="empresa" autocomplete="organization" required></label>
+          <div class="campo">Segmento<div class="opcoes" data-nome="segmento">
+            <button type="button">Clínica / saúde</button><button type="button">Restaurante / alimentação</button><button type="button">Comércio / varejo</button><button type="button">Indústria</button><button type="button">Serviços</button><button type="button">Outro</button></div></div>
+          <div class="duas"><label class="campo">Cidade<input name="cidade" autocomplete="address-level2" required></label><label class="campo">UF<input name="uf" maxlength="2" required></label></div>
+        </fieldset>
+
+        <fieldset class="etapa" data-etapa="2">
+          <legend>Equipe e escala</legend>
+          <div class="campo">Quantos funcionários com carteira?<div class="opcoes" data-nome="funcionarios">
+            <button type="button">1 a 9</button><button type="button">10 a 29</button><button type="button">30 a 99</button><button type="button">100 ou mais</button></div></div>
+          <div class="campo">Dias de funcionamento<div class="opcoes" data-nome="dias">
+            <button type="button">Segunda a sexta</button><button type="button">Segunda a sábado</button><button type="button">Todos os dias</button></div></div>
+          <div class="campo">Escala que usa hoje<div class="opcoes" data-nome="escala">
+            <button type="button">6×1</button><button type="button">5×2</button><button type="button">12×36</button><button type="button">Mista / outra</button></div></div>
+        </fieldset>
+
+        <fieldset class="etapa" data-etapa="3">
+          <legend>O que mais preocupa</legend>
+          <div class="campo">Maior preocupação com a mudança<div class="opcoes" data-nome="preocupacao">
+            <button type="button">Aumento do custo da folha</button><button type="button">Montar a nova escala</button><button type="button">Precisar contratar</button><button type="button">Risco trabalhista</button><button type="button">Não sei por onde começar</button></div></div>
+          <div class="campo">Quando precisa resolver?<div class="opcoes" data-nome="prazo">
+            <button type="button">Agora, é urgente</button><button type="button">Nos próximos 30 dias</button><button type="button">Nos próximos 3 meses</button><button type="button">Só estou me informando</button></div></div>
+        </fieldset>
+
+        <fieldset class="etapa" data-etapa="4">
+          <legend>Seu contato</legend>
+          <label class="campo">Seu nome<input name="nome" autocomplete="name" required></label>
+          <div class="campo">Seu papel na empresa<div class="opcoes" data-nome="papel">
+            <button type="button">Dono / sócio</button><button type="button">Gestor / gerente</button><button type="button">RH / DP</button><button type="button">Contador</button></div></div>
+          <label class="campo">WhatsApp<input name="whats" inputmode="tel" autocomplete="tel" placeholder="(11) 99999-9999" required></label>
+          <label class="campo">E-mail <small>(opcional)</small><input name="email" type="email" autocomplete="email"></label>
+          <label class="aceite"><input type="checkbox" name="lgpd"> Autorizo o contato do consultor Flávio Santos sobre este diagnóstico.</label>
+        </fieldset>
+
+        <div class="etapa fim" data-etapa="5">
+          <span class="selo" id="diag-selo"></span>
+          <h3>Pronto, <span id="diag-nome"></span>.</h3>
+          <p id="diag-msg"></p>
+          <dl class="resumo" id="diag-resumo"></dl>
+          <a class="btn btn-ouro ima" id="diag-enviar" target="_blank" rel="noopener" href="#">Enviar para o Flávio no WhatsApp</a>
+        </div>
+
+        <p class="diag-erro" id="diag-erro" role="alert"></p>
+        <div class="diag-acoes"><button type="button" class="btn btn-linha" id="diag-voltar">Voltar</button><button type="button" class="btn btn-ouro" id="diag-avancar">Continuar</button></div>
+      </form>
     </div>
   </section>
 
@@ -353,7 +410,7 @@ footer .lim{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;a
       </div>
       <div class="ofertas">
         <article class="oferta aparece" style="--atraso:0"><span class="tag">Guia prático</span><h3>Acabou a 6×1, e agora?</h3><p>O passo a passo para entender a regra, calcular o tamanho da equipe, montar a escala e avaliar o custo, com três empresas resolvidas como exemplo.</p><a class="btn btn-linha ima" data-wpp="Quero o guia Acabou a 6x1, e agora?" href="#">Quero o guia</a></article>
-        <article class="oferta destaque aparece" style="--atraso:1"><span class="tag">Aplicativo</span><h3>Escala 5×2</h3><p>Prefere não fazer na mão? O app aplica o método e entrega o quadro ideal, a escala e o custo para você avaliar.</p><a class="btn btn-ouro ima" href="app/">Usar o aplicativo</a></article>
+        <article class="oferta destaque aparece" style="--atraso:1"><span class="tag">Diagnóstico</span><h3>Análise da sua escala</h3><p>Conte como sua empresa funciona hoje e receba a minha avaliação do impacto da 5×2 e do melhor caminho para a mudança.</p><a class="btn btn-ouro ima" href="#diagnostico">Fazer o diagnóstico</a></article>
         <article class="oferta aparece" style="--atraso:2"><span class="tag">Consultoria</span><h3>Hora com o consultor</h3><p>Uma conversa para revisar sua escala, seus custos e a melhor forma de contratar, com os números reais da sua empresa.</p><div class="preco">R$ 250 <small>/ hora</small></div><a class="btn btn-linha ima" data-wpp="Quero agendar uma hora de consultoria sobre a escala 5x2." href="#">Agendar</a></article>
       </div>
     </div>
@@ -382,7 +439,7 @@ footer .lim{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;a
         <details class="aparece"><summary>Posso reduzir o salário por causa da jornada menor?</summary><p>Não. A redução da jornada não autoriza reduzir o salário. O que muda é o valor de referência da hora, que fica maior.</p></details>
         <details class="aparece"><summary>Vou ter que contratar mais gente?</summary><p>Nem sempre. Muitas vezes reorganizar entradas, saídas, almoços e folgas resolve. O cálculo mostra quando contratar vale a pena e quando não.</p></details>
         <details class="aparece"><summary>Por que 8 horas e 24 minutos?</summary><p>42 horas divididas por cinco dias dão 8,4 horas. Como 0,4 hora são 24 minutos, cada dia tem 8h24 de trabalho. Não confunda com 8h40.</p></details>
-        <details class="aparece"><summary>O aplicativo substitui a consultoria?</summary><p>O app entrega uma escala sugerida para você avaliar. Normas coletivas, jornadas especiais de algumas profissões e a realidade do seu negócio precisam ser conferidas; é aí que a consultoria ajuda.</p></details>
+        <details class="aparece"><summary>O diagnóstico tem custo?</summary><p>Não. Você responde as perguntas, eu avalio o seu caso e retorno pelo WhatsApp. Se fizer sentido seguir, a consultoria é de R$ 250 por hora.</p></details>
       </div>
     </div>
   </section>
@@ -391,8 +448,8 @@ footer .lim{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;a
     <div class="lim">
       <span class="eyebrow aparece">Próximo passo</span>
       <h2 class="titulo aparece">Organize sua equipe <em class="ouro">antes</em> que o problema apareça.</h2>
-      <p class="aparece">Comece pelo aplicativo e, se quiser, revise o resultado comigo.</p>
-      <div class="acoes aparece"><a href="app/" class="btn btn-ouro ima">Montar minha escala</a><a href="#" data-wpp="Olá, Flávio! Vim pelo site e quero conversar sobre a escala 5x2." class="btn btn-linha ima">Falar com o Flávio</a></div>
+      <p class="aparece">Comece pelo diagnóstico: em 2 minutos eu entendo o seu caso.</p>
+      <div class="acoes aparece"><a href="#diagnostico" class="btn btn-ouro ima">Fazer o diagnóstico</a><a href="#" data-wpp="Olá, Flávio! Vim pelo site e quero conversar sobre a escala 5x2." class="btn btn-linha ima">Falar com o Flávio</a></div>
     </div>
   </section>
 </main>
@@ -414,6 +471,68 @@ const CONFIG = { whatsapp: "5511998138350" };
     a.target = "_blank"; a.rel = "noopener";
   });
 
+
+  // Diagnóstico (qualificação de lead)
+  (() => {
+    const f = document.getElementById("diag"); if (!f) return;
+    const etapas = [...f.querySelectorAll(".etapa")]; let atual = 0; const esc = {};
+    const $ = id => document.getElementById(id);
+    f.querySelectorAll(".opcoes").forEach(g => g.addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      g.querySelectorAll("button").forEach(x => x.classList.toggle("sel", x === b));
+      esc[g.dataset.nome] = b.textContent; $("diag-erro").textContent = "";
+    }));
+    const w = f.elements.whats;
+    w.addEventListener("input", () => {
+      const d = w.value.replace(/\D/g, "").slice(0, 11);
+      w.value = d.length > 6 ? `(${d.slice(0,2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}` : d.length > 2 ? `(${d.slice(0,2)}) ${d.slice(2)}` : d;
+    });
+    f.elements.uf.addEventListener("input", e => e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, ""));
+    const v = n => (f.elements[n]?.value || "").trim();
+    const regras = {
+      1: () => !v("empresa") ? "Informe o nome da empresa." : !esc.segmento ? "Escolha o segmento." : !v("cidade") || v("uf").length !== 2 ? "Informe cidade e UF." : "",
+      2: () => !esc.funcionarios ? "Quantos funcionários?" : !esc.dias ? "Escolha os dias de funcionamento." : !esc.escala ? "Qual escala usa hoje?" : "",
+      3: () => !esc.preocupacao ? "Escolha a maior preocupação." : !esc.prazo ? "Quando precisa resolver?" : "",
+      4: () => !v("nome") ? "Informe seu nome." : !esc.papel ? "Qual seu papel na empresa?" : w.value.replace(/\D/g, "").length < 10 ? "Informe um WhatsApp válido com DDD." : !f.elements.lgpd.checked ? "Marque a autorização de contato." : "",
+    };
+    const mostrar = i => {
+      atual = i; etapas.forEach((e, k) => e.classList.toggle("ativa", k === i));
+      const fim = i === 4;
+      $("diag-passo").textContent = fim ? "Diagnóstico concluído" : `Passo ${i + 1} de 4`;
+      $("diag-prog").style.width = `${Math.min(100, (i + 1) * 25)}%`;
+      $("diag-voltar").style.visibility = i > 0 && !fim ? "visible" : "hidden";
+      $("diag-avancar").style.display = fim ? "none" : "";
+      $("diag-avancar").textContent = i === 3 ? "Ver diagnóstico" : "Continuar";
+      $("diag-erro").textContent = "";
+      if (f.getBoundingClientRect().top < 80) scrollTo({ top: scrollY + f.getBoundingClientRect().top - 90, behavior: "smooth" });
+    };
+    const concluir = () => {
+      let p = { "1 a 9": 1, "10 a 29": 2, "30 a 99": 3, "100 ou mais": 3 }[esc.funcionarios] || 0;
+      p += { "Agora, é urgente": 3, "Nos próximos 30 dias": 2, "Nos próximos 3 meses": 1 }[esc.prazo] || 0;
+      p += esc.escala === "6×1" || esc.escala === "Mista / outra" ? 1 : 0;
+      p += esc.dias !== "Segunda a sexta" ? 1 : 0;
+      p += ["Dono / sócio", "Gestor / gerente"].includes(esc.papel) ? 1 : 0;
+      const nivel = p >= 7 ? "Prioridade alta" : p >= 4 ? "Prioridade média" : "Prioridade inicial";
+      const msg = {
+        "Prioridade alta": "Seu caso pede atenção agora: a mudança mexe na escala e no custo da sua equipe. Envie o resumo e eu retorno para marcarmos uma conversa.",
+        "Prioridade média": "Há ajustes importantes a planejar antes do prazo. Envie o resumo e eu te mostro por onde começar.",
+        "Prioridade inicial": "Seu impacto tende a ser menor, mas vale conferir. Envie o resumo e eu te oriento sobre o essencial.",
+      }[nivel];
+      const linhas = [["Empresa", v("empresa")], ["Segmento", esc.segmento], ["Cidade", `${v("cidade")}/${v("uf")}`], ["Funcionários", esc.funcionarios], ["Funcionamento", esc.dias], ["Escala atual", esc.escala], ["Preocupação", esc.preocupacao], ["Prazo", esc.prazo], ["Contato", `${v("nome")} (${esc.papel})`], ["WhatsApp", w.value], ...(v("email") ? [["E-mail", v("email")]] : [])];
+      $("diag-nome").textContent = v("nome").split(" ")[0];
+      $("diag-selo").textContent = nivel; $("diag-msg").textContent = msg;
+      const dl = $("diag-resumo"); dl.textContent = "";
+      linhas.forEach(([k, val]) => { const dt = document.createElement("dt"); dt.textContent = k; const dd = document.createElement("dd"); dd.textContent = val; dl.append(dt, dd); });
+      const texto = `Olá, Flávio! Fiz o diagnóstico da escala 5x2 no site.\n\n${linhas.map(([k, val]) => `*${k}:* ${val}`).join("\n")}\n\n(${nivel})`;
+      $("diag-enviar").href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(texto)}`;
+      mostrar(4);
+    };
+    $("diag-avancar").addEventListener("click", () => {
+      const erro = regras[atual + 1](); if (erro) { $("diag-erro").textContent = erro; return; }
+      atual === 3 ? concluir() : mostrar(atual + 1);
+    });
+    $("diag-voltar").addEventListener("click", () => mostrar(Math.max(0, atual - 1)));
+  })();
   let i = 0;
   document.querySelectorAll("[data-letras]").forEach(el => {
     const t = el.textContent; el.textContent = ""; el.setAttribute("aria-hidden","true");
