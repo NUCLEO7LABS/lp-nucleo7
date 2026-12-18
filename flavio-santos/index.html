@@ -5,347 +5,639 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Flávio Santos · Escala 5×2 para empresas</title>
 <meta name="description" content="Acabou a 6×1. E agora? Flávio Santos, consultor empresarial da Ápice, ajuda sua empresa a organizar a equipe na escala 5×2 sem perder atendimento nem lucro.">
-<meta name="theme-color" content="#0d1b2a">
+<meta name="theme-color" content="#0e1a1f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#0d1b2a;--navy-deep:#08121d;--navy-mid:#162235;--navy-light:#1e3050;--gold:#b8953a;--gold-light:#d4ae5e;--white:#fff;--tx-2:#c9d2de;--muted:#8a9ab0;--border:#b8953a40;--subtle:#ffffff14;
---grad:linear-gradient(105deg,#8f7128,#b8953a 35%,#ecd49a 55%,#b8953a 75%);
---serif:"Cormorant Garamond",Georgia,serif;--sans:"Outfit",system-ui,sans-serif}
+:root{
+  --esc:#0e1a1f;--esc-2:#12232a;--esc-3:#17303a;--esc-4:#1d3a45;
+  --claro:#f2f3f1;--branco:#fff;--tinta:#13242b;--tinta-2:#4f5f65;--tinta-3:#7d8b90;
+  --ouro:#c9a66b;--ouro-2:#e9d6ab;--ouro-txt:#dcc08d;--ouro-esc:#9a7638;
+  --tx:#e9eef0;--tx-2:#a9b8bd;--tx-3:#7f9298;
+  --linha:rgba(255,255,255,.1);--linha-c:rgba(19,36,43,.1);
+  --grad:linear-gradient(100deg,#c9a66b,#e9d6ab);
+  --serif:"Gilda Display",Georgia,serif;--sans:"Manrope",system-ui,sans-serif;
+  --raio:20px;
+}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
 html.lenis,html.lenis body{height:auto}
 .lenis.lenis-smooth{scroll-behavior:auto!important}
-body{background:var(--navy);color:var(--white);font-family:var(--sans);font-weight:300;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body{background:var(--esc);color:var(--tx);font-family:var(--sans);font-size:1rem;line-height:1.65;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 img{display:block;max-width:100%}
 a{color:inherit;text-decoration:none}
-::selection{background:var(--gold);color:var(--navy)}
-.lim{width:min(1200px,100% - 32px);margin-inline:auto}
-.eyebrow{font-size:.72rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);display:inline-flex;align-items:center;gap:.8em}
-.eyebrow::before{content:"";width:28px;height:1px;background:var(--gold)}
-.ouro{background:var(--grad);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brilho 7s ease-in-out infinite}
-@keyframes brilho{0%,100%{background-position:0 0}50%{background-position:100% 0}}
-h2.titulo{font-family:var(--serif);font-weight:300;font-size:clamp(2.3rem,5.6vw,4.6rem);line-height:1.02;letter-spacing:-.01em}
-h2.titulo em{font-style:italic}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.7rem;padding:1rem 1.8rem;font-weight:500;font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;border:1px solid var(--gold);cursor:pointer;transition:background .3s,color .3s}
-.btn-ouro{background:var(--gold);color:var(--navy)}
-.btn-ouro:hover{background:var(--gold-light)}
-.btn-linha{color:var(--gold-light);background:transparent}
-.btn-linha:hover{background:rgba(184,149,58,.12)}
-.ima{transition:transform .35s cubic-bezier(.2,.8,.2,1),background .3s}
+button{font:inherit}
+::selection{background:var(--ouro);color:var(--esc)}
+.lim{width:min(1160px,100% - 32px);margin-inline:auto}
+section{position:relative;scroll-margin-top:88px}
+.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 
-/* barra */
-.barra{position:fixed;inset:0 0 auto;z-index:50;transition:background .4s,border-color .4s;border-bottom:1px solid transparent}
-.barra.solida{background:rgba(8,18,29,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:var(--subtle)}
-.barra .lim{display:flex;align-items:center;justify-content:space-between;height:78px;gap:16px}
-.marca{display:flex;align-items:center;gap:12px}
-.marca img{width:44px;height:44px;object-fit:contain}
-.marca b{display:block;font-family:var(--serif);font-weight:500;font-size:1.35rem;line-height:1}
-.marca small{font-size:.6rem;letter-spacing:.26em;text-transform:uppercase;color:var(--muted)}
-.menu{display:flex;gap:1.8rem;font-size:.74rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tx-2)}
-.menu a{position:relative}
-.menu a::after{content:"";position:absolute;left:0;bottom:-6px;width:100%;height:1px;background:var(--gold);transform:scaleX(0);transform-origin:right;transition:transform .4s}
-.menu a:hover::after{transform:scaleX(1);transform-origin:left}
-@media (max-width:960px){.menu{display:none}}
-@media (max-width:480px){.marca small{display:none}.barra .btn{padding:.75rem 1rem;font-size:.68rem;letter-spacing:.12em}}
+/* tipografia */
+.eyebrow{display:inline-block;font-size:.7rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--ouro-esc)}
+.escuro .eyebrow{color:var(--ouro)}
+.chip-topo{display:inline-flex;align-items:center;gap:.6rem;border:1px solid rgba(201,166,107,.45);border-radius:8px;padding:.42rem .8rem;font-size:.7rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ouro-2);background:rgba(201,166,107,.06)}
+.chip-topo i{width:6px;height:6px;border-radius:50%;background:var(--ouro);box-shadow:0 0 0 4px rgba(201,166,107,.18)}
+h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.005em}
+.titulo{font-size:clamp(2rem,4.2vw,3.25rem);line-height:1.12}
+.titulo em,h1 em,.oferta h3 em{font-style:normal;color:var(--ouro-txt)}
+.claro .titulo em{color:var(--ouro-esc)}
+.centro{text-align:center}
+.centro .lead{margin-inline:auto}
+.lead{font-size:1.02rem;color:var(--tx-2);max-width:38rem}
+.claro .lead{color:var(--tinta-2)}
+
+/* seções */
+.escuro{background:var(--esc);color:var(--tx)}
+.claro{background:var(--claro);color:var(--tinta)}
+.bloco{padding:clamp(80px,10vw,128px) 0}
+.cab{margin-bottom:clamp(36px,5vw,56px)}
+.cab .titulo{margin:14px 0 16px}
+
+/* botões */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.9rem;padding:.72rem .75rem .72rem 1.3rem;border-radius:10px;font-weight:600;font-size:.92rem;line-height:1.2;border:1px solid transparent;cursor:pointer;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,background .3s,border-color .3s;white-space:nowrap}
+.btn::after{content:"";flex:none;width:28px;height:28px;border-radius:50%;background:rgba(19,36,43,.12) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2313242b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 7h10v10'/%3E%3Cpath d='M7 17 17 7'/%3E%3C/svg%3E") center/13px no-repeat;transition:transform .3s}
+.btn:hover{transform:translateY(-2px)}
+.btn:hover::after{transform:rotate(45deg)}
+.btn-ouro{background:var(--grad);color:#13211f;box-shadow:0 10px 30px -12px rgba(201,166,107,.6)}
+.btn-ouro:hover{box-shadow:0 16px 36px -12px rgba(201,166,107,.75)}
+.btn-escuro{background:linear-gradient(180deg,#1f3943,#12232a);color:#fff;border-color:rgba(255,255,255,.14)}
+.btn-escuro::after,.btn-linha::after{background-color:rgba(255,255,255,.12);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 7h10v10'/%3E%3Cpath d='M7 17 17 7'/%3E%3C/svg%3E")}
+.btn-linha{background:transparent;color:var(--tx);border-color:rgba(255,255,255,.22)}
+.btn-linha:hover{border-color:var(--ouro)}
+.claro .btn-linha{color:var(--tinta);border-color:rgba(19,36,43,.22)}
+.claro .btn-linha::after{background-color:rgba(19,36,43,.08);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2313242b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 7h10v10'/%3E%3Cpath d='M7 17 17 7'/%3E%3C/svg%3E")}
+.btn.sem-seta::after{display:none}
+.btn.sem-seta{padding:.82rem 1.3rem}
+.acoes{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+
+/* entalhe entre seções */
+.entalhe{position:absolute;left:50%;top:100%;transform:translateX(-50%);width:132px;height:28px;z-index:4;pointer-events:none;color:var(--esc)}
+.entalhe svg.forma{display:block;width:100%;height:100%;fill:currentColor}
+.entalhe a{pointer-events:auto;position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.35);color:#fff;background:var(--esc)}
+.entalhe a .i{width:14px;height:14px;stroke-width:1.8}
+.entalhe.c{color:var(--claro)}
+.entalhe.c a{background:var(--claro);color:var(--tinta);border-color:rgba(19,36,43,.3)}
+
+/* navegação */
+.nav{position:fixed;top:14px;left:0;right:0;z-index:60;pointer-events:none}
+.nav .caixa{pointer-events:auto;width:min(1160px,100% - 24px);margin-inline:auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 10px 10px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(14,26,31,.42);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);transition:background .4s,box-shadow .4s}
+.nav.solida .caixa{background:rgba(14,26,31,.86);box-shadow:0 20px 40px -20px rgba(0,0,0,.6)}
+.marca{display:flex;align-items:center;gap:12px;min-width:0}
+.marca .logo{width:34px;height:32px;overflow:hidden;flex:none}
+.marca .logo img{width:94px;max-width:none;margin:-11px 0 0 -30px}
+.marca b{display:block;font-family:var(--serif);font-weight:400;font-size:1.22rem;line-height:1.05;white-space:nowrap}
+.marca small{display:block;font-size:.6rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--ouro);white-space:nowrap}
+.menu{display:flex;gap:1.7rem;font-size:.86rem;color:var(--tx-2)}
+.menu a{transition:color .3s}
+.menu a:hover{color:#fff}
+.nav .contato{display:inline-flex;align-items:center;padding:.55rem 1.1rem;border:1px solid rgba(255,255,255,.3);border-radius:9px;font-size:.86rem;font-weight:600;transition:border-color .3s,background .3s}
+.nav .contato:hover{border-color:var(--ouro);background:rgba(201,166,107,.1)}
+@media (max-width:940px){.menu{display:none}}
+@media (max-width:400px){.marca small{display:none}.nav .contato{padding:.5rem .8rem}}
 
 /* hero */
-.hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden;padding:130px 0 70px}
-.hero .foto{position:absolute;right:0;bottom:0;width:min(46vw,640px);height:94%;transform:translate3d(0,calc(var(--p,0) * 90px),0)}
-.hero .foto img{width:100%;height:100%;object-fit:cover;object-position:top center;-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%);mask-image:linear-gradient(90deg,transparent,#000 30%)}
-.hero .foto::after{content:"";position:absolute;inset:auto 0 0;height:40%;background:linear-gradient(transparent,var(--navy))}
-.hero .luz{position:absolute;inset:-20%;pointer-events:none;background:radial-gradient(35% 40% at 70% 40%,rgba(184,149,58,.18),transparent 70%),radial-gradient(40% 40% at 10% 90%,rgba(30,48,80,.9),transparent 70%)}
-.hero .conteudo{position:relative;max-width:760px}
-.hero h1{font-family:var(--serif);font-weight:300;font-size:clamp(3rem,8.6vw,7.6rem);line-height:.95;letter-spacing:-.02em;margin:1.4rem 0 1.6rem}
-.hero h1 .linha{display:block;overflow:hidden;padding-bottom:.08em}
-.palavra{display:inline-block;white-space:nowrap}
-.letra{display:inline-block;transform:translateY(110%);animation:sobe 1s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i) * 32ms + 250ms)}
-@keyframes sobe{to{transform:none}}
-.hero h1 em{font-style:italic}
-.hero h1 .dourado{color:var(--gold-light)}
-.gira{display:inline-grid;vertical-align:bottom;overflow:hidden}
-.gira span{grid-area:1/1;font-style:italic;transform:translateY(105%);opacity:0;transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .8s}
-.gira span.ativa{transform:none;opacity:1}
-.gira span.sai{transform:translateY(-105%);opacity:0}
-.hero p.sub{max-width:34rem;color:var(--tx-2);font-size:1.1rem}
-.hero .acoes{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:2.2rem}
-.visor{position:absolute;top:110px;right:24px;font-size:.66rem;letter-spacing:.24em;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6);display:flex;align-items:center;gap:10px;text-transform:uppercase}
-.visor i{width:8px;height:8px;border-radius:50%;background:#d9473b;animation:pisca 1.2s steps(2) infinite}
-@keyframes pisca{50%{opacity:0}}
-@media (max-width:860px){
-  .hero{align-items:flex-start;padding-top:110px;flex-direction:column}
-  .hero .foto{position:relative;width:100%;height:auto;aspect-ratio:4/4.2;margin:-10px 0 -90px;order:-1}
-  .hero .foto img{-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
-  .hero .foto::after{display:none}
-  .visor{display:none}
+.hero{padding:150px 0 110px;overflow-x:clip;background:radial-gradient(60% 70% at 78% 30%,rgba(29,58,69,.85),transparent 70%),radial-gradient(40% 50% at 0% 100%,rgba(23,48,58,.7),transparent 70%),var(--esc)}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;background:repeating-linear-gradient(90deg,transparent 0 119px,rgba(255,255,255,.025) 119px 120px)}
+.hero .lim{position:relative;display:grid;grid-template-columns:1.08fr .92fr;gap:56px;align-items:center}
+.hero h1{font-size:clamp(2.9rem,6.4vw,5.4rem);line-height:1.02;margin:22px 0 22px}
+.hero h1 span{display:block}
+.hero .lead{font-size:1.08rem}
+.hero .nota{font-size:.82rem;color:var(--tx-3);margin:22px 0 14px}
+.prova{display:flex;align-items:center;gap:14px;margin-top:34px;padding-top:26px;border-top:1px solid var(--linha);max-width:30rem}
+.prova .icones{display:flex}
+.prova .icones span{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--esc-3);border:2px solid var(--esc);color:var(--ouro-2)}
+.prova .icones span+span{margin-left:-10px}
+.prova .icones .i{width:17px;height:17px}
+.prova b{display:block;font-size:.95rem;font-weight:700;color:#fff;line-height:1.3}
+.prova small{display:block;font-size:.8rem;color:var(--tx-2)}
+.hero .quadro{position:relative;justify-self:end;width:100%;max-width:470px}
+.foto-moldura{position:relative;border-radius:var(--raio);overflow:hidden;aspect-ratio:4/5;background:#8b9094;border:1px solid rgba(255,255,255,.08);box-shadow:0 40px 80px -30px rgba(0,0,0,.7)}
+.foto-moldura img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+.foto-moldura::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(14,26,31,.75)),linear-gradient(90deg,rgba(14,26,31,.25),transparent 30%)}
+.legenda{position:absolute;left:18px;right:18px;bottom:16px;z-index:2;display:flex;justify-content:space-between;align-items:end;gap:10px}
+.legenda b{display:block;font-family:var(--serif);font-weight:400;font-size:1.3rem;color:#fff;line-height:1.1}
+.legenda small{font-size:.74rem;color:var(--ouro-2);letter-spacing:.06em}
+.selo-giro{position:absolute;width:128px;height:128px;left:-58px;top:30%;z-index:3;border-radius:50%;background:rgba(14,26,31,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(233,214,171,.35)}
+.selo-giro svg{width:100%;height:100%;overflow:visible}
+.selo-giro .anel{transform-origin:60px 60px;animation:gira 22s linear infinite}
+.selo-giro text{font-family:var(--sans);font-size:8.4px;font-weight:600;letter-spacing:.17em;fill:var(--ouro-2)}
+.selo-giro .mono{font-family:var(--serif);font-size:30px;letter-spacing:0;fill:#fff}
+@keyframes gira{to{transform:rotate(360deg)}}
+@media (max-width:900px){
+  .hero{padding:118px 0 90px}
+  .hero .lim{grid-template-columns:1fr;gap:44px}
+  .hero .quadro{justify-self:center;max-width:420px}
+  .selo-giro{left:auto;right:-10px;top:auto;bottom:96px;width:104px;height:104px}
 }
 
-/* faixa */
-.faixa{border-block:1px solid var(--subtle);overflow:hidden;padding:20px 0;background:var(--navy-deep)}
-.faixa .trilho{display:flex;width:max-content;animation:corre 40s linear infinite}
-.faixa span{font-family:var(--serif);font-size:clamp(1.5rem,3.2vw,2.4rem);padding:0 1.4rem;white-space:nowrap;color:var(--tx-2)}
-.faixa span i{font-style:normal;color:var(--gold);padding-left:2.8rem}
-@keyframes corre{to{transform:translateX(-50%)}}
-.fora .trilho{animation-play-state:paused}
+/* dores */
+.dores{padding:clamp(96px,11vw,136px) 0 clamp(80px,10vw,120px);overflow:hidden}
+.dores .lim{max-width:820px}
+.dores .titulo{margin:14px 0 18px}
+.pilulas{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:34px auto 30px;max-width:720px}
+.pilula{display:inline-flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--linha-c);border-radius:999px;padding:.6rem 1.1rem .6rem .7rem;font-size:.9rem;font-weight:500;color:var(--tinta);box-shadow:0 6px 18px -12px rgba(19,36,43,.35)}
+.pilula span{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#f6efe2;color:var(--ouro-esc)}
+.pilula .i{width:15px;height:15px}
+.dores .fecho{font-family:var(--serif);font-size:1.22rem;line-height:1.5;color:var(--tinta);max-width:36rem;margin:0 auto}
+.flutua{position:absolute;width:190px;border-radius:14px;padding:18px 18px 16px;background:#fff;border:1px solid var(--linha-c);box-shadow:0 24px 50px -24px rgba(19,36,43,.4);color:var(--tinta)}
+.flutua b{display:block;font-family:var(--serif);font-weight:400;font-size:2.6rem;line-height:1}
+.flutua b small{font-size:.45em;color:var(--tinta-3)}
+.flutua span{display:block;font-size:.72rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ouro-esc);margin-bottom:8px}
+.flutua p{font-size:.8rem;color:var(--tinta-2);margin-top:6px;line-height:1.45}
+.flutua.e{left:max(16px,calc(50% - 600px));top:120px;transform:rotate(-5deg)}
+.flutua.d{right:max(16px,calc(50% - 600px));bottom:90px;transform:rotate(4deg)}
+.flutua.d b{color:var(--ouro-esc)}
+@media (max-width:1180px){.flutua{display:none}}
 
-section{position:relative}
-.bloco{padding:clamp(90px,12vw,150px) 0}
-.cab{display:flex;justify-content:space-between;align-items:end;gap:32px;flex-wrap:wrap;margin-bottom:56px}
-.cab p{max-width:28rem;color:var(--tx-2)}
-.aparece{opacity:0;transform:translate3d(0,30px,0);transition:opacity 1s cubic-bezier(.2,.8,.2,1),transform 1s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--atraso,0) * 90ms)}
-.aparece.visto{opacity:1;transform:none}
+/* diagnóstico (intro escura) */
+.antes{padding-bottom:clamp(120px,13vw,160px)}
+.antes .lim{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(36px,6vw,80px);align-items:center}
+.antes .foto{position:relative;border-radius:var(--raio);overflow:hidden;aspect-ratio:4/4.6;border:1px solid var(--linha)}
+.antes .foto img{width:100%;height:100%;object-fit:cover;object-position:51% 30%}
+.antes .foto::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,rgba(14,26,31,.6))}
+.antes .foto .mini-selo{position:absolute;right:16px;bottom:16px;z-index:2;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-size:1.4rem;color:#fff;background:rgba(14,26,31,.6);border:1px solid rgba(233,214,171,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.antes p.lead{margin-bottom:14px}
+.passos-circ{list-style:none;margin:28px 0 34px;display:grid;gap:0;position:relative}
+.passos-circ li{display:grid;grid-template-columns:36px 1fr;gap:16px;align-items:start;padding-bottom:20px;position:relative}
+.passos-circ li:not(:last-child)::before{content:"";position:absolute;left:17.5px;top:36px;bottom:0;width:1px;background:rgba(255,255,255,.18)}
+.passos-circ .n{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.4);display:grid;place-items:center;font-size:.86rem;font-weight:600;color:#fff}
+.passos-circ b{display:block;font-weight:600;color:#fff;padding-top:6px;line-height:1.35}
+.passos-circ small{display:block;font-size:.88rem;color:var(--tx-2)}
+.antes .marca-agua{position:absolute;right:-6%;top:8%;font-family:var(--serif);font-size:min(42vw,520px);line-height:.8;color:rgba(255,255,255,.025);pointer-events:none;user-select:none}
+@media (max-width:860px){.antes .lim{grid-template-columns:1fr}.antes .foto{max-width:460px;aspect-ratio:4/3.6}}
 
 /* mudança */
-.linha-tempo{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--subtle)}
-.marco{padding:36px 30px;border-right:1px solid var(--subtle);position:relative;overflow:hidden}
-.marco:last-child{border-right:0}
-.marco .h{font-family:var(--serif);font-weight:300;font-size:clamp(4rem,9vw,7rem);line-height:.9}
-.marco .h small{font-size:.35em;color:var(--muted)}
-.marco .q{font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
-.marco p{color:var(--tx-2);font-size:.95rem;margin-top:12px}
-.marco.agora{background:linear-gradient(160deg,rgba(184,149,58,.14),transparent 60%)}
-.marco .barra-h{height:2px;background:var(--subtle);margin-top:22px}
-.marco .barra-h i{display:block;height:100%;background:var(--gold);width:var(--w);transform-origin:left;transform:scaleX(0);transition:transform 1.4s cubic-bezier(.2,.8,.2,1) .3s}
-.marco.visto .barra-h i{transform:scaleX(1)}
-@media (max-width:760px){.linha-tempo{grid-template-columns:1fr}.marco{border-right:0;border-bottom:1px solid var(--subtle)}.marco:last-child{border-bottom:0}}
-.numeros{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:56px}
-.numeros div{border-top:1px solid var(--border);padding-top:20px}
-.numeros b{font-family:var(--serif);font-weight:300;font-size:3.2rem;line-height:1;color:var(--gold-light)}
-.numeros span{display:block;color:var(--tx-2);font-size:.92rem;margin-top:8px}
-@media (max-width:760px){.numeros{grid-template-columns:1fr}}
+.arred{border-radius:40px 40px 0 0;margin-top:-40px;z-index:2}
+.cartao-g{display:grid;grid-template-columns:1fr 1fr;background:#fff;border-radius:var(--raio);overflow:hidden;border:1px solid var(--linha-c);box-shadow:0 30px 60px -40px rgba(19,36,43,.45)}
+.cartao-g+.cartao-g{margin-top:24px}
+.cartao-g .txt{padding:clamp(28px,4vw,48px)}
+.cartao-g h3{font-size:clamp(1.7rem,2.6vw,2.2rem);line-height:1.15}
+.cartao-g .sub{display:block;font-size:.72rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--tinta);padding:10px 0 14px;border-bottom:1px solid var(--linha-c);margin-bottom:18px;max-width:300px}
+.cartao-g p{color:var(--tinta-2);font-size:.95rem;margin-bottom:12px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.tags span{font-size:.8rem;font-weight:500;padding:.38rem .8rem;border-radius:999px;background:#eef0ed;color:var(--tinta)}
+.escuro .tags span,.cartao-g .vis .tags span{background:rgba(255,255,255,.08);color:var(--tx)}
+.cartao-g .vis{background:radial-gradient(80% 90% at 70% 20%,var(--esc-4),var(--esc) 75%);color:var(--tx);padding:clamp(26px,4vw,44px);display:flex;flex-direction:column;justify-content:center;gap:18px;position:relative;overflow:hidden}
+.cartao-g.inv .vis{order:-1}
+.barras{display:grid;gap:16px}
+.barras .l{display:grid;grid-template-columns:150px 1fr 52px;align-items:center;gap:14px;font-size:.82rem;color:var(--tx-2)}
+.barras .l b{font-family:var(--serif);font-weight:400;font-size:1.5rem;color:#fff;text-align:right}
+.barras .l.on b{color:var(--ouro-txt)}
+.barras .t{height:10px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.barras .t i{display:block;height:100%;width:var(--w);border-radius:inherit;background:rgba(255,255,255,.35);transform-origin:left;transform:scaleX(0);transition:transform 1.4s cubic-bezier(.2,.8,.2,1) .2s}
+.barras .l.on .t i{background:var(--grad)}
+.visto .barras .t i{transform:scaleX(1)}
+.vis .rot{font-size:.7rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--ouro)}
+.vis .grande{font-family:var(--serif);font-size:clamp(4.5rem,9vw,7rem);line-height:.9;color:#fff}
+.vis .grande small{font-size:.32em;color:var(--tx-2)}
+.semana{width:100%;border-collapse:separate;border-spacing:5px;font-size:.78rem;table-layout:fixed}
+.semana th{font-weight:600;color:var(--tx-3);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase}
+.semana td{height:34px;border-radius:8px;text-align:center;font-weight:600}
+.semana td.p{color:var(--tx-2);text-align:left;font-weight:500;width:auto}
+.semana .A{background:rgba(201,166,107,.25);color:var(--ouro-2)}
+.semana .B{background:rgba(130,180,200,.2);color:#cfe4ec}
+.semana .F{background:rgba(255,255,255,.04);color:var(--tx-3);font-weight:500;font-size:.68rem}
+.semana .X{background:transparent;color:transparent}
+.legenda-s{font-size:.76rem;color:var(--tx-3)}
+.numeros{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+.numeros > div{background:#fff;border:1px solid var(--linha-c);border-radius:16px;padding:24px 24px 22px}
+.numeros b{font-family:var(--serif);font-weight:400;font-size:2.8rem;line-height:1;color:var(--tinta)}
+.numeros b.pc{color:var(--ouro-esc)}
+.numeros > div > span{display:block;color:var(--tinta-2);font-size:.88rem;margin-top:10px;line-height:1.5}
+@media (max-width:860px){.cartao-g{grid-template-columns:1fr}.cartao-g.inv .vis{order:0}.numeros{grid-template-columns:1fr}}
+@media (max-width:420px){.barras .l{grid-template-columns:84px 1fr 44px;gap:10px}.semana{border-spacing:3px;font-size:.7rem}.semana td{height:30px}.semana .F{font-size:.54rem}}
 
-/* perguntas */
-.perguntas{background:var(--navy-deep)}
-.grade-perg{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--subtle);border:1px solid var(--subtle)}
-.perg{background:var(--navy-deep);padding:34px 28px 36px;position:relative;isolation:isolate;overflow:hidden}
-.perg::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .4s;background:radial-gradient(300px circle at var(--mx,50%) var(--my,50%),rgba(184,149,58,.14),transparent 70%)}
-.perg:hover::before{opacity:1}
-.perg .n{font-family:var(--serif);color:var(--gold);font-size:1rem;letter-spacing:.1em}
-.perg h3{font-family:var(--serif);font-weight:400;font-size:1.65rem;line-height:1.15;margin:18px 0 14px}
-.perg ul{list-style:none;display:grid;gap:8px;color:var(--tx-2);font-size:.92rem}
-.perg li{padding-left:16px;position:relative}
-.perg li::before{content:"";position:absolute;left:0;top:.7em;width:6px;height:1px;background:var(--gold)}
-@media (max-width:960px){.grade-perg{grid-template-columns:1fr 1fr}}
-@media (max-width:620px){.grade-perg{grid-template-columns:1fr}}
+/* faixa dourada */
+.faixa{background:linear-gradient(90deg,#b8935a,#e2cb9b 50%,#b8935a);color:#1b2420;text-align:center;padding:14px 16px;font-size:.76rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;line-height:1.5;position:relative;z-index:3}
 
-/* método */
-.metodo .lim{display:grid;grid-template-columns:.8fr 1.2fr;gap:64px}
-.metodo .fixo{position:sticky;top:120px;align-self:start}
-.metodo .fixo p{color:var(--tx-2);margin-top:20px;max-width:24rem}
-.passo{display:grid;grid-template-columns:90px 1fr;gap:20px;padding:34px 0;border-top:1px solid var(--subtle)}
-.passo:last-child{border-bottom:1px solid var(--subtle)}
-.passo .n{font-family:var(--serif);font-weight:300;font-size:3.6rem;line-height:1;color:transparent;-webkit-text-stroke:1px var(--gold)}
-.passo h3{font-size:1.15rem;font-weight:500;margin-bottom:8px}
-.passo p{color:var(--tx-2)}
-.mini{margin-top:16px;border:1px solid var(--subtle);font-size:.84rem;width:100%;border-collapse:collapse}
-.mini td,.mini th{padding:8px 10px;border-bottom:1px solid var(--subtle);text-align:left}
-.mini th{font-weight:500;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-.mini .a{color:var(--gold-light)} .mini .b{color:#b9d0f2}
-@media (max-width:900px){.metodo .lim{grid-template-columns:1fr;gap:20px}.metodo .fixo{position:static}.passo{grid-template-columns:60px 1fr}.passo .n{font-size:2.6rem}}
+/* dúvidas */
+.duvidas{overflow:hidden}
+.palavra-fundo{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-family:var(--serif);font-size:clamp(7rem,24vw,22rem);line-height:1;color:rgba(255,255,255,.028);white-space:nowrap;pointer-events:none;user-select:none}
+.grade-c{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;position:relative}
+.card-b{background:#fff;color:var(--tinta);border-radius:14px;padding:20px 20px 22px;box-shadow:0 20px 40px -30px rgba(0,0,0,.8);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.card-b:hover{transform:translateY(-4px)}
+.ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--esc);color:var(--ouro-2);margin-bottom:14px}
+.ic .i{width:17px;height:17px}
+.card-b h3{font-family:var(--sans);font-weight:700;font-size:.98rem;margin-bottom:8px}
+.card-b ul{list-style:none;display:grid;gap:5px;font-size:.86rem;color:var(--tinta-2);line-height:1.45}
+.card-b li{padding-left:14px;position:relative}
+.card-b li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:1px;background:var(--ouro-esc)}
+.card-b p{font-size:.86rem;color:var(--tinta-2);line-height:1.5}
+.duvidas .acoes{justify-content:center;margin-top:40px}
+@media (max-width:900px){.grade-c{grid-template-columns:1fr 1fr}}
+@media (max-width:600px){.grade-c{grid-template-columns:1fr}}
 
-/* diagnóstico */
-.diag{background:var(--navy-mid);border:1px solid var(--border);padding:30px;display:grid;gap:18px}
-.diag-topo{display:grid;gap:10px;font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
-.diag-barra{height:2px;background:var(--subtle)}.diag-barra i{display:block;height:100%;width:25%;background:var(--gold);transition:width .5s}
-.etapa{display:none;border:0;gap:18px}.etapa.ativa{display:grid}
-.etapa legend{font-family:var(--serif);font-size:1.9rem;font-weight:400;margin-bottom:18px;padding:0}
-.campo{display:grid;gap:8px;font-size:.85rem;color:var(--tx-2)}.campo small{color:var(--muted)}
-.campo input{background:var(--navy-deep);border:1px solid var(--subtle);color:var(--white);font:inherit;font-size:1rem;padding:.8rem .9rem;outline:0;transition:border-color .3s}
-.campo input:focus{border-color:var(--gold)}
+/* método (painel branco) */
+.metodo{padding-top:0}
+.painel{position:relative;background:linear-gradient(180deg,#fff,#f3f4f2);color:var(--tinta);border-radius:28px;padding:clamp(28px,5vw,64px);display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(28px,5vw,64px)}
+.painel > *{min-width:0}
+.painel .esq .titulo{margin:12px 0 16px}
+.painel .esq p{color:var(--tinta-2);margin-bottom:26px;max-width:22rem}
+.painel .esq .sticky{position:sticky;top:110px}
+.linha-passos{list-style:none;position:relative}
+.linha-passos li{display:grid;grid-template-columns:30px 1fr;gap:18px;padding-bottom:26px;position:relative}
+.linha-passos li:not(:last-child)::before{content:"";position:absolute;left:14.5px;top:30px;bottom:0;width:1px;background:rgba(19,36,43,.22)}
+.linha-passos .q{width:30px;height:30px;border-radius:7px;background:var(--esc);color:#fff;display:grid;place-items:center;font-size:.8rem;font-weight:700}
+.linha-passos h3{font-family:var(--sans);font-weight:700;font-size:1.06rem;line-height:1.3;padding-top:3px}
+.linha-passos p{font-size:.92rem;color:var(--tinta-2);margin-top:4px}
+.turnos{width:100%;border-collapse:collapse;margin-top:12px;font-size:.84rem;background:#fff;border:1px solid var(--linha-c);border-radius:12px;overflow:hidden}
+.turnos th,.turnos td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--linha-c)}
+.turnos tr:last-child td{border-bottom:0}
+.linha-passos li > div{min-width:0}
+@media (max-width:480px){.turnos{font-size:.78rem}.turnos th,.turnos td{padding:7px 7px}.turnos th{letter-spacing:.04em;font-size:.6rem}.linha-passos li{gap:12px}}
+.turnos th{font-size:.66rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--tinta-3);background:#f6f7f5}
+.turnos .a,.turnos .b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;font-weight:700}
+.turnos .a{background:#f3e8d3;color:var(--ouro-esc)}
+.turnos .b{background:#dcebf0;color:#2d5866}
+@media (max-width:860px){.painel{grid-template-columns:1fr}.painel .esq .sticky{position:static}}
+
+/* objeções */
+.objecoes{padding-top:clamp(40px,6vw,70px)}
+.grade-o{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.grade-o .card-b:nth-child(even){margin-top:24px}
+.grade-o h3{font-size:1rem}
+@media (max-width:980px){.grade-o{grid-template-columns:1fr 1fr}.grade-o .card-b:nth-child(even){margin-top:0}}
+@media (max-width:560px){.grade-o{grid-template-columns:1fr}}
+
+/* formulário de diagnóstico */
+.diag-sec .lim{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(32px,6vw,72px);align-items:start}
+.diag-sec .txt .titulo{margin:14px 0 16px}
+.diag-sec ul.check{list-style:none;display:grid;gap:12px;margin:26px 0 0}
+.diag-sec ul.check li{display:flex;gap:12px;align-items:flex-start;color:var(--tinta-2);font-size:.95rem}
+.diag-sec ul.check span{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--esc);color:var(--ouro-2);margin-top:1px}
+.diag-sec ul.check .i{width:13px;height:13px;stroke-width:2.2}
+.diag{background:#fff;color:var(--tinta);border:1px solid var(--linha-c);border-radius:var(--raio);padding:clamp(22px,3.4vw,36px);display:grid;gap:18px;box-shadow:0 40px 80px -50px rgba(19,36,43,.6)}
+.diag-topo{display:grid;gap:10px;font-size:.7rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--ouro-esc)}
+.diag-barra{height:4px;border-radius:999px;background:#eceeea;overflow:hidden}
+.diag-barra i{display:block;height:100%;width:25%;border-radius:inherit;background:var(--grad);transition:width .5s}
+.etapa{display:none;border:0;gap:18px;min-width:0}
+.etapa.ativa{display:grid}
+.etapa legend{font-family:var(--serif);font-size:1.75rem;font-weight:400;margin-bottom:18px;padding:0;color:var(--tinta)}
+.campo{display:grid;gap:8px;font-size:.86rem;font-weight:600;color:var(--tinta)}
+.campo small{color:var(--tinta-3);font-weight:500}
+.campo input{background:#f6f7f5;border:1px solid #dcdfdb;border-radius:10px;color:var(--tinta);font:inherit;font-weight:500;font-size:1rem;padding:.78rem .9rem;outline:0;width:100%;min-width:0;transition:border-color .3s,box-shadow .3s}
+.campo input:focus{border-color:var(--ouro);box-shadow:0 0 0 3px rgba(201,166,107,.22)}
 .duas{display:grid;grid-template-columns:1fr 90px;gap:12px}
 .opcoes{display:flex;flex-wrap:wrap;gap:8px}
-.opcoes button{background:transparent;border:1px solid var(--subtle);color:var(--tx-2);font:inherit;font-size:.88rem;padding:.6rem .9rem;cursor:pointer;transition:border-color .3s,background .3s,color .3s}
-.opcoes button:hover{border-color:var(--gold)}
-.opcoes button.sel{background:var(--gold);border-color:var(--gold);color:var(--navy);font-weight:500}
-.aceite{display:flex;gap:10px;align-items:flex-start;font-size:.82rem;color:var(--muted)}.aceite input{margin-top:.25em;accent-color:var(--gold)}
-.diag-erro{color:#f0a37a;font-size:.85rem;min-height:1.2em}
-.diag-acoes{display:flex;justify-content:space-between;gap:12px}.diag-acoes .btn{padding:.85rem 1.3rem}
+.opcoes button{background:#fff;border:1px solid #d6dad5;border-radius:999px;color:var(--tinta-2);font-size:.88rem;font-weight:500;padding:.55rem .95rem;cursor:pointer;transition:border-color .25s,background .25s,color .25s}
+.opcoes button:hover{border-color:var(--ouro)}
+.opcoes button.sel{background:var(--esc);border-color:var(--esc);color:#fff}
+.aceite{display:flex;gap:10px;align-items:flex-start;font-size:.84rem;color:var(--tinta-2)}
+.aceite input{margin-top:.28em;accent-color:var(--esc);width:16px;height:16px;flex:none}
+.diag-erro{color:#b4452c;font-size:.86rem;font-weight:600;min-height:1.2em}
+.diag-acoes{display:flex;justify-content:space-between;gap:12px}
 #diag-voltar{visibility:hidden}
-.fim h3{font-family:var(--serif);font-weight:400;font-size:2rem}.fim p{color:var(--tx-2)}
-.selo{justify-self:start;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;border:1px solid var(--gold);color:var(--gold-light);padding:.35rem .7rem}
-.resumo{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:.85rem;border-top:1px solid var(--subtle);padding-top:14px}
-.resumo dt{color:var(--muted)}.resumo dd{color:var(--white)}
-@media (max-width:480px){.diag{padding:22px 18px}.diag-acoes .btn{flex:1}}
-/* app */
-.app{background:linear-gradient(180deg,var(--navy),var(--navy-deep));overflow:hidden}
-.app .lim{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
-.app .txt p{color:var(--tx-2);margin:20px 0 26px;max-width:30rem}
-.app ul{list-style:none;display:grid;gap:12px;margin-bottom:32px;color:var(--tx-2)}
-.app li{display:flex;gap:12px}
-.app li::before{content:"";flex:none;width:7px;height:7px;margin-top:.6em;transform:rotate(45deg);background:var(--gold)}
-.tela-app{position:relative;perspective:1400px}
-.janela{background:var(--navy-mid);border:1px solid var(--border);box-shadow:0 40px 80px rgba(0,0,0,.45);transform:rotateY(calc(-14deg + var(--p,0) * 18deg)) rotateX(calc(6deg - var(--p,0) * 6deg));transform-style:preserve-3d}
-.janela .tb{display:flex;gap:6px;padding:12px 14px;border-bottom:1px solid var(--subtle)}
-.janela .tb i{width:9px;height:9px;border-radius:50%;background:#ffffff22}
-.janela .ct{padding:20px}
-.janela .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
-.janela .kp div{background:var(--navy);padding:12px}
-.janela .kp b{display:block;font-family:var(--serif);font-size:1.9rem;line-height:1;color:var(--gold-light);font-weight:300}
-.janela .kp span{font-size:.66rem;color:var(--muted)}
-.esc{width:100%;border-collapse:collapse;font-size:.74rem}
-.esc td,.esc th{padding:5px 4px;text-align:center;border-bottom:1px solid var(--subtle)}
-.esc th{color:var(--muted);font-weight:500;font-size:.62rem;letter-spacing:.1em}
-.esc td:first-child{text-align:left;color:var(--tx-2)}
-.esc .A,.esc .B{display:inline-block;width:24px;padding:2px 0}
-.esc .A{background:rgba(184,149,58,.22);color:var(--gold-light)}
-.esc .B{background:rgba(120,160,220,.18);color:#b9d0f2}
-.esc .F{color:#5d6d84}
-@media (max-width:900px){.app .lim{grid-template-columns:1fr}.janela{transform:none}}
+.diag:has(.fim.ativa) .diag-acoes,.diag:has(.fim.ativa) .diag-erro{display:none}
+.fim h3{font-family:var(--serif);font-weight:400;font-size:2rem;color:var(--tinta)}
+.fim p{color:var(--tinta-2)}
+.selo{justify-self:start;font-size:.7rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;border-radius:999px;background:#f6efe2;border:1px solid rgba(154,118,56,.35);color:var(--ouro-esc);padding:.4rem .85rem}
+.resumo{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:.86rem;border-top:1px solid var(--linha-c);padding-top:14px}
+.resumo dt{color:var(--tinta-3)}
+.resumo dd{color:var(--tinta);font-weight:600;overflow-wrap:anywhere}
+.fim .btn{justify-self:start;white-space:normal}
+@media (max-width:860px){.diag-sec .lim{grid-template-columns:1fr}}
+@media (max-width:480px){.diag-acoes .btn{flex:1}.duas{grid-template-columns:1fr 74px}}
 
 /* ofertas */
-.ofertas{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.oferta{border:1px solid var(--subtle);padding:36px 30px;display:flex;flex-direction:column;background:var(--navy-mid);transition:border-color .4s}
-.oferta:hover{border-color:var(--border)}
-.oferta.destaque{background:linear-gradient(160deg,var(--navy-light),var(--navy-mid));border-color:var(--border)}
-.oferta .tag{font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
-.oferta h3{font-family:var(--serif);font-weight:400;font-size:2rem;line-height:1.1;margin:16px 0 12px}
-.oferta p{color:var(--tx-2);font-size:.94rem;margin-bottom:26px}
-.oferta .preco{font-family:var(--serif);font-size:2.4rem;color:var(--gold-light);margin-top:auto;margin-bottom:20px;line-height:1}
-.oferta .preco small{font-family:var(--sans);font-size:.8rem;color:var(--muted)}
+.ofertas-sec{padding-bottom:clamp(150px,16vw,200px)}
+.ofertas{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch}
+.oferta{border-radius:var(--raio);padding:32px 28px 28px;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--esc-3),var(--esc-2));border:1px solid var(--linha);transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .35s}
+.oferta:hover{transform:translateY(-4px);border-color:rgba(201,166,107,.4)}
+.oferta .ic{background:rgba(201,166,107,.12);color:var(--ouro-2)}
+.oferta .tag{font-size:.7rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--ouro)}
+.oferta h3{font-size:1.85rem;line-height:1.15;margin:12px 0 12px}
+.oferta p{color:var(--tx-2);font-size:.94rem;margin-bottom:24px}
+.oferta .preco{font-family:var(--serif);font-size:2.5rem;color:var(--ouro-txt);margin-top:auto;margin-bottom:18px;line-height:1}
+.oferta .preco small{font-family:var(--sans);font-size:.82rem;color:var(--tx-2)}
+.oferta .btn{margin-top:auto;align-self:flex-start}
+.oferta .preco+.btn{margin-top:0}
+.oferta.destaque{background:#fff;color:var(--tinta);border-color:#fff;box-shadow:0 40px 80px -40px rgba(201,166,107,.45)}
+.oferta.destaque .ic{background:var(--esc)}
+.oferta.destaque .tag{color:var(--ouro-esc)}
+.oferta.destaque p{color:var(--tinta-2)}
+.oferta.destaque h3 em{color:var(--ouro-esc)}
 @media (max-width:960px){.ofertas{grid-template-columns:1fr}}
 
+/* onda */
+.onda{position:absolute;left:0;right:0;bottom:-1px;height:clamp(60px,8vw,110px);color:var(--claro);pointer-events:none}
+.onda svg{display:block;width:100%;height:100%}
+.onda .seta{position:absolute;right:max(16px,calc(50% - 560px));top:-10px;width:44px;height:44px;border-radius:50%;background:#fff;color:var(--tinta);display:grid;place-items:center;pointer-events:auto;box-shadow:0 10px 30px -10px rgba(0,0,0,.4)}
+.onda .seta .i{width:18px;height:18px;transform:rotate(45deg)}
+
 /* sobre */
-.sobre .lim{display:grid;grid-template-columns:.85fr 1.15fr;gap:72px;align-items:center}
-.retrato{position:relative;aspect-ratio:4/5;overflow:hidden;background:var(--navy-mid)}
-.retrato img{width:100%;height:115%;object-fit:cover;object-position:top;transform:translate3d(0,calc(var(--p,0) * -70px),0)}
-.retrato::after{content:"";position:absolute;inset:16px;border:1px solid var(--border);pointer-events:none}
-.sobre p{color:var(--tx-2);margin-bottom:1rem;max-width:36rem}
-.sobre h2{margin:18px 0 24px}
-.selos{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
-.selos span{border:1px solid var(--subtle);padding:8px 14px;font-size:.78rem;letter-spacing:.08em;color:var(--tx-2)}
-@media (max-width:900px){.sobre .lim{grid-template-columns:1fr;gap:40px}.retrato{max-width:440px}}
+.sobre .lim{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(36px,6vw,80px);align-items:center}
+.sobre .quadro{position:relative;max-width:460px}
+.sobre .foto-moldura{aspect-ratio:4/4.8;border-color:var(--linha-c);box-shadow:0 40px 80px -40px rgba(19,36,43,.5)}
+.sobre .foto-moldura::after{background:linear-gradient(180deg,transparent 70%,rgba(14,26,31,.35))}
+.sobre .selo-giro{left:auto;right:-40px;top:auto;bottom:40px;background:rgba(14,26,31,.82)}
+.sobre .titulo{margin:12px 0 6px}
+.sobre .cargo{display:block;font-size:.76rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--tinta);margin-bottom:22px}
+.sobre p{color:var(--tinta-2);margin-bottom:1rem;max-width:36rem}
+.sobre blockquote{border-left:2px solid var(--ouro);padding:4px 0 4px 18px;margin:22px 0 26px;font-family:var(--serif);font-size:1.25rem;line-height:1.45;color:var(--tinta);max-width:34rem}
+.sobre .tags{margin:0 0 30px}
+@media (max-width:860px){.sobre .lim{grid-template-columns:1fr}.sobre .quadro{justify-self:center;width:100%;max-width:400px}.sobre .selo-giro{right:-8px;bottom:24px;width:100px;height:100px}}
 
 /* faq */
-.faq{max-width:880px}
-.faq details{border-bottom:1px solid var(--subtle)}
-.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:24px;padding:26px 0;font-family:var(--serif);font-size:clamp(1.3rem,2.4vw,1.7rem)}
+.faq-sec{padding-bottom:clamp(140px,15vw,190px)}
+.faq-sec .lim{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(32px,6vw,80px);align-items:start}
+.faq-sec .titulo{margin:12px 0 26px}
+.duvida-box{background:#fff;border:1px solid var(--linha-c);border-radius:16px;padding:22px;max-width:340px}
+.duvida-box b{display:block;font-size:1rem;font-weight:700;margin-bottom:4px}
+.duvida-box p{font-size:.88rem;color:var(--tinta-2);margin-bottom:16px}
+.faq{display:grid;gap:10px}
+.faq details{background:#fff;border:1px solid var(--linha-c);border-radius:12px;transition:box-shadow .3s}
+.faq details[open]{box-shadow:0 20px 40px -30px rgba(19,36,43,.5)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:18px;padding:18px 20px;font-weight:600;font-size:.98rem;color:var(--tinta)}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";font-family:var(--sans);font-weight:200;font-size:1.7rem;color:var(--gold);transition:transform .4s}
-.faq details[open] summary::after{transform:rotate(45deg)}
-.faq details p{color:var(--tx-2);padding:0 0 26px;max-width:46rem}
+.faq summary .i{width:18px;height:18px;color:var(--ouro-esc);transition:transform .35s}
+.faq details[open] summary .i{transform:rotate(45deg)}
+.faq details p{color:var(--tinta-2);padding:0 20px 20px;font-size:.94rem}
+@media (max-width:860px){.faq-sec .lim{grid-template-columns:1fr}.duvida-box{max-width:none}}
 
-/* final */
-.final{text-align:center;background:radial-gradient(60% 80% at 50% 100%,rgba(184,149,58,.16),transparent 70%),var(--navy-deep)}
-.final h2{max-width:16ch;margin:18px auto 26px}
-.final p{color:var(--tx-2);max-width:34rem;margin:0 auto 34px}
-.final .acoes{display:flex;justify-content:center;flex-wrap:wrap;gap:12px}
-footer{border-top:1px solid var(--subtle);padding:40px 0;background:var(--navy-deep);font-size:.84rem;color:var(--muted)}
-footer .lim{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+/* cta final */
+.final{overflow:hidden;padding:0;min-height:560px;display:flex;align-items:center}
+.final .bg{position:absolute;left:0;top:0;bottom:0;width:68%}
+.final .bg img{width:100%;height:100%;object-fit:cover;object-position:51% 30%;-webkit-mask-image:linear-gradient(90deg,#000 45%,transparent 98%);mask-image:linear-gradient(90deg,#000 45%,transparent 98%)}
+.final .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,26,31,.25),rgba(14,26,31,.55))}
+.final .lim{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:clamp(110px,12vw,150px) 0 clamp(80px,10vw,120px)}
+.final .txt{grid-column:2}
+.final .titulo{font-size:clamp(2.2rem,4.4vw,3.5rem);margin:12px 0 16px}
+.final .lead{margin-bottom:18px}
+.final .garantia{border-left:2px solid var(--ouro);padding-left:14px;font-size:.9rem;color:var(--tx-2);margin:0 0 28px;max-width:30rem}
+@media (max-width:860px){
+  .final{display:block;min-height:0}
+  .final .bg{position:relative;width:100%;height:340px}
+  .final .bg img{-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent)}
+  .final .lim{grid-template-columns:1fr;padding:0 0 80px;margin-top:-60px}
+  .final .txt{grid-column:1}
+}
+
+/* rodapé */
+footer{background:#0a1418;color:var(--tx-2);font-size:.88rem}
+footer .topo{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr;gap:32px;padding:56px 0 40px}
+footer h4{font-family:var(--serif);font-weight:400;color:#fff;font-size:1.15rem;margin-bottom:14px}
+footer ul{list-style:none;display:grid;gap:8px}
+footer a:hover{color:#fff}
+footer .contatos a{display:flex;gap:10px;align-items:center}
+footer .contatos .i{width:16px;height:16px;color:var(--ouro)}
+footer .desc{max-width:18rem;margin-top:12px;font-size:.84rem}
+footer .base{border-top:1px solid var(--linha);padding:20px 0 26px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.8rem;color:var(--tx-3)}
+@media (max-width:860px){footer .topo{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){footer .topo{grid-template-columns:1fr}}
+
 .wpp{position:fixed;right:18px;bottom:18px;z-index:40;width:56px;height:56px;border-radius:50%;background:#25d366;color:#fff;display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.35);transform:translateY(120px);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .wpp.mostra{transform:none}
 
+/* entrada */
+.aparece{opacity:0;transform:translate3d(0,26px,0);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--atraso,0) * 90ms)}
+.aparece.visto{opacity:1;transform:none}
+.card-b.aparece.visto:hover,.oferta.aparece.visto:hover{transform:translateY(-4px)}
+.flutua.aparece.visto.e{transform:rotate(-5deg)}
+.flutua.aparece.visto.d{transform:rotate(4deg)}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
-  .letra{transform:none}.gira span{opacity:0}.gira span.ativa{opacity:1;transform:none}
   .aparece{opacity:1;transform:none}
-  .hero .foto,.janela,.retrato img{transform:none!important}
-  .marco .barra-h i{transform:none}
+  .flutua.e{transform:rotate(-5deg)}.flutua.d{transform:rotate(4deg)}
+  .barras .t i{transform:none}
 }
 </style>
 </head>
 <body>
-<header class="barra" id="barra">
-  <div class="lim">
-    <a href="#topo" class="marca" aria-label="Flávio Santos, início"><img src="img/apice-logo.png" alt="Ápice"><span><b>Flávio Santos</b><small>Consultor empresarial · Ápice</small></span></a>
-    <nav class="menu" aria-label="Seções"><a href="#mudanca">O que mudou</a><a href="#metodo">Método</a><a href="#diagnostico">Diagnóstico</a><a href="#solucoes">Soluções</a><a href="#sobre">Sobre</a></nav>
-    <a href="#diagnostico" class="btn btn-ouro ima">Diagnóstico</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-seta" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></symbol>
+  <symbol id="i-seta-d" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-carteira" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+  <symbol id="i-contratar" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></symbol>
+  <symbol id="i-balanca" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol>
+  <symbol id="i-calendario" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/></symbol>
+  <symbol id="i-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-equipe" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-grafico" viewBox="0 0 24 24"><path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/></symbol>
+  <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-alvo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="i-loja" viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v9h14v-9"/><path d="M10 21v-5h4v5"/></symbol>
+  <symbol id="i-pergunta" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-calc" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8"/><path d="M16 14v4"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></symbol>
+  <symbol id="i-livro" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-mensagem" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-mais" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-globo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+  <symbol id="i-maleta" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 13h20"/></symbol>
+</svg>
+
+<header class="nav" id="barra">
+  <div class="caixa">
+    <a href="#topo" class="marca" aria-label="Flávio Santos, início"><span class="logo"><img src="img/apice-logo.png" alt=""></span><span><b>Flávio Santos</b><small>Consultor empresarial · Ápice</small></span></a>
+    <nav class="menu" aria-label="Seções"><a href="#mudanca">O que mudou</a><a href="#metodo">Como funciona</a><a href="#solucoes">Soluções</a><a href="#sobre">Sobre</a><a href="#faq">Dúvidas</a></nav>
+    <a href="#diagnostico" class="contato">Contato</a>
   </div>
 </header>
 
 <main id="topo">
-  <section class="hero" data-p>
-    <div class="luz" aria-hidden="true"></div>
-    <div class="foto"><img src="img/flavio.jpg" alt="Flávio Santos, consultor empresarial" fetchpriority="high"></div>
-    <div class="visor" aria-hidden="true"><i></i>Escala 5×2 · <span id="relogio">00:00:00</span></div>
+  <!-- HERO -->
+  <section class="hero escuro" aria-labelledby="h-hero">
     <div class="lim">
       <div class="conteudo">
-        <span class="eyebrow">Finanças · Gestão · Pessoas</span>
-        <h1 aria-label="Acabou a 6×1. E agora?">
-          <span class="linha" data-letras>Acabou a 6×1.</span>
-          <span class="linha"><em class="dourado" data-letras>E agora?</em></span>
-        </h1>
-        <p class="sub aparece" style="--atraso:6">A jornada caiu para 42 horas e a equipe ganhou dois dias de folga. Sua empresa continua aberta. Eu te ajudo a <span class="gira" aria-hidden="true"><span class="ativa">organizar a equipe</span><span>manter o atendimento</span><span>proteger o lucro</span></span><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">organizar a equipe, manter o atendimento e proteger o lucro</span>.</p>
-        <div class="acoes aparece" style="--atraso:8">
-          <a href="#diagnostico" class="btn btn-ouro ima">Fazer o diagnóstico</a>
-          <a href="#mudanca" class="btn btn-linha ima">Entender a mudança →</a>
+        <span class="chip-topo aparece"><i></i>Fim da escala 6×1 · EC 141/2026</span>
+        <h1 id="h-hero" class="aparece" style="--atraso:1"><span>Acabou a 6×1.</span><em>E agora?</em></h1>
+        <p class="lead aparece" style="--atraso:2">A jornada caiu para 42 horas e a equipe ganhou dois dias de folga. Sua empresa continua aberta. Eu te ajudo a organizar a equipe, manter o atendimento e proteger o lucro.</p>
+        <p class="nota aparece" style="--atraso:3">Diagnóstico sem custo, com retorno pelo WhatsApp.</p>
+        <div class="acoes aparece" style="--atraso:3">
+          <a href="#diagnostico" class="btn btn-ouro">Fazer o diagnóstico</a>
+          <a href="#mudanca" class="btn btn-linha sem-seta">Entender a mudança</a>
+        </div>
+        <div class="prova aparece" style="--atraso:4">
+          <div class="icones" aria-hidden="true"><span><svg class="i"><use href="#i-balanca"/></svg></span><span><svg class="i"><use href="#i-calendario"/></svg></span><span><svg class="i"><use href="#i-relogio"/></svg></span></div>
+          <div><b>Lei já aprovada · 42h desde 16/12/2026</b><small>E 40 horas semanais a partir de 16/12/2027</small></div>
+        </div>
+      </div>
+      <div class="quadro aparece" style="--atraso:2">
+        <div class="foto-moldura"><img src="img/flavio.jpg" alt="Flávio Santos, consultor empresarial" fetchpriority="high" width="700" height="976"></div>
+        <div class="legenda"><div><b>Flávio Santos</b><small>Fundador da Ápice Structuring Business</small></div></div>
+        <div class="selo-giro" aria-hidden="true">
+          <svg viewBox="0 0 120 120"><defs><path id="circ1" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs>
+            <g class="anel"><text><textPath href="#circ1" textLength="272" lengthAdjust="spacing">FLÁVIO SANTOS · CONSULTOR EMPRESARIAL · ÁPICE ·</textPath></text></g>
+            <circle cx="60" cy="60" r="30" fill="none" stroke="rgba(233,214,171,.35)"/>
+            <text class="mono" x="60" y="70.5" text-anchor="middle">FS</text>
+          </svg>
         </div>
       </div>
     </div>
+    <div class="entalhe"><svg class="forma" viewBox="0 0 132 28" preserveAspectRatio="none"><path d="M0 0C34 0 40 28 66 28S98 0 132 0Z"/></svg><a href="#medos" aria-label="Rolar para a próxima seção"><svg class="i"><use href="#i-seta"/></svg></a></div>
   </section>
 
-  <div class="faixa" aria-hidden="true"><div class="trilho">
-    <span>Escala 5×2<i>✦</i></span><span>42 horas semanais<i>✦</i></span><span>Dimensionamento de equipe<i>✦</i></span><span>Custo da folha<i>✦</i></span><span>Turnos e intervalos<i>✦</i></span><span>Produtividade<i>✦</i></span>
-    <span>Escala 5×2<i>✦</i></span><span>42 horas semanais<i>✦</i></span><span>Dimensionamento de equipe<i>✦</i></span><span>Custo da folha<i>✦</i></span><span>Turnos e intervalos<i>✦</i></span><span>Produtividade<i>✦</i></span>
-  </div></div>
-
-  <section class="bloco" id="mudanca">
+  <!-- DORES -->
+  <section class="dores claro centro" id="medos">
+    <div class="flutua e aparece" aria-hidden="true"><span>Antes</span><b>44<small>h</small></b><p>Seis dias de trabalho e uma folga por semana.</p></div>
+    <div class="flutua d aparece" aria-hidden="true"><span>Desde 16/12/2026</span><b>42<small>h</small></b><p>Cinco dias de 8h24 e dois descansos remunerados.</p></div>
     <div class="lim">
-      <div class="cab">
-        <div><span class="eyebrow aparece">O que mudou</span>
-        <h2 class="titulo aparece" style="margin-top:18px">Menos horas.<br><em class="ouro">Mesmo salário.</em></h2></div>
-        <p class="aparece">A mudança acontece em duas etapas. Os dois dias de descanso pertencem ao trabalhador, não ao estabelecimento: sua empresa pode continuar abrindo seis dias.</p>
+      <span class="eyebrow aparece">A mudança e os medos</span>
+      <h2 class="titulo aparece">A 6×1 acabou de uma vez.<br>As <em>dúvidas</em> ficaram.</h2>
+      <p class="lead aparece">A regra nova já vale e a empresa não pode parar para pensar. Junto com a mudança, chegaram as preocupações de quem paga a folha:</p>
+      <div class="pilulas">
+        <span class="pilula aparece" style="--atraso:0"><span><svg class="i"><use href="#i-carteira"/></svg></span>Medo de aumentar a folha</span>
+        <span class="pilula aparece" style="--atraso:1"><span><svg class="i"><use href="#i-contratar"/></svg></span>Medo de precisar contratar</span>
+        <span class="pilula aparece" style="--atraso:2"><span><svg class="i"><use href="#i-balanca"/></svg></span>Medo de passivo trabalhista</span>
+        <span class="pilula aparece" style="--atraso:3"><span><svg class="i"><use href="#i-calendario"/></svg></span>Medo de não saber montar a escala</span>
+        <span class="pilula aparece" style="--atraso:4"><span><svg class="i"><use href="#i-loja"/></svg></span>Medo de perder atendimento</span>
       </div>
-      <div class="linha-tempo">
-        <div class="marco aparece" style="--atraso:0"><div class="q">Antes</div><div class="h">44<small>h</small></div><p>Escala 6×1: seis dias de trabalho e uma folga por semana.</p><div class="barra-h"><i style="--w:100%"></i></div></div>
-        <div class="marco agora aparece" style="--atraso:1"><div class="q">Desde 16/12/2026</div><div class="h ouro">42<small>h</small></div><p>Cinco dias de 8h24, dois descansos remunerados, sem redução de salário.</p><div class="barra-h"><i style="--w:95.45%"></i></div></div>
-        <div class="marco aparece" style="--atraso:2"><div class="q">A partir de 16/12/2027</div><div class="h">40<small>h</small></div><p>Cinco dias de 8 horas. Quem se organizar agora chega pronto.</p><div class="barra-h"><i style="--w:90.9%"></i></div></div>
-      </div>
-      <div class="numeros">
-        <div class="aparece" style="--atraso:0"><b data-conta="16.67" data-dec="2">0</b><b>%</b><span>menos dias de presença numa equipe que trabalhava seis dias</span></div>
-        <div class="aparece" style="--atraso:1"><b data-conta="4.76" data-dec="2">0</b><b>%</b><span>de aumento no custo da hora trabalhada (divisor 220 → 210)</span></div>
-        <div class="aparece" style="--atraso:2"><b data-conta="0" data-dec="0">0</b><b>%</b><span>de redução salarial permitida pela nova regra</span></div>
-      </div>
+      <p class="fecho aparece">Cada uma dessas dúvidas tem uma resposta prática: com conta feita, horário montado e custo calculado.</p>
     </div>
   </section>
 
-  <section class="bloco perguntas" id="duvidas">
+  <!-- ANTES DE MUDAR -->
+  <section class="bloco escuro antes" id="como" style="overflow:hidden">
+    <div class="marca-agua" aria-hidden="true">5×2</div>
     <div class="lim">
-      <div class="cab">
-        <div><span class="eyebrow aparece">O que os empresários estão perguntando</span>
-        <h2 class="titulo aparece" style="margin-top:18px">Toda empresa tem as<br>mesmas <em class="ouro">dúvidas</em>.</h2></div>
-        <p class="aparece">E cada uma tem uma resposta prática, com conta feita, horário montado e custo calculado.</p>
-      </div>
-      <div class="grade-perg">
-        <article class="perg aparece" style="--atraso:0"><span class="n">01</span><h3>Impacto financeiro</h3><ul><li>Quanto vai aumentar minha folha?</li><li>Vou perder margem de lucro?</li><li>Como compensar o custo maior?</li></ul></article>
-        <article class="perg aparece" style="--atraso:1"><span class="n">02</span><h3>Operação</h3><ul><li>Como abrir 6 ou 7 dias por semana?</li><li>Como cobrir almoço, folgas e faltas?</li><li>E quem trabalha aos sábados?</li></ul></article>
-        <article class="perg aparece" style="--atraso:2"><span class="n">03</span><h3>Legislação</h3><ul><li>A 5×2 é obrigatória para mim?</li><li>Como ficam os contratos atuais?</li><li>E quem trabalhava 44 horas?</li></ul></article>
-        <article class="perg aparece" style="--atraso:0"><span class="n">04</span><h3>Dimensionamento</h3><ul><li>Quantas pessoas eu realmente preciso?</li><li>Quantas horas cada setor precisa?</li><li>Contratar ou reorganizar?</li></ul></article>
-        <article class="perg aparece" style="--atraso:1"><span class="n">05</span><h3>Produtividade</h3><ul><li>Como manter o resultado com menos dias?</li><li>Como definir metas por pessoa?</li><li>Como não perder qualidade no atendimento?</li></ul></article>
-        <article class="perg aparece" style="--atraso:2"><span class="n">06</span><h3>Liderança</h3><ul><li>Como preparar meus gestores?</li><li>Como controlar horários?</li><li>Como evitar sobrecarga de equipes?</li></ul></article>
-      </div>
-    </div>
-  </section>
-
-  <section class="bloco metodo" id="metodo">
-    <div class="lim">
-      <div class="fixo">
-        <span class="eyebrow aparece">O método</span>
-        <h2 class="titulo aparece" style="margin-top:18px">A escala começa pela <em class="ouro">necessidade</em>.</h2>
-        <p class="aparece">Não pelos horários dos funcionários. Primeiro você entende o movimento da empresa; depois decide quantas pessoas, em quais turnos e com quais folgas.</p>
-      </div>
+      <div class="foto aparece"><img src="img/flavio-hero.webp" alt="Flávio Santos de braços cruzados" loading="lazy" width="1122" height="465"><span class="mini-selo" aria-hidden="true">FS</span></div>
       <div>
-        <div class="passo aparece"><div class="n">01</div><div><h3>Mapeie os setores</h3><p>Recepção, atendimento, administração: cada setor é calculado separado, porque uma pessoa de uma função não substitui automaticamente outra.</p></div></div>
-        <div class="passo aparece"><div class="n">02</div><div><h3>Meça o movimento</h3><p>Durante uma semana, anote os horários de pico, os moderados e os de menor movimento. É isso que define quantas pessoas precisam estar presentes em cada faixa.</p></div></div>
-        <div class="passo aparece"><div class="n">03</div><div><h3>Dimensione o quadro</h3><p>Some as horas-pessoa da semana e divida pela jornada. Uma clínica que precisa de 70 horas na recepção: 70 ÷ 42 = 1,67, ou seja, 2 pessoas.</p></div></div>
-        <div class="passo aparece"><div class="n">04</div><div><h3>Monte turnos que se cruzam</h3><p>Ninguém entra junto, ninguém sai junto, ninguém almoça junto. Dois turnos bem desenhados cobrem dez horas de funcionamento.</p>
-          <table class="mini"><thead><tr><th>Turno</th><th>Entrada</th><th>Almoço</th><th>Saída</th></tr></thead><tbody>
-          <tr><td class="a">A</td><td>08h00</td><td>12h–13h</td><td>17h24</td></tr><tr><td class="b">B</td><td>08h36</td><td>13h–14h</td><td>18h00</td></tr></tbody></table></div></div>
-        <div class="passo aparece"><div class="n">05</div><div><h3>Confira o custo</h3><p>Compare o resultado com e sem contratar. Com margem de 30%, um reforço de R$ 1.500 precisa gerar ou preservar R$ 5.000 em faturamento para se pagar.</p></div></div>
+        <span class="eyebrow aparece">Diagnóstico da escala</span>
+        <h2 class="titulo aparece" style="margin:14px 0 18px">Antes de mudar a escala,<br>existe um <em>diagnóstico</em>.</h2>
+        <p class="lead aparece">O primeiro passo não é cortar ou contratar. É entender como a sua empresa funciona hoje.</p>
+        <p class="lead aparece">Você responde quatro perguntas rápidas. Eu analiso o seu caso e retorno pelo WhatsApp com o caminho mais seguro para a mudança.</p>
+        <ol class="passos-circ">
+          <li class="aparece" style="--atraso:0"><span class="n">1</span><div><b>Responda o diagnóstico</b><small>Leva menos de 2 minutos.</small></div></li>
+          <li class="aparece" style="--atraso:1"><span class="n">2</span><div><b>Eu avalio o seu caso</b><small>Com os números do seu negócio.</small></div></li>
+          <li class="aparece" style="--atraso:2"><span class="n">3</span><div><b>Retorno pelo WhatsApp</b><small>Sem compromisso: você decide o próximo passo.</small></div></li>
+        </ol>
+        <a href="#diagnostico" class="btn btn-ouro aparece">Fazer o diagnóstico</a>
       </div>
     </div>
   </section>
 
-  <section class="bloco app" id="diagnostico">
+  <!-- O QUE MUDOU -->
+  <section class="bloco claro arred" id="mudanca">
+    <div class="lim">
+      <div class="cab centro">
+        <span class="eyebrow aparece">O que mudou</span>
+        <h2 class="titulo aparece">Menos horas. <em>Mesmo salário.</em></h2>
+        <p class="lead aparece">A mudança acontece em duas etapas. Quem se organizar agora chega pronto às 40 horas.</p>
+      </div>
+
+      <article class="cartao-g aparece">
+        <div class="txt">
+          <h3>42 horas semanais</h3>
+          <span class="sub">Em vigor desde 16/12/2026</span>
+          <p>Cinco dias de 8h24, dois descansos remunerados, sem redução de salário. A escala 6×1, com seis dias de trabalho e uma folga, deixa de ser o padrão.</p>
+          <p>A partir de 16/12/2027 a jornada cai de novo: cinco dias de 8 horas, 40 horas na semana.</p>
+          <div class="tags"><span>Cinco dias de 8h24</span><span>Dois descansos</span><span>Salário mantido</span></div>
+        </div>
+        <div class="vis">
+          <span class="rot">Jornada semanal</span>
+          <div class="barras">
+            <div class="l"><span>Antes · 6×1</span><span class="t"><i style="--w:100%"></i></span><b>44h</b></div>
+            <div class="l on"><span>Desde 16/12/2026</span><span class="t"><i style="--w:95.45%"></i></span><b>42h</b></div>
+            <div class="l"><span>A partir de 16/12/2027</span><span class="t"><i style="--w:90.9%"></i></span><b>40h</b></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="cartao-g inv aparece">
+        <div class="txt">
+          <h3>A folga é do trabalhador</h3>
+          <span class="sub">Não do estabelecimento</span>
+          <p>Os dois dias de descanso pertencem a cada pessoa, não à empresa. Sua empresa pode continuar abrindo seis ou sete dias e distribuir as folgas em dias diferentes.</p>
+          <div class="tags"><span>Abrir 6 dias</span><span>Folgas alternadas</span><span>Turnos que se cruzam</span></div>
+        </div>
+        <div class="vis">
+          <span class="rot">Exemplo ilustrativo · empresa aberta de segunda a sábado</span>
+          <table class="semana" aria-label="Exemplo de escala com duas pessoas">
+            <thead><tr><th style="width:62px"></th><th>Seg</th><th>Ter</th><th>Qua</th><th>Qui</th><th>Sex</th><th>Sáb</th><th>Dom</th></tr></thead>
+            <tbody>
+              <tr><td class="p">Pessoa 1</td><td class="A">A</td><td class="A">A</td><td class="A">A</td><td class="A">A</td><td class="A">A</td><td class="F">folga</td><td class="F">folga</td></tr>
+              <tr><td class="p">Pessoa 2</td><td class="F">folga</td><td class="B">B</td><td class="B">B</td><td class="B">B</td><td class="B">B</td><td class="B">B</td><td class="F">folga</td></tr>
+            </tbody>
+          </table>
+          <span class="legenda-s">Cada pessoa trabalha cinco dias e descansa dois. A empresa fica aberta seis.</span>
+        </div>
+      </article>
+
+      <div class="numeros">
+        <div class="aparece" style="--atraso:0"><b class="pc"><span data-conta="16.67" data-dec="2">0</span>%</b><span>menos dias de presença numa equipe que trabalhava seis dias</span></div>
+        <div class="aparece" style="--atraso:1"><b class="pc"><span data-conta="4.76" data-dec="2">0</span>%</b><span>de aumento no custo da hora trabalhada (divisor 220 → 210)</span></div>
+        <div class="aparece" style="--atraso:2"><b><span data-conta="0" data-dec="0">0</span>%</b><span>de redução salarial permitida pela nova regra</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="faixa">Os dois dias de descanso são do trabalhador · sua empresa pode continuar abrindo seis dias</div>
+
+  <!-- DÚVIDAS -->
+  <section class="bloco escuro duvidas centro" id="duvidas">
+    <div class="palavra-fundo" aria-hidden="true">dúvidas</div>
+    <div class="lim">
+      <div class="cab">
+        <span class="eyebrow aparece">O que os empresários estão perguntando</span>
+        <h2 class="titulo aparece">Toda empresa tem as<br><em>mesmas dúvidas</em></h2>
+        <p class="lead aparece">E cada uma tem uma resposta prática, com conta feita, horário montado e custo calculado.</p>
+      </div>
+      <div class="grade-c" style="text-align:left">
+        <article class="card-b aparece" style="--atraso:0"><span class="ic"><svg class="i"><use href="#i-carteira"/></svg></span><h3>Impacto financeiro</h3><ul><li>Quanto vai aumentar minha folha?</li><li>Vou perder margem de lucro?</li><li>Como compensar o custo maior?</li></ul></article>
+        <article class="card-b aparece" style="--atraso:1"><span class="ic"><svg class="i"><use href="#i-loja"/></svg></span><h3>Operação</h3><ul><li>Como abrir 6 ou 7 dias por semana?</li><li>Como cobrir almoço, folgas e faltas?</li><li>E quem trabalha aos sábados?</li></ul></article>
+        <article class="card-b aparece" style="--atraso:2"><span class="ic"><svg class="i"><use href="#i-balanca"/></svg></span><h3>Legislação</h3><ul><li>A 5×2 é obrigatória para mim?</li><li>Como ficam os contratos atuais?</li><li>E quem trabalhava 44 horas?</li></ul></article>
+        <article class="card-b aparece" style="--atraso:0"><span class="ic"><svg class="i"><use href="#i-equipe"/></svg></span><h3>Dimensionamento</h3><ul><li>Quantas pessoas eu realmente preciso?</li><li>Quantas horas cada setor precisa?</li><li>Contratar ou reorganizar?</li></ul></article>
+        <article class="card-b aparece" style="--atraso:1"><span class="ic"><svg class="i"><use href="#i-grafico"/></svg></span><h3>Produtividade</h3><ul><li>Como manter o resultado com menos dias?</li><li>Como definir metas por pessoa?</li><li>Como não perder qualidade no atendimento?</li></ul></article>
+        <article class="card-b aparece" style="--atraso:2"><span class="ic"><svg class="i"><use href="#i-alvo"/></svg></span><h3>Liderança</h3><ul><li>Como preparar meus gestores?</li><li>Como controlar horários?</li><li>Como evitar sobrecarga de equipes?</li></ul></article>
+      </div>
+      <div class="acoes aparece"><a href="#diagnostico" class="btn btn-ouro">Quero respostas para a minha empresa</a></div>
+    </div>
+  </section>
+
+  <!-- MÉTODO -->
+  <section class="bloco escuro metodo" id="metodo">
+    <div class="lim">
+      <div class="painel aparece">
+        <div class="esq"><div class="sticky">
+          <span class="eyebrow">Passo a passo · o método</span>
+          <h2 class="titulo">Como funciona,<br>na prática</h2>
+          <p>A escala começa pela necessidade, não pelos horários dos funcionários. Primeiro você entende o movimento da empresa; depois decide quantas pessoas, em quais turnos e com quais folgas.</p>
+          <a href="#diagnostico" class="btn btn-escuro">Fazer o diagnóstico</a>
+        </div></div>
+        <ol class="linha-passos">
+          <li><span class="q">1</span><div><h3>Mapeie os setores</h3><p>Recepção, atendimento, administração: cada setor é calculado separado, porque uma pessoa de uma função não substitui automaticamente outra.</p></div></li>
+          <li><span class="q">2</span><div><h3>Meça o movimento</h3><p>Durante uma semana, anote os horários de pico, os moderados e os de menor movimento. É isso que define quantas pessoas precisam estar presentes em cada faixa.</p></div></li>
+          <li><span class="q">3</span><div><h3>Dimensione o quadro</h3><p>Some as horas-pessoa da semana e divida pela jornada. Uma clínica que precisa de 70 horas na recepção: 70 ÷ 42 = 1,67, ou seja, 2 pessoas.</p></div></li>
+          <li><span class="q">4</span><div><h3>Monte turnos que se cruzam</h3><p>Ninguém entra junto, ninguém sai junto, ninguém almoça junto. Dois turnos bem desenhados cobrem dez horas de funcionamento.</p>
+            <table class="turnos"><thead><tr><th>Turno</th><th>Entrada</th><th>Almoço</th><th>Saída</th></tr></thead><tbody>
+            <tr><td><span class="a">A</span></td><td>08h00</td><td>12h–13h</td><td>17h24</td></tr><tr><td><span class="b">B</span></td><td>08h36</td><td>13h–14h</td><td>18h00</td></tr></tbody></table></div></li>
+          <li><span class="q">5</span><div><h3>Confira o custo</h3><p>Compare o resultado com e sem contratar. Com margem de 30%, um reforço de R$ 1.500 precisa gerar ou preservar R$ 5.000 em faturamento para se pagar.</p></div></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- OBJEÇÕES -->
+  <section class="bloco escuro objecoes centro" style="padding-bottom:clamp(110px,12vw,150px)">
+    <div class="lim">
+      <div class="cab">
+        <span class="eyebrow aparece">A pergunta que todo empresário faz</span>
+        <h2 class="titulo aparece">E se a conta<br><em>não fechar?</em></h2>
+        <p class="lead aparece">Mudança de escala não se resolve com promessa. Se resolve com conta feita, antes de decidir.</p>
+      </div>
+      <div class="grade-o" style="text-align:left">
+        <article class="card-b aparece" style="--atraso:0"><span class="ic"><svg class="i"><use href="#i-carteira"/></svg></span><h3>E se a folha aumentar?</h3><p>A hora fica 4,76% mais cara (divisor 220 → 210). O cálculo mostra o impacto real e onde dá para compensar.</p></article>
+        <article class="card-b aparece" style="--atraso:1"><span class="ic"><svg class="i"><use href="#i-contratar"/></svg></span><h3>E se eu precisar contratar?</h3><p>Nem sempre precisa. Reorganizar entradas, saídas, almoços e folgas muitas vezes resolve. A conta mostra quando vale a pena.</p></article>
+        <article class="card-b aparece" style="--atraso:2"><span class="ic"><svg class="i"><use href="#i-calendario"/></svg></span><h3>E se eu abro aos sábados?</h3><p>Continue abrindo. Os descansos são do trabalhador, não do estabelecimento: as folgas são distribuídas em dias diferentes.</p></article>
+        <article class="card-b aparece" style="--atraso:3"><span class="ic"><svg class="i"><use href="#i-escudo"/></svg></span><h3>Posso reduzir o salário?</h3><p>Não. A jornada menor não autoriza reduzir o salário. O que muda é o valor de referência da hora, que fica maior.</p></article>
+      </div>
+    </div>
+    <div class="entalhe"><svg class="forma" viewBox="0 0 132 28" preserveAspectRatio="none"><path d="M0 0C34 0 40 28 66 28S98 0 132 0Z"/></svg><a href="#diagnostico" aria-label="Ir para o diagnóstico"><svg class="i"><use href="#i-seta"/></svg></a></div>
+  </section>
+
+  <!-- DIAGNÓSTICO -->
+  <section class="bloco claro diag-sec" id="diagnostico">
     <div class="lim">
       <div class="txt">
         <span class="eyebrow aparece">Diagnóstico da escala</span>
-        <h2 class="titulo aparece" style="margin-top:18px">Sua empresa está<br><em class="ouro">pronta para a 5×2</em>?</h2>
-        <p class="aparece">Responda quatro perguntas rápidas sobre como sua empresa funciona hoje. Eu analiso o seu caso e retorno pelo WhatsApp com o caminho mais seguro para a mudança.</p>
-        <ul>
-          <li class="aparece" style="--atraso:0">Leva menos de 2 minutos</li>
-          <li class="aparece" style="--atraso:1">Avaliação feita por mim, com os números do seu negócio</li>
-          <li class="aparece" style="--atraso:2">Sem compromisso: você decide o próximo passo</li>
+        <h2 class="titulo aparece">Sua empresa está<br><em>pronta para a 5×2</em>?</h2>
+        <p class="lead aparece">Responda quatro perguntas rápidas sobre como sua empresa funciona hoje. Eu analiso o seu caso e retorno pelo WhatsApp com o caminho mais seguro para a mudança.</p>
+        <ul class="check">
+          <li class="aparece" style="--atraso:0"><span><svg class="i"><use href="#i-check"/></svg></span>Leva menos de 2 minutos</li>
+          <li class="aparece" style="--atraso:1"><span><svg class="i"><use href="#i-check"/></svg></span>Avaliação feita por mim, com os números do seu negócio</li>
+          <li class="aparece" style="--atraso:2"><span><svg class="i"><use href="#i-check"/></svg></span>Sem compromisso: você decide o próximo passo</li>
         </ul>
       </div>
       <form class="diag aparece" id="diag" novalidate>
@@ -392,69 +684,107 @@ footer .lim{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;a
           <h3>Pronto, <span id="diag-nome"></span>.</h3>
           <p id="diag-msg"></p>
           <dl class="resumo" id="diag-resumo"></dl>
-          <a class="btn btn-ouro ima" id="diag-enviar" target="_blank" rel="noopener" href="#">Enviar para o Flávio no WhatsApp</a>
+          <a class="btn btn-ouro" id="diag-enviar" target="_blank" rel="noopener" href="#">Enviar para o Flávio no WhatsApp</a>
         </div>
 
         <p class="diag-erro" id="diag-erro" role="alert"></p>
-        <div class="diag-acoes"><button type="button" class="btn btn-linha" id="diag-voltar">Voltar</button><button type="button" class="btn btn-ouro" id="diag-avancar">Continuar</button></div>
+        <div class="diag-acoes"><button type="button" class="btn btn-linha sem-seta" id="diag-voltar">Voltar</button><button type="button" class="btn btn-escuro" id="diag-avancar">Continuar</button></div>
       </form>
     </div>
+    <div class="entalhe c"><svg class="forma" viewBox="0 0 132 28" preserveAspectRatio="none"><path d="M0 0C34 0 40 28 66 28S98 0 132 0Z"/></svg><a href="#solucoes" aria-label="Ir para as soluções"><svg class="i"><use href="#i-seta"/></svg></a></div>
   </section>
 
-  <section class="bloco" id="solucoes">
+  <!-- OFERTAS -->
+  <section class="bloco escuro ofertas-sec" id="solucoes">
     <div class="lim">
-      <div class="cab">
-        <div><span class="eyebrow aparece">Como posso te ajudar</span>
-        <h2 class="titulo aparece" style="margin-top:18px">Do faça você mesmo<br>ao <em class="ouro">lado a lado</em>.</h2></div>
-        <p class="aparece">A ideia não é criar dependência. É passar o conhecimento e estar perto quando você precisar.</p>
+      <div class="cab centro">
+        <span class="eyebrow aparece">Como posso te ajudar</span>
+        <h2 class="titulo aparece">Do faça você mesmo<br>ao <em>lado a lado</em></h2>
+        <p class="lead aparece">A ideia não é criar dependência. É passar o conhecimento e estar perto quando você precisar.</p>
       </div>
       <div class="ofertas">
-        <article class="oferta aparece" style="--atraso:0"><span class="tag">Guia prático</span><h3>Acabou a 6×1, e agora?</h3><p>O passo a passo para entender a regra, calcular o tamanho da equipe, montar a escala e avaliar o custo, com três empresas resolvidas como exemplo.</p><a class="btn btn-linha ima" data-wpp="Quero o guia Acabou a 6x1, e agora?" href="#">Quero o guia</a></article>
-        <article class="oferta destaque aparece" style="--atraso:1"><span class="tag">Diagnóstico</span><h3>Análise da sua escala</h3><p>Conte como sua empresa funciona hoje e receba a minha avaliação do impacto da 5×2 e do melhor caminho para a mudança.</p><a class="btn btn-ouro ima" href="#diagnostico">Fazer o diagnóstico</a></article>
-        <article class="oferta aparece" style="--atraso:2"><span class="tag">Consultoria</span><h3>Hora com o consultor</h3><p>Uma conversa para revisar sua escala, seus custos e a melhor forma de contratar, com os números reais da sua empresa.</p><div class="preco">R$ 250 <small>/ hora</small></div><a class="btn btn-linha ima" data-wpp="Quero agendar uma hora de consultoria sobre a escala 5x2." href="#">Agendar</a></article>
+        <article class="oferta aparece" style="--atraso:0"><span class="ic"><svg class="i"><use href="#i-livro"/></svg></span><span class="tag">Guia prático</span><h3>Acabou a 6×1, e agora?</h3><p>O passo a passo para entender a regra, calcular o tamanho da equipe, montar a escala e avaliar o custo, com três empresas resolvidas como exemplo.</p><a class="btn btn-linha" data-wpp="Quero o guia Acabou a 6x1, e agora?" href="#">Quero o guia</a></article>
+        <article class="oferta destaque aparece" style="--atraso:1"><span class="ic"><svg class="i"><use href="#i-calc"/></svg></span><span class="tag">Diagnóstico</span><h3>Análise da <em>sua escala</em></h3><p>Conte como sua empresa funciona hoje e receba a minha avaliação do impacto da 5×2 e do melhor caminho para a mudança.</p><a class="btn btn-ouro" href="#diagnostico">Fazer o diagnóstico</a></article>
+        <article class="oferta aparece" style="--atraso:2"><span class="ic"><svg class="i"><use href="#i-maleta"/></svg></span><span class="tag">Consultoria</span><h3>Hora com o consultor</h3><p>Uma conversa para revisar sua escala, seus custos e a melhor forma de contratar, com os números reais da sua empresa.</p><div class="preco">R$ 250 <small>/ hora</small></div><a class="btn btn-linha" data-wpp="Quero agendar uma hora de consultoria sobre a escala 5x2." href="#">Agendar</a></article>
       </div>
+    </div>
+    <div class="onda" aria-hidden="false">
+      <svg viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M0 110V70C260 70 420 108 760 80S1180 0 1440 0V110Z"/></svg>
+      <a class="seta" href="#sobre" aria-label="Ir para Sobre"><svg class="i"><use href="#i-seta"/></svg></a>
     </div>
   </section>
 
-  <section class="bloco sobre" id="sobre" data-p>
+  <!-- SOBRE -->
+  <section class="bloco claro sobre" id="sobre">
     <div class="lim">
-      <div class="retrato aparece"><img src="img/flavio.jpg" alt="Flávio Santos" loading="lazy"></div>
+      <div class="quadro aparece">
+        <div class="foto-moldura"><img src="img/flavio.jpg" alt="Flávio Santos" loading="lazy" width="700" height="976"></div>
+        <div class="selo-giro" aria-hidden="true">
+          <svg viewBox="0 0 120 120"><defs><path id="circ2" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs>
+            <g class="anel"><text><textPath href="#circ2" textLength="272" lengthAdjust="spacing">ÁPICE STRUCTURING BUSINESS · FINANÇAS · GESTÃO ·</textPath></text></g>
+            <circle cx="60" cy="60" r="30" fill="none" stroke="rgba(233,214,171,.35)"/>
+            <text class="mono" x="60" y="70.5" text-anchor="middle">FS</text>
+          </svg>
+        </div>
+      </div>
       <div>
         <span class="eyebrow aparece">Quem fala com você</span>
-        <h2 class="titulo aparece">Flávio <em class="ouro">Santos</em></h2>
+        <h2 class="titulo aparece">Flávio <em>Santos</em></h2>
+        <span class="cargo aparece">Consultor empresarial · Fundador da Ápice</span>
         <p class="aparece">Consultor empresarial e fundador da Ápice Structuring Business, consultoria financeira e estratégica para pequenas e médias empresas.</p>
-        <p class="aparece">O trabalho começa sempre pelo diagnóstico: mostrar onde o lucro está vazando e caminhar ao lado do empresário para virar esse jogo. Com a nova jornada, o foco é ajudar empresas a reorganizar equipes sem perder atendimento nem margem.</p>
-        <div class="selos aparece"><span>Finanças</span><span>Gestão de pessoas</span><span>Estratégia</span><span>Escala 5×2</span></div>
-        <div class="acoes aparece" style="margin-top:30px;display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-linha ima" href="https://www.apice.adm.br" target="_blank" rel="noopener">Conheça a Ápice</a></div>
+        <p class="aparece">O trabalho começa sempre pelo diagnóstico: mostrar onde o lucro está vazando e caminhar ao lado do empresário para virar esse jogo.</p>
+        <blockquote class="aparece">Com a nova jornada, o foco é ajudar empresas a reorganizar equipes sem perder atendimento nem margem.</blockquote>
+        <div class="tags aparece"><span>Finanças</span><span>Gestão de pessoas</span><span>Estratégia</span><span>Escala 5×2</span></div>
+        <div class="acoes aparece"><a class="btn btn-escuro" href="#diagnostico">Fazer o diagnóstico</a><a class="btn btn-linha sem-seta" href="https://www.apice.adm.br" target="_blank" rel="noopener">Conheça a Ápice</a></div>
       </div>
     </div>
   </section>
 
-  <section class="bloco" style="padding-top:0">
+  <!-- FAQ -->
+  <section class="bloco claro faq-sec" id="faq" style="padding-top:0">
     <div class="lim">
-      <span class="eyebrow aparece">Perguntas frequentes</span>
-      <h2 class="titulo aparece" style="margin:18px 0 36px">Antes de <em class="ouro">mudar a escala</em>.</h2>
+      <div>
+        <span class="eyebrow aparece">Perguntas frequentes</span>
+        <h2 class="titulo aparece">Antes de <em>mudar a escala</em></h2>
+        <div class="duvida-box aparece"><b>Ainda com dúvidas?</b><p>Se não encontrou a resposta, fale direto com o Flávio pelo WhatsApp.</p><a href="#" data-wpp="Olá, Flávio! Tenho uma dúvida sobre a escala 5x2." class="btn btn-escuro">Falar no WhatsApp</a></div>
+      </div>
       <div class="faq">
-        <details class="aparece"><summary>Minha empresa precisa fechar dois dias por semana?</summary><p>Não. Os descansos são do trabalhador, não do estabelecimento. A empresa pode abrir seis ou sete dias e distribuir as folgas em dias diferentes para cada pessoa.</p></details>
-        <details class="aparece"><summary>Posso reduzir o salário por causa da jornada menor?</summary><p>Não. A redução da jornada não autoriza reduzir o salário. O que muda é o valor de referência da hora, que fica maior.</p></details>
-        <details class="aparece"><summary>Vou ter que contratar mais gente?</summary><p>Nem sempre. Muitas vezes reorganizar entradas, saídas, almoços e folgas resolve. O cálculo mostra quando contratar vale a pena e quando não.</p></details>
-        <details class="aparece"><summary>Por que 8 horas e 24 minutos?</summary><p>42 horas divididas por cinco dias dão 8,4 horas. Como 0,4 hora são 24 minutos, cada dia tem 8h24 de trabalho. Não confunda com 8h40.</p></details>
-        <details class="aparece"><summary>O diagnóstico tem custo?</summary><p>Não. Você responde as perguntas, eu avalio o seu caso e retorno pelo WhatsApp. Se fizer sentido seguir, a consultoria é de R$ 250 por hora.</p></details>
+        <details class="aparece"><summary>Minha empresa precisa fechar dois dias por semana?<svg class="i"><use href="#i-mais"/></svg></summary><p>Não. Os descansos são do trabalhador, não do estabelecimento. A empresa pode abrir seis ou sete dias e distribuir as folgas em dias diferentes para cada pessoa.</p></details>
+        <details class="aparece"><summary>Posso reduzir o salário por causa da jornada menor?<svg class="i"><use href="#i-mais"/></svg></summary><p>Não. A redução da jornada não autoriza reduzir o salário. O que muda é o valor de referência da hora, que fica maior.</p></details>
+        <details class="aparece"><summary>Vou ter que contratar mais gente?<svg class="i"><use href="#i-mais"/></svg></summary><p>Nem sempre. Muitas vezes reorganizar entradas, saídas, almoços e folgas resolve. O cálculo mostra quando contratar vale a pena e quando não.</p></details>
+        <details class="aparece"><summary>Por que 8 horas e 24 minutos?<svg class="i"><use href="#i-mais"/></svg></summary><p>42 horas divididas por cinco dias dão 8,4 horas. Como 0,4 hora são 24 minutos, cada dia tem 8h24 de trabalho. Não confunda com 8h40.</p></details>
+        <details class="aparece"><summary>O diagnóstico tem custo?<svg class="i"><use href="#i-mais"/></svg></summary><p>Não. Você responde as perguntas, eu avalio o seu caso e retorno pelo WhatsApp. Se fizer sentido seguir, a consultoria é de R$ 250 por hora.</p></details>
       </div>
     </div>
   </section>
 
-  <section class="bloco final">
+  <!-- CTA FINAL -->
+  <section class="escuro final arred">
+    <div class="bg" aria-hidden="true"><img src="img/flavio-hero.webp" alt="" loading="lazy" width="1122" height="465"></div>
     <div class="lim">
-      <span class="eyebrow aparece">Próximo passo</span>
-      <h2 class="titulo aparece">Organize sua equipe <em class="ouro">antes</em> que o problema apareça.</h2>
-      <p class="aparece">Comece pelo diagnóstico: em 2 minutos eu entendo o seu caso.</p>
-      <div class="acoes aparece"><a href="#diagnostico" class="btn btn-ouro ima">Fazer o diagnóstico</a><a href="#" data-wpp="Olá, Flávio! Vim pelo site e quero conversar sobre a escala 5x2." class="btn btn-linha ima">Falar com o Flávio</a></div>
+      <div class="txt">
+        <span class="eyebrow aparece">Próximo passo</span>
+        <h2 class="titulo aparece">O próximo passo não é a escala.<br><em>É uma conversa.</em></h2>
+        <p class="lead aparece">Organize sua equipe antes que o problema apareça. Comece pelo diagnóstico: em 2 minutos eu entendo o seu caso.</p>
+        <p class="garantia aparece">Diagnóstico sem custo e sem compromisso. Você decide o próximo passo.</p>
+        <div class="acoes aparece"><a href="#diagnostico" class="btn btn-ouro">Fazer o diagnóstico</a><a href="#" data-wpp="Olá, Flávio! Vim pelo site e quero conversar sobre a escala 5x2." class="btn btn-linha sem-seta">Falar com o Flávio</a></div>
+      </div>
     </div>
   </section>
 </main>
 
-<footer><div class="lim"><span>© 2026 Flávio Santos · Ápice Structuring Business</span><span>Conteúdo educativo. Confira as normas coletivas e regras da sua categoria.</span></div></footer>
+<footer>
+  <div class="lim topo">
+    <div>
+      <a href="#topo" class="marca"><span class="logo"><img src="img/apice-logo.png" alt="" loading="lazy"></span><span><b style="color:#fff">Flávio Santos</b><small>Consultor empresarial · Ápice</small></span></a>
+      <p class="desc">Consultoria financeira e estratégica para pequenas e médias empresas.</p>
+    </div>
+    <div><h4>Navegue</h4><ul><li><a href="#mudanca">O que mudou</a></li><li><a href="#metodo">Como funciona</a></li><li><a href="#diagnostico">Diagnóstico</a></li><li><a href="#solucoes">Soluções</a></li></ul></div>
+    <div><h4>Sobre</h4><ul><li><a href="#sobre">Flávio Santos</a></li><li><a href="#faq">Perguntas frequentes</a></li><li><a href="https://www.apice.adm.br" target="_blank" rel="noopener">Ápice Structuring Business</a></li></ul></div>
+    <div><h4>Contato</h4><ul class="contatos"><li><a href="#" data-wpp="Olá, Flávio! Vim pelo site."><svg class="i"><use href="#i-mensagem"/></svg>WhatsApp</a></li><li><a href="https://www.apice.adm.br" target="_blank" rel="noopener"><svg class="i"><use href="#i-globo"/></svg>apice.adm.br</a></li></ul></div>
+  </div>
+  <div class="lim base"><span>© 2026 Flávio Santos · Ápice Structuring Business</span><span>Conteúdo educativo. Confira as normas coletivas e regras da sua categoria.</span></div>
+</footer>
 
 <a class="wpp" id="wpp" href="#" data-wpp="Olá, Flávio! Vim pelo site." aria-label="Falar no WhatsApp" target="_blank" rel="noopener">
   <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.6-.3Z"/></svg>
@@ -533,34 +863,6 @@ const CONFIG = { whatsapp: "5511998138350" };
     });
     $("diag-voltar").addEventListener("click", () => mostrar(Math.max(0, atual - 1)));
   })();
-  let i = 0;
-  document.querySelectorAll("[data-letras]").forEach(el => {
-    const t = el.textContent; el.textContent = ""; el.setAttribute("aria-hidden","true");
-    t.split(/(\s+)/).forEach(p => {
-      if (!p) return;
-      if (/^\s+$/.test(p)) { el.appendChild(document.createTextNode(" ")); return; }
-      const w = document.createElement("span"); w.className = "palavra";
-      for (const ch of p) { const s = document.createElement("span"); s.className = "letra"; s.style.setProperty("--i", i++); s.textContent = ch; w.appendChild(s); }
-      el.appendChild(w);
-    });
-  });
-
-  const gira = [...document.querySelectorAll(".gira span")];
-  if (gira.length && !reduz) {
-    let k = 0;
-    setTimeout(() => setInterval(() => {
-      const a = gira[k]; a.classList.remove("ativa"); a.classList.add("sai");
-      setTimeout(() => a.classList.remove("sai"), 800);
-      k = (k + 1) % gira.length; gira[k].classList.add("ativa");
-    }, 2600), 2000);
-  }
-
-  /* timecode do visor */
-  const rel = document.getElementById("relogio"), t0 = performance.now();
-  if (rel && !reduz) setInterval(() => {
-    const s = Math.floor((performance.now() - t0) / 1000);
-    rel.textContent = [s/3600, s/60%60, s%60].map(v => String(Math.floor(v)).padStart(2,"0")).join(":");
-  }, 1000);
 
   /* números que contam */
   const conta = el => {
@@ -572,36 +874,19 @@ const CONFIG = { whatsapp: "5511998138350" };
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
     e.target.classList.add("visto"); e.target.querySelectorAll("[data-conta]").forEach(conta); io.unobserve(e.target);
-  }), { rootMargin: "0px 0px -8% 0px", threshold: .12 });
+  }), { rootMargin: "0px 0px -6% 0px", threshold: .1 });
   document.querySelectorAll(".aparece").forEach(el => io.observe(el));
-  const io2 = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("fora", !e.isIntersecting)));
-  document.querySelectorAll(".faixa").forEach(el => io2.observe(el));
 
-  const secoes = [...document.querySelectorAll("[data-p]")], ult = new Map();
   const barra = document.getElementById("barra"), wpp = document.getElementById("wpp");
   let solida = null, mostra = null;
-  (function laco(){
-    const vh = innerHeight, y = scrollY;
-    const rs = reduz ? [] : secoes.map(s => s.getBoundingClientRect());
-    rs.forEach((r, j) => {
-      const v = Math.round(Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height))) * 1000) / 1000;
-      if (ult.get(j) !== v) { ult.set(j, v); secoes[j].style.setProperty("--p", v); }
-    });
+  const rolagem = () => {
+    const y = scrollY;
     const s = y > 40; if (s !== solida) { solida = s; barra.classList.toggle("solida", s); }
-    const m = y > vh * .8; if (m !== mostra) { mostra = m; wpp.classList.toggle("mostra", m); }
-    requestAnimationFrame(laco);
-  })();
+    const m = y > innerHeight * .8; if (m !== mostra) { mostra = m; wpp.classList.toggle("mostra", m); }
+  };
+  addEventListener("scroll", rolagem, { passive: true }); rolagem();
 
   if (!toque && !reduz) {
-    document.querySelectorAll(".perg").forEach(c => c.addEventListener("pointermove", e => {
-      const r = c.getBoundingClientRect();
-      c.style.setProperty("--mx", (e.clientX - r.left) + "px"); c.style.setProperty("--my", (e.clientY - r.top) + "px");
-    }));
-    document.querySelectorAll(".ima").forEach(b => {
-      b.addEventListener("pointermove", e => { const r = b.getBoundingClientRect();
-        b.style.transform = `translate3d(${(e.clientX - r.left - r.width/2) * .2}px,${(e.clientY - r.top - r.height/2) * .3}px,0)`; });
-      b.addEventListener("pointerleave", () => { b.style.transform = ""; });
-    });
     const sc = document.createElement("script");
     sc.src = "https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js";
     sc.onload = () => {
@@ -610,7 +895,7 @@ const CONFIG = { whatsapp: "5511998138350" };
       document.addEventListener("click", e => {
         const a = e.target.closest('a[href^="#"]'); if (!a || a.hasAttribute("data-wpp")) return;
         const alvo = document.querySelector(a.getAttribute("href")); if (!alvo) return;
-        e.preventDefault(); lenis.scrollTo(alvo, { offset: -70 }); history.replaceState(null, "", location.pathname + location.search);
+        e.preventDefault(); lenis.scrollTo(alvo, { offset: -80 }); history.replaceState(null, "", location.pathname + location.search);
       });
     };
     document.head.appendChild(sc);
