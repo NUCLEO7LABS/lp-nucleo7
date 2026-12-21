@@ -582,7 +582,19 @@ const ic = (n, cls="") => `<svg class="i ${cls}"><use href="#i-${n}"/></svg>`;
 /* ---------- estado ---------- */
 function carregar(){ try { return JSON.parse(localStorage.getItem("escala5x2")); } catch { return null; } }
 function salvar(){ try { localStorage.setItem("escala5x2", JSON.stringify(estado)); } catch {} }
-const salvo = carregar();
+/* Link de demonstração (?demo=clinica ou ?demo=restaurante): abre com uma empresa
+   de exemplo já preenchida, direto na escala. Substitui o que estiver salvo neste
+   aparelho; o parâmetro sai do endereço para a pessoa poder editar e recarregar. */
+const DEMOS = {
+  clinica:{ nome:"Clínica Exemplo", segmento:"clinica", abre:"07:00", fecha:"19:00", dias:[1,1,1,1,1,1,0], custo:"3000", receita:"180000", margem:"25", jornada:42 },
+  restaurante:{ nome:"Restaurante Exemplo", segmento:"restaurante", abre:"10:00", fecha:"23:00", dias:[1,1,1,1,1,1,1], custo:"2800", receita:"260000", margem:"15", jornada:42 },
+};
+const demo = DEMOS[new URLSearchParams(location.search).get("demo")];
+if (demo) {
+  try { localStorage.setItem("escala5x2", JSON.stringify({ ...demo, setores: PADROES[demo.segmento].map(s=>({...s})), aba:"escala" })); } catch {}
+  history.replaceState(null, "", location.pathname + "#escala");
+}
+const salvo = carregar() || (demo ? { ...demo, setores: PADROES[demo.segmento].map(s=>({...s})), aba:"escala" } : null);
 let estado = salvo || { dias:[1,1,1,1,1,0,0], setores: PADROES.clinica.map(s=>({...s})) };
 // valores que antes vinham dos campos do formulário
 const PADRAO_CAMPOS = { nome:"", segmento:"clinica", abre:"08:00", fecha:"18:00", custo:"3000", receita:"", margem:"", jornada:42 };
