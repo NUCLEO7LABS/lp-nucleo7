@@ -1,7 +1,7 @@
 /* Escala 5×2 — service worker simples.
    Rede primeiro para tudo (o HTML sempre atualiza quando há internet);
    o cache só é usado quando o aparelho está offline. */
-const CACHE = "escala5x2-v1";
+const CACHE = "escala5x2-v2";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys()
