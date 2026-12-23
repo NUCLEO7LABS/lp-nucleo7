@@ -2,8 +2,8 @@
    Rede primeiro para tudo (o app sempre atualiza quando há internet);
    o cache só é usado quando o aparelho está offline. Os arquivos do app
    já entram no cache na instalação, para funcionar offline desde o início. */
-const CACHE = "escala5x2-v4";
-const ARQUIVOS = ["./", "index.html", "motor.js", "modelos.js", "relatorio.js", "leitor.js", "guia.js", "mes.js", "app.js", "jspdf.umd.min.js",
+const CACHE = "escala5x2-v5";
+const ARQUIVOS = ["./", "index.html", "motor.js", "modelos.js", "relatorio.js", "leitor.js", "guia.js", "mes.js", "app.js", "voz.js", "jspdf.umd.min.js",
   "manifest.webmanifest", "icons/icon-192.png", "../img/apice-marca.png", "../img/apice-logo.png", "../img/flavio.jpg"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS)).catch(() => {}).then(() => self.skipWaiting()));
