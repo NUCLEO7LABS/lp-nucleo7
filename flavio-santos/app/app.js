@@ -1,0 +1,391 @@
+/* Ponte entre o gerador de escalas (esta pasta) e o site que cuida de login, planos e banco de dados.
+   O site abre index.html em um iframe e conversa por postMessage, sempre na mesma origem.
+   Do gerador para o site: pronto | mudou {dados} | ler {id, corpo} | quero-completo | sair
+   Do site para o gerador: abrir {dados, plano, demo, voz} | estado {texto} | plano {plano} | lido {id, ok, r, erro} */
+/* Escala 5×2 (Ápice · Flávio Santos): esta Ponte substitui a do site do Ápice Equipes.
+   O app roda sozinho (PWA): os dados ficam no localStorage deste aparelho e a versão vem do ACESSO. Sem servidor, sem voz. */
+/* ACESSO: gancho para a futura cobrança. Hoje a versão (Essencial ou Completo) é escolhida no seletor "Testar versão".
+   Para vender: troque plano() por uma checagem real (ex.: código validado por um servidor) e querCompleto() pela tela de pagamento. */
+const ACESSO = {
+  CH: 'escala5x2-plano',
+  plano() { try { return localStorage.getItem(this.CH) === 'essencial' ? 'essencial' : 'completo'; } catch { return 'completo'; } },
+  mudar(p) { p = p === 'essencial' ? 'essencial' : 'completo'; try { localStorage.setItem(this.CH, p); } catch {} Ponte.mudaPlano(p); },
+  querCompleto() { this.mudar('completo'); },
+  liberado() { return Ponte.plano === 'completo'; },
+};
+const Ponte = (() => {
+  const CH = 'escala5x2-v4', ouve = {}, demo = new URLSearchParams(location.search).has('demo');
+  const P = { plano: ACESSO.plano(), demo, voz: false, aberta: true };
+  // dados salvos por esta versão; o formato antigo (chave "escala5x2", v3) fica intocado e o app começa do zero
+  const le = () => { if (demo) return null; try { const d = JSON.parse(localStorage.getItem(CH)), n = d?.S; return n && n.v === 1 && Array.isArray(n.areas) && Array.isArray(n.pess) && n.neg && Modelos[n.neg.seg] && Array.isArray(n.horas) && n.horas.length === 7 ? d : null; } catch { return null; } };
+  return Object.assign(P, {
+    em(tipo, fn) { ouve[tipo] = fn; },
+    manda(tipo) { if (tipo === 'quero-completo') ACESSO.querCompleto(); },
+    mudaPlano(p) { P.plano = p; ouve.plano?.(); },
+    pronto() { ouve.abrir?.(le()); },
+    salva(dados) { if (P.demo) return; try { localStorage.setItem(CH, JSON.stringify(dados)); } catch {} },
+    ler() { return Promise.resolve({ ok: false, erro: 'local' }); }
+  });
+})();
+
+/* Ápice Equipes: telas. Os cálculos ficam em motor.js, os modelos por segmento em modelos.js e o PDF em relatorio.js. */
+{
+const $ = id => document.getElementById(id), DIAS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'], DIAL = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+const { hm, relogio } = Motor;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const uid = () => 'i' + Math.random().toString(36).slice(2, 9), clone = x => JSON.parse(JSON.stringify(x));
+const min = v => { const [a, b] = String(v).split(':').map(Number); return isNaN(a) ? null : a * 60 + (b || 0); };
+const pl = (n, s, p) => `${n} ${n === 1 ? s : p}`, dec = x => x.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+const TIPOS = { clt: 'Jornada cheia', parcial: 'Tempo parcial', especial: 'Jornada especial', socio: 'Sócio ou dono' };
+
+/* ---------- versões ----------
+   Essencial: a pessoa lança tudo um a um e o app confere. Completo: o app calcula, monta e sugere. O plano vem do site (Ponte, acima). */
+const PAGO = ['testarTudo', 'testar', 'criar', 'montar', 'montarIr', 'reforco', 'gNovo', 'gMudar', 'mRemonta'], TELAS_PAGAS = ['conta', 'entendi', 'guia', 'pronta'];
+const completo = () => Ponte.plano === 'completo', selo = () => completo() ? '' : '<span class="selo">Completo</span>';
+function convite() { ed = { fn: () => Ponte.manda('quero-completo') }; $('dlg').innerHTML = `<form method="dialog"><h2>Este recurso é da versão Completo</h2><p>Nela, você conta como é o seu negócio e o app:</p><ul style="margin:0;padding-left:20px"><li>calcula quantas pessoas você precisa;</li><li>monta os turnos e as folgas;</li><li>mostra quando o dono precisa cobrir;</li><li>sugere reforço onde falta gente;</li><li>remonta a escala quando alguém sai de férias.</li></ul><div class="lin"><button class="b p" value="sim">Quero a versão Completo</button><button class="b" value="nao">Agora não</button></div></form>`; $('dlg').showModal(); }
+function mudouPlano() { ui.msg = ''; if (!completo() && TELAS_PAGAS.includes(location.hash.slice(1))) ir('inicio'); else render(); }
+
+/* ---------- estado ---------- */
+let S, hist = [], ui = { sem: 0, dia: 4, area: 'todas', pes: null, ocup: '', msg: '' };
+const cfg = () => ({ aberto: S.horas.map(h => h.ab), semanas: S.horas[6].ab || S.rodizio ? 2 : 1, limite: S.limite, cct: S.cct });
+const daArea = id => S.pess.filter(p => p.area === id);
+function novo(seg) {
+  const m = Modelos[seg];
+  return { v: 1, neg: { nome: '', seg, resp: '' }, limite: 42, cct: false, horas: clone(m.horas), inicio: '',
+    areas: m.areas.map(a => ({ ...clone(a), id: uid(), faixas: a.faixas.map(f => ({ ...clone(f), id: uid() })) })), pess: [], escala: {}, dim: {} };
+}
+const pessoa = (area, nome, mais = {}) => ({ id: uid(), nome, area, tipo: 'clt', horas: S.limite, dias: 5, modo: 'auto', turno: null, naoTrabalha: [], ...mais });
+// horário de pico: com picos no negócio, cada área passa a pedir o quadro completo no pico e um mínimo no resto do dia (a.det = continua hora a hora)
+function porPico() { const pk = S.picos || [];
+  for (const a of S.areas) {
+    if (pk.length && !a.det && a.fora == null) { const q = a.faixas.map(f => f.qtd).filter(x => x > 0), mx = Math.max(1, ...q), mn = q.length ? Math.min(...q) : 1; a.cheio = mx; a.fora = mn < mx ? mn : Math.ceil(mx / 2); a.detF = clone(a.faixas); a.faixas = juntaFaixas(a.faixas, mx); }
+    else if ((!pk.length || a.det) && a.fora != null) { if (a.detF) a.faixas = a.detF; delete a.detF; delete a.fora; delete a.cheio; }
+    if (pk.length && a.fora != null) { a.px = pk; a.faixas.forEach(f => f.qtd = a.cheio); } else delete a.px; } }
+function juntaFaixas(fs, qtd) { const m = new Map(); for (let d = 0; d < 7; d++) { const l = fs.filter(f => f.qtd > 0 && f.dias.includes(d)).map(f => [f.de, f.ate <= f.de ? f.ate + 1440 : f.ate]).sort((x, y) => x[0] - y[0]), r = []; for (const x of l) if (r.length && x[0] <= r.at(-1)[1]) r.at(-1)[1] = Math.max(r.at(-1)[1], x[1]); else r.push([...x]); for (const [a, b] of r) { const k = a + '-' + b; if (!m.has(k)) m.set(k, { id: uid(), dias: [], de: a, ate: b % 1440, qtd }); m.get(k).dias.push(d); } } return [...m.values()]; }
+function guarda() { S.soc = 1; porPico(); Ponte.salva({ S, g: guia.foto() }); }
+function muda(fn, { velha = false, desenha = true } = {}) { hist.push(JSON.stringify(S)); if (hist.length > 60) hist.shift(); fn(); if (velha) S.velha = true; guarda(); if (desenha) render(); }
+// dono cadastrado como pessoa da equipe: é ele mesmo quem cobre, não um segundo dono. S.apoio.pid: id da pessoa; '' = é outra pessoa; sem valor = usa quem estiver como sócio
+const semAc = t => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(), deGestao = id => /\b(gestao|gerencia|administracao|administrativo|direcao|diretoria|dono|dona|proprietari[oa]|socio)\b/.test(semAc(S.areas.find(a => a.id === id)?.nome));
+const donoP = () => { if (!completo() || !S.apoio?.dono) return null; if (S.apoio.pid != null) return S.pess.find(p => p.id === S.apoio.pid) || null; const l = S.pess.filter(p => p.tipo === 'socio'), g = l.filter(p => deGestao(p.area)); return g.length === 1 ? g[0] : l.length === 1 ? l[0] : null; };
+const pessOp = () => { const d = donoP(); return d ? S.pess.filter(p => p !== d) : S.pess; };
+const areasOp = () => { const d = donoP(); return d ? S.areas.filter(a => a.id !== d.area || daArea(a.id).length > 1 || !deGestao(a.id)) : S.areas; }; // gestão feita só pelo dono não é posto a cobrir
+const nomeDono = () => donoP()?.nome || 'Dono';
+function presenca() { const j = areasOp().map(a => Motor.necessidade(a, cfg().aberto).map(Motor.janela)); return Array.from({ length: 7 }, (_, d) => { const l = j.map(x => x[d]).filter(Boolean); return l.length && S.apoio.dias.includes(d) ? { in: Math.min(...l.map(x => x[0])), out: Math.max(...l.map(x => x[1])), bs: null, be: null } : null; }); }
+function semanasDe(p) { const W = cfg().semanas, e = S.escala[p.id]; if (p === donoP() && Object.keys(S.escala).length) return Array.from({ length: W }, presenca); if (!e) return Motor.vazia(W); return Array.from({ length: W }, (_, w) => (e[w] || e[0]).map((t, d) => S.horas[d].ab || p.tipo === 'socio' ? t : null)); }
+const escalaAtual = () => Object.fromEntries(S.pess.map(p => [p.id, semanasDe(p)]));
+
+/* ---------- cálculo fora da tela ---------- */
+let wk, fila = new Map(), seq = 0;
+try { wk = new Worker('motor.js'); wk.onmessage = e => { const f = fila.get(e.data.id); fila.delete(e.data.id); e.data.erro ? f.no(new Error(e.data.erro)) : f.ok(e.data.ok); }; wk.onerror = () => { wk = null; for (const f of fila.values()) f.aqui(); fila.clear(); }; } catch { wk = null; }
+const respira = () => new Promise(r => setTimeout(r));
+function calc(fn, ...args) {
+  const aqui = async () => { await respira(); return Motor[fn](...args); };
+  if (!wk) return aqui();
+  return new Promise((ok, no) => { const id = ++seq; fila.set(id, { ok, no, aqui: () => aqui().then(ok, no) }); wk.postMessage({ id, fn, args: clone(args) }); });
+}
+async function ocupado(txt, fn) { if (ui.ocup) return; ui.ocup = txt; render(); try { await fn(t => { ui.ocup = t; const b = $('ocup'); if (b) b.textContent = t; }); } catch (e) { console.error(e); ui.msg = 'O cálculo não terminou. Tente de novo.'; } ui.ocup = ''; render(); }
+const aviso = () => (ui.ocup ? `<p class="nota" role="status" id="ocup">${esc(ui.ocup)}</p>` : '') + (ui.msg ? `<p class="nota olho" role="status">${esc(ui.msg)}</p>` : '');
+const chaveDim = a => JSON.stringify([a.cheio, a.fora, a.px,a.faixas.map(f => [f.dias, f.de, f.ate, f.qtd]), S.horas.map(h => h.ab), S.limite, S.cct]);
+async function testar(ids) {
+  await ocupado('Testando a equipe…', async diz => {
+    const res = {}, c = cfg();
+    for (const id of ids) { const a = S.areas.find(x => x.id === id); if (!a) continue;
+      diz(`Testando ${a.nome}: experimentando equipes horário a horário…`);
+      const r = await calc('dimensionar', a, c), o = { chave: chaveDim(a), n: r.n, conta: r.conta, piso: r.piso };
+      if (r.n > 1) o.mix = await calc('misturar', a, c, r.n);
+      if (r.n && c.aberto[6] && r.n > r.conta + 1 && r.dm.dias[6].min) o.semDom = (await calc('dimensionar', a, { ...c, semanas: 1, aberto: c.aberto.map((x, d) => d < 6 && x) })).n;
+      res[id] = o; }
+    muda(() => Object.assign(S.dim, res), { desenha: false });
+  });
+}
+async function montar() {
+  if (!S.pess.length) { ui.msg = 'Cadastre a equipe primeiro.'; return render(); }
+  await ocupado('Montando a escala…', async diz => {
+    const ap = apoio(), junto = ap && pessOp().length <= 20, c = cfg(), esc2 = {};
+    if (junto) { // loja inteira de uma vez; duas semanas só se ajudarem a dividir o sábado
+      if (S.horas[5].ab && areasOp().some(a => pessOp().filter(p => p.area === a.id).length > 1)) c.semanas = 2;
+      diz('Testando milhares de combinações de turnos e folgas…');
+      const e = (await calc('montarJunto', areasOp(), pessOp(), c, ap, { almoco: S.almoco, pico: S.pico })).escala, igual = Object.values(e).every(s => s.length < 2 || JSON.stringify(s[0]) === JSON.stringify(s[1]));
+      return muda(() => { S.rodizio = c.semanas > 1 && !igual; S.escala = igual && !S.horas[6].ab ? Object.fromEntries(Object.entries(e).map(([k, s]) => [k, [s[0]]])) : e; S.velha = false; }, { desenha: false });
+    }
+    for (const a of areasOp()) { const eq = pessOp().filter(p => p.area === a.id); if (!eq.length) continue; diz(`Montando ${a.nome}: distribuindo turnos e folgas…`); Object.assign(esc2, (await calc('montarSetor', a, eq, c)).escala); }
+    muda(() => { S.escala = esc2; S.velha = false; }, { desenha: false }); ui.msg = '';
+  });
+}
+// cobertura com quem ajuda: dono e revezamento entre áreas (S.apoio)
+const apoio = () => completo() && S.apoio && (S.apoio.dono || S.apoio.ajuda.length) ? { dias: S.apoio.dono ? S.apoio.dias : [], areas: S.apoio.dono ? [...new Set([...S.apoio.areas, donoP()?.area].filter(Boolean))] : [], ajuda: S.apoio.ajuda } : null;
+function cobertura(semDono) { const c = cfg(), e = escalaAtual(), L = areasOp().map(a => ({ a, ...Motor.lacunas(a, c, e, pessOp().filter(p => p.area === a.id).map(p => p.id)) })), ap = apoio(); if (!ap) return { L, blocos: [], total: 0 }; return Motor.cobrir(L, c, semDono ? { ...ap, dias: [], areas: [] } : ap, e, pessOp()); }
+const lacunas = () => cobertura().L;
+function conferencia() { const c = cfg(); return S.pess.map(p => ({ p, ...Motor.regras(p, semanasDe(p), c) })); }
+// junta a mesma lacuna em dias diferentes numa frase só
+function frases(L) {
+  const W = cfg().semanas, m = new Map();
+  for (const x of L) for (const g of x.lista) { const k = [x.a.id, g.a, g.b, g.q, g.zero, Motor.emPico(x.a, g.d, g.a, g.b)].join(); if (!m.has(k)) m.set(k, { area: x.a, g, em: [] }); m.get(k).em.push(g); }
+  return [...m.values()].sort((a, b) => b.em.length * (b.g.b - b.g.a) * b.g.q - a.em.length * (a.g.b - a.g.a) * a.g.q).map(o => {
+    const s = [0, 1].map(w => o.em.filter(g => g.w === w).map(g => DIAS[g.d].toLowerCase()).join(', '));
+    const quando = W === 1 || s[0] === s[1] ? s[0] : [s[0] && `${s[0]} da semana 1`, s[1] && `${s[1]} da semana 2`].filter(Boolean).join('; ');
+    return { ...o, txt: `${o.area.nome}: ${o.g.zero ? 'ninguém no posto' : `falta${o.g.q > 1 ? 'm' : ''} ${pl(o.g.q, 'pessoa', 'pessoas')}`} das ${relogio(o.g.a)} às ${relogio(o.g.b)} (${quando})${Motor.emPico(o.area, o.g.d, o.g.a, o.g.b) ? ', no horário de pico' : ''}` };
+  });
+}
+
+const minPico = L => L.reduce((s, x) => s + x.lista.reduce((t, g) => t + (Motor.emPico(x.a, g.d, g.a, g.b) ? (g.b - g.a) * g.q : 0), 0), 0) / cfg().semanas;
+const picoTxt = () => { const m = new Map(); for (const p of [...(S.picos || [])].sort((a, b) => a.de - b.de)) { const k = [...p.dias].sort().map(d => DIAS[d].toLowerCase()).join(', '); if (k) m.set(k, [...(m.get(k) || []), `das ${relogio(p.de)} às ${relogio(p.ate)}`]); } return [...m].map(([k, l]) => `${l.join(' e ')} (${k})`).join('; '); };
+const avisoPico = p => { const f = p.ate <= p.de ? p.ate + 1440 : p.ate, fe = h => h.ate <= h.de ? h.ate + 1440 : h.ate; return p.ate <= p.de && !S.horas.some(h => h.ab && h.ate <= h.de) ? 'O fim precisa ser depois do começo.' : !p.dias.length ? 'Marque pelo menos um dia.' : p.dias.some(d => S.horas[d].ab && !(p.de < fe(S.horas[d]) && f > S.horas[d].de)) ? 'Em algum dos dias marcados, a casa não abre neste horário. Nesse dia, o pico não conta.' : ''; };
+// convite para informar o pico quando o app exige a mesma equipe da abertura ao fechamento
+const pedePico = () => S.picos?.length || S.exemplo ? '' : (a => a ? `<div class="nota olho gr"><p><b>Qual é o seu horário de pico?</b> Hoje o app exige ${pl(Math.max(...a.faixas.map(f => f.qtd)), 'pessoa', 'pessoas')} em ${esc(a.nome)} da abertura ao fechamento. Com o horário de pico, ele pede o quadro completo só nessas horas.</p><div class="lin"><a class="b p" href="#negocio" style="text-decoration:none">Informar o horário de pico</a></div></div>` : '')(S.areas.find(a => a.faixas.length && a.faixas.every(f => f.qtd === a.faixas[0].qtd) && a.faixas[0].qtd > 1));
+
+/* ---------- peças ---------- */
+const hora = (id, v, rot, attr) => `<label>${rot}<input type="time" id="${id}" value="${v == null ? '' : relogio(v)}" ${attr}></label>`;
+const chipsDias = (sel, attr, so) => `<div class="chips">${DIAS.map((d, i) => so && !so[i] ? '' : `<button class="chip" aria-pressed="${sel.includes(i)}" ${attr} data-d="${i}">${d}</button>`).join('')}</div>`;
+const proximo = (h, t) => `<div class="lin"><a class="b p" href="#${h}" style="text-decoration:none">${t}</a></div>`;
+const faixaTxt = t => `${relogio(t.in)} às ${relogio(t.out)}` + (t.bs != null ? `, intervalo ${relogio(t.bs)} às ${relogio(t.be)}` : '');
+
+const telas = {
+negocio: () => `<section><div class="gr"><h1>Monte a escala 5x2 do seu negócio</h1><p class="sub">Diga como a casa funciona. O app calcula quantas pessoas cada área precisa e distribui turnos e folgas.</p></div>
+${S.exemplo ? `<div class="nota lin"><span style="flex:1 1 260px">Você está vendo um exemplo pronto, com nomes fictícios.</span><button class="b p" data-a="zerar">Começar com o meu negócio</button></div>` : ''}
+<div class="gr c2"><label>Nome do negócio<input id="nome" value="${esc(S.neg.nome)}" placeholder="Sai no relatório" data-c="neg.nome"></label>
+<label>Segmento<select id="seg" data-c="seg">${Object.entries(Modelos).map(([k, m]) => `<option value="${k}" ${S.neg.seg === k ? 'selected' : ''}>${m.nome}</option>`).join('')}</select></label>
+<label>Responsável pela escala<input id="resp" value="${esc(S.neg.resp)}" data-c="neg.resp"></label></div>
+<div class="gr"><h2>Quando a casa abre para o público</h2><div>${S.horas.map((h, d) => `<div class="dia"><label class="ck"><input type="checkbox" id="ab${d}" data-c="ab" data-d="${d}" ${h.ab ? 'checked' : ''}>${DIAL[d]}</label>${h.ab ? `<input type="time" id="hd${d}" aria-label="${DIAL[d]}, abre" value="${relogio(h.de)}" data-c="h.de" data-d="${d}"><input type="time" id="ha${d}" aria-label="${DIAL[d]}, fecha" value="${relogio(h.ate)}" data-c="h.ate" data-d="${d}">` : '<span class="sub">Fechado</span>'}</div>`).join('')}</div>
+<p class="sub">Preparação antes de abrir e limpeza depois de fechar entram na próxima etapa, área por área.</p></div>
+<div class="gr"><h2>Horários de pico</h2><p class="sub">São as horas de mais movimento, em que o quadro precisa estar completo. No resto do dia, a casa funciona com menos gente.</p>
+${(S.picos || []).map(p => `<div class="faixa">${hora('kd' + p.id, p.de, 'Das', `data-c="k.de" data-f="${p.id}"`)}${hora('ka' + p.id, p.ate, 'Até', `data-c="k.ate" data-f="${p.id}"`)}<button class="x" aria-label="Remover horário de pico" data-a="apagarPico" data-f="${p.id}">×</button>${chipsDias(p.dias, `data-a="picoDia" data-f="${p.id}"`, cfg().aberto)}${avisoPico(p) ? `<p class="nota olho" style="grid-column:1/-1">${avisoPico(p)}</p>` : ''}</div>`).join('')}
+<div class="lin">${S.picos?.length ? '' : '<button class="b" data-a="novoPico" data-v="540-660">Pico da manhã</button><button class="b" data-a="novoPico" data-v="840-960">Pico da tarde</button>'}${S.picos?.length === 1 ? S.picos[0].de < 720 ? '<button class="b" data-a="novoPico" data-v="840-960">Pico da tarde</button>' : '<button class="b" data-a="novoPico" data-v="540-660">Pico da manhã</button>' : ''}<button class="b" data-a="novoPico" data-v="1080-1200">Outro horário</button></div>
+<p class="sub">${S.picos?.length ? 'Os horários sugeridos são só um ponto de partida: troque pelos seus. Na etapa Áreas, diga quantas pessoas ficam no pico e fora dele.' : 'Sem horário de pico, o app segue só as quantidades da etapa Áreas, hora a hora.'}</p></div>
+<div class="gr"><h2>Regra da jornada</h2><div class="chips"><button class="chip" aria-pressed="${S.limite === 42}" data-a="limite" data-v="42">42h por semana (agora)</button><button class="chip" aria-pressed="${S.limite === 40}" data-a="limite" data-v="40">40h (a partir de 16/12/2027)</button></div>
+<p>${S.limite}h por semana em 5 dias dá ${hm(S.limite * 12)} por dia. Na folha, isso corresponde a <b>${S.limite * 5} horas por mês</b>, já com os descansos pagos.</p>
+<label class="ck"><input type="checkbox" id="cct" data-c="cct" ${S.cct ? 'checked' : ''}><span>Tenho convenção ou acordo coletivo que autoriza dias com horas diferentes. <span class="sub">Sem isso, o app não passa de ${hm(S.limite * 12)} por dia.</span></span></label></div>
+${proximo('areas', 'Definir as áreas')}</section>`,
+
+areas: () => `<section><div class="gr"><h1>De quantas pessoas cada área precisa?</h1><p class="sub">Informe quantas pessoas precisam estar trabalhando ao mesmo tempo em cada horário. Não é o total de contratados.</p>${S.picos?.length ? `<p class="sub"><b>Pico:</b> ${picoTxt()}. <a href="#negocio" style="color:inherit">Mudar</a></p>` : ''}</div>${pedePico()}
+<div class="lin"><button class="b p" data-a="testarTudo" ${ui.ocup ? 'disabled' : ''}>Calcular a equipe de todas as áreas${selo()}</button></div>${aviso()}
+${S.areas.map(a => { const dm = Motor.demanda(a, cfg().aberto), r = S.dim[a.id], vale = r && r.chave === chaveDim(a), tem = daArea(a.id).length;
+  return `<article class="area"><div class="lin"><label style="flex:1 1 200px">Nome da área<input id="an${a.id}" value="${esc(a.nome)}" data-c="a.nome" data-i="${a.id}"></label><button class="b l" data-a="apagarArea" data-i="${a.id}">Remover área</button></div>
+<label class="ck"><input type="checkbox" id="cr${a.id}" data-c="a.critica" data-i="${a.id}" ${a.critica ? 'checked' : ''}><span>Este posto não pode ficar vazio <span class="sub">(farmacêutico, assistência, caixa)</span></span></label>
+${S.picos?.length ? `<div class="chips"><button class="chip" aria-pressed="${a.fora != null}" data-a="modoArea" data-v="pico" data-i="${a.id}">Pelo horário de pico</button><button class="chip" aria-pressed="${a.fora == null}" data-a="modoArea" data-v="det" data-i="${a.id}">Hora a hora</button></div>` : ''}
+${a.fora != null ? `<div class="gr c2"><label>Pessoas no pico (quadro completo)<input type="number" min="1" max="40" inputmode="numeric" id="ac${a.id}" value="${a.cheio}" data-c="a.cheio" data-i="${a.id}"></label><label>Mínimo fora do pico<input type="number" min="0" max="40" inputmode="numeric" id="af${a.id}" value="${a.fora}" data-c="a.fora" data-i="${a.id}"></label></div><p class="sub">${tem ? `${pl(tem, 'pessoa cadastrada', 'pessoas cadastradas')} nesta área. ` : ''}Horário em que a área funciona:</p>` : ''}
+${a.faixas.map(f => `<div class="faixa">${hora('fd' + f.id, f.de, 'Das', `data-c="f.de" data-i="${a.id}" data-f="${f.id}"`)}${hora('fa' + f.id, f.ate, 'Até', `data-c="f.ate" data-i="${a.id}" data-f="${f.id}"`)}${a.fora != null ? '' : `<label>Pessoas<input type="number" min="0" max="40" inputmode="numeric" id="fq${f.id}" value="${f.qtd}" data-c="f.qtd" data-i="${a.id}" data-f="${f.id}"></label>`}<button class="x" aria-label="Remover horário" data-a="apagarFaixa" data-i="${a.id}" data-f="${f.id}">×</button>${chipsDias(f.dias, `data-a="faixaDia" data-i="${a.id}" data-f="${f.id}"`, cfg().aberto)}</div>`).join('')}
+<div class="lin"><button class="b" data-a="novaFaixa" data-i="${a.id}">Adicionar horário</button></div>
+<div class="num"><div><strong>${dec(dm.semana / 60)}h</strong><span>de trabalho por semana</span></div><div><strong>${dec(dm.semana / 60 / S.limite)}</strong><span>pessoas na divisão por ${S.limite}h</span></div>${vale && completo() ? `<div><strong>${r.n ?? '+' + (r.piso + 10)}</strong><span>pessoas para cobrir hora a hora</span></div>` : ''}</div>
+${vale && completo() ? resultado(a, r, tem) : `<div class="lin"><button class="b" data-a="testar" data-i="${a.id}" ${ui.ocup || !dm.semana ? 'disabled' : ''}>Calcular quantas pessoas preciso${selo()}</button></div>`}</article>`; }).join('')}
+<div class="lin"><button class="b" data-a="novaArea">Adicionar área</button></div>${proximo('equipe', 'Cadastrar a equipe')}</section>`,
+
+equipe: () => `<section><div class="gr"><h1>Quem trabalha em cada área?</h1><p class="sub">Cada pessoa tem o próprio horário. ${completo() ? 'Defina você mesmo ou deixe o app sugerir o melhor.' : 'Informe o horário e as folgas, e lance na escala.'}</p></div>
+${S.areas.map(a => { const eq = daArea(a.id); return `<div><div class="lin" style="justify-content:space-between"><h2>${esc(a.nome)}</h2><button class="b" data-a="novaPes" data-i="${a.id}">Adicionar pessoa</button></div><div style="margin-top:12px">${eq.map(cartao).join('') || '<p class="sub">Ninguém cadastrado nesta área.</p>'}</div></div>`; }).join('')}
+${!completo() ? `<div class="lin"><button class="b p" data-a="irEscala">Ver a escala</button><button class="b" data-a="montarIr">Montar turnos e folgas sozinho${selo()}</button></div>` : `<div class="area"><h2>Quem cobre intervalos e folgas?</h2><label class="ck"><input type="checkbox" id="apd" data-c="apoio" ${S.apoio?.dono ? 'checked' : ''}><span>O dono cobre quando falta alguém</span></label>
+${S.apoio?.dono ? `<label style="max-width:360px">O dono está na lista da equipe?<select id="dpid" data-c="donoPid"><option value="">Não, a lista só tem funcionários</option>${S.pess.map(p => `<option value="${p.id}" ${p === donoP() ? 'selected' : ''}>Sim, é ${esc(p.nome)}</option>`).join('')}</select></label>${donoP() ? `<p class="sub">${esc(donoP().nome)} fica disponível o dia todo e cobre um posto de cada vez.${areasOp().length < S.areas.length ? ` A área ${esc(S.areas.find(a => a.id === donoP().area).nome)} não conta como posto a cobrir.` : ''}</p>` : ''}<div><p class="sub">Dias em que ele pode</p>${chipsDias(S.apoio.dias, 'data-a="apDia"', cfg().aberto)}</div><div><p class="sub">Áreas em que ele pode ficar</p><div class="chips">${S.areas.map(a => `<button class="chip" aria-pressed="${S.apoio.areas.includes(a.id)}" data-a="apArea" data-i="${a.id}">${esc(a.nome)}</button>`).join('')}</div></div>` : ''}
+${S.areas.length > 1 ? `<div><p class="sub">Áreas em que os funcionários podem se revezar. Exige treino e função compatível.</p><div class="chips">${S.areas.map(a => `<button class="chip" aria-pressed="${!!S.apoio?.ajuda.includes(a.id)}" data-a="apAjuda" data-i="${a.id}">${esc(a.nome)}</button>`).join('')}</div></div>` : ''}</div>
+${aviso()}<div class="lin"><button class="b p" data-a="montarIr" ${ui.ocup ? 'disabled' : ''}>Montar a escala</button></div>`}</section>`,
+
+escala: () => {
+  if (!S.pess.length) return `<section><h1>A escala aparece aqui</h1><p class="sub">Primeiro cadastre quem trabalha em cada área.</p>${proximo('equipe', 'Cadastrar a equipe')}</section>`;
+  const c = cfg(), C = cobertura(), L = C.L, R = conferencia(), F = frases(L), erros = R.flatMap(r => r.itens.filter(i => i.nivel === 'erro').map(i => ({ ...i, p: r.p }))), avisos = R.flatMap(r => r.itens.filter(i => i.nivel === 'aviso').map(i => ({ ...i, p: r.p })));
+  const tot = L.reduce((s, x) => s + x.total, 0), pronta = Object.keys(S.escala).length > 0; ui.sem = Math.min(ui.sem, c.semanas - 1); if (!S.horas[ui.dia].ab) ui.dia = S.horas.findIndex(h => h.ab); if (ui.dia < 0) ui.dia = 0;
+  const areas = S.areas.filter(a => ui.area === 'todas' || a.id === ui.area);
+  const marca = new Set(erros.filter(e => e.d != null).map(e => [e.id, e.w, e.d].join()));
+  return `<section><div class="gr"><h1>${!pronta ? completo() ? 'Escala ainda não montada' : 'Escala vazia' : tot >= 1 ? `Faltam ${hm(tot)} de cobertura por semana` : erros.length ? 'Todos os horários cobertos, mas há regra a corrigir' : 'Escala fechada: todos os horários cobertos'}</h1>
+${pronta ? `<p class="sub">${erros.length ? `${pl(erros.length, 'ponto fere', 'pontos ferem')} a regra da jornada.` : 'Folgas, limite de horas, intervalos e descanso entre turnos conferidos.'}${S.picos?.length && tot >= 1 ? ` <b>${(m => m >= 1 ? `${hm(m)} dessa falta ${m >= 120 ? 'são' : 'é'} no horário de pico.` : 'No horário de pico, não falta ninguém.')(minPico(L))}</b>` : ''} Toque em um horário para mudar só aquela pessoa, naquele dia.</p>${notaPausa()}<p class="sub">${S.exemplo ? ' Os nomes deste exemplo são fictícios.' : ''}</p>` : ''}</div>
+${!completo() ? `<div class="nota lin"><span style="flex:1 1 260px">${pronta && (tot >= 1 || erros.length) ? 'Quer que o app resolva para você?' : pronta ? 'Toque em um dia para mudar o horário ou a folga.' : 'Toque em um dia da tabela para lançar o horário da pessoa, ou lance a semana toda na etapa Equipe.'}</span>${!pronta || tot >= 1 || erros.length ? `<button class="b" data-a="montar">Montar sozinho${selo()}</button>` : ''}</div>` : ''}${ehDono()}${pronta && tot >= 1 ? pedePico() : ''}
+${S.horas[6].ab ? '' : `<label class="ck"><input type="checkbox" id="rod" data-c="rodizio" ${S.rodizio ? 'checked' : ''}><span>Alternar duas semanas diferentes, por exemplo para dividir o sábado</span></label>`}
+<div class="lin"${completo() ? '' : ' style="display:none"'}><button class="b p" data-a="montar" ${ui.ocup ? 'disabled' : ''}>${pronta ? 'Montar de novo' : 'Montar a escala'}</button>${S.velha && pronta ? '<span class="sub">Você mudou áreas ou equipe depois da última montagem.</span>' : ''}</div>${aviso()}
+<div class="gr"><div class="chips">${c.semanas > 1 ? [0, 1].map(w => `<button class="chip" aria-pressed="${ui.sem === w}" data-a="sem" data-v="${w}">Semana ${w + 1}</button>`).join('') : ''}<button class="chip" aria-pressed="${ui.area === 'todas'}" data-a="fa" data-v="todas">Todas as áreas</button>${S.areas.map(a => `<button class="chip" aria-pressed="${ui.area === a.id}" data-a="fa" data-v="${a.id}">${esc(a.nome)}</button>`).join('')}</div>
+<div class="scroll" tabindex="0" role="region" aria-label="Escala da semana"><table class="gd"><thead><tr><th>Pessoa</th>${DIAS.map(d => `<th>${d}</th>`).join('')}<th>Semana</th><th>Folha</th></tr></thead><tbody>${areas.map(a => `<tr class="set"><td colspan="10">${esc(a.nome)}</td></tr>` + daArea(a.id).map(p => { const s = semanasDe(p)[ui.sem], t = s.reduce((x, y) => x + (y ? Motor.conta(y).computado : 0), 0);
+    return `<tr><td>${esc(p.nome)}</td>${s.map((x, d) => `<td><button class="t ${x ? (x.in >= 720 ? 'n' : 'm') : 'f'} ${marca.has([p.id, ui.sem, d].join()) ? 'e' : ''}" data-a="cel" data-i="${p.id}" data-d="${d}" aria-label="${esc(p.nome)}, ${DIAL[d]}: ${x ? faixaTxt(x) : 'folga'}">${x ? `${relogio(x.in)}<br>${relogio(x.out)}` : S.horas[d].ab ? 'Folga' : '–'}</button></td>`).join('')}<td>${hm(t)}</td><td>${p.tipo === 'socio' ? '' : dec(p.horas * 5) + 'h'}</td></tr>`; }).join('')).join('')}</tbody></table></div></div>
+${linhaDoDia(areas, L, C.blocos)}
+${listaApoio(C)}${F.length ? `<div class="gr"><h2>Onde falta gente</h2><ul class="lst">${F.slice(0, 12).map(f => `<li><span>${f.area.critica && f.g.zero ? '<b>Posto obrigatório.</b> ' : ''}${esc(f.txt)}</span><button class="b" data-a="verDia" data-v="${f.g.w}" data-d="${f.g.d}">Ver o dia</button></li>`).join('')}</ul>${F.length > 12 ? `<p class="sub">E mais ${F.length - 12} horários menores.</p>` : ''}
+${!completo() ? `<div class="nota lin"><span style="flex:1 1 260px">O app pode calcular o melhor reforço para estes horários.</span><button class="b" data-a="reforco">Ver sugestão${selo()}</button></div>` : L.map(x => { const r = Motor.reforco(x.a, c, x); if (!r) return ''; return `<div class="nota lin"><span style="flex:1 1 280px"><b>Reforço para ${esc(x.a.nome)}:</b> uma pessoa das ${relogio(r.t.in)} às ${relogio(r.t.out)}, ${r.dias.map(d => DIAS[d].toLowerCase() + (d === 6 ? ` da semana ${r.domW + 1}` : '')).join(', ')} (${dec(r.horas)}h${r.dias.includes(6) ? ' na semana cheia' : ' por semana'}), cobre ${Math.round(r.resolve * 100)}% do que falta.</span><button class="b" data-a="reforco" data-i="${x.a.id}">Adicionar na escala</button></div>`; }).join('')}</div>` : ''}
+${erros.length ? `<div class="gr"><h2>Fora da regra</h2><ul class="lst">${erros.map(problema).join('')}</ul></div>` : ''}${avisos.length ? `<div class="gr"><h2>Para conferir</h2><ul class="lst">${avisos.map(problema).join('')}</ul></div>` : ''}
+<div class="lin"><a class="b p" href="#mes" style="text-decoration:none">Ver a escala do mês</a><a class="b" href="#relatorio" style="text-decoration:none">Ver o relatório</a></div></section>`;
+},
+
+relatorio: () => { const L = lacunas(), R = conferencia(), F = frases(L), tot = L.reduce((s, x) => s + x.total, 0), er = R.flatMap(r => r.itens.filter(i => i.nivel === 'erro').map(i => ({ ...i, p: r.p })));
+  if (!Object.keys(S.escala).length) return `<section><h1>O relatório sai da escala</h1><p class="sub">Monte a escala para gerar o PDF com o nome do seu negócio.</p>${proximo('escala', 'Ir para a escala')}</section>`;
+  const contr = S.pess.filter(p => p.tipo !== 'socio').reduce((s, p) => s + p.horas, 0);
+  return `<section><div class="gr"><h1>${esc(S.neg.nome || 'Relatório da escala')}</h1><p class="sub">${Modelos[S.neg.seg].nome}. Escala ${cfg().semanas > 1 ? 'de duas semanas, com domingo de folga alternado' : 'semanal'}.</p></div>
+<div class="resumo"><div><strong>${S.pess.length}</strong><span>pessoas</span></div><div><strong>${dec(contr)}h</strong><span>contratadas por semana</span></div><div><strong>${dec(contr * 5)}h</strong><span>por mês, na base da folha</span></div><div><strong>${tot >= 1 ? hm(tot) : '0h'}</strong><span>sem cobertura por semana</span></div><div><strong>${er.length}</strong><span>pontos fora da regra</span></div></div>
+<div class="gr c2"><label>Primeira segunda-feira da escala<input type="date" id="inicio" value="${S.inicio || ''}" data-c="inicio"></label></div>
+<label class="ck"><input type="checkbox" id="indiv" data-c="indiv" ${S.indiv ? 'checked' : ''}><span>Incluir uma folha por funcionário, com espaço para assinatura</span></label>
+<div class="lin"><button class="b p" data-a="pdf" ${ui.ocup ? 'disabled' : ''}>Baixar o PDF</button></div>${aviso()}
+<div class="gr"><h2>Horário de cada pessoa</h2><p class="sub">Copie e envie pelo WhatsApp.</p><ul class="lst">${S.pess.map(p => `<li><span><b>${esc(p.nome)}</b>, ${esc(S.areas.find(a => a.id === p.area)?.nome || '')}<br><span class="sub">${semanasDe(p).map((s, w) => `${cfg().semanas > 1 ? `Semana ${w + 1}: ` : ''}folga ${s.map((t, d) => t ? '' : DIAS[d].toLowerCase()).filter(Boolean).join(', ')}`).join('. ')}</span></span><button class="b" data-a="copiar" data-i="${p.id}">Copiar</button></li>`).join('')}</ul></div>
+${F.length ? `<div class="gr"><h2>O que ainda precisa de solução</h2><ul class="lst">${F.slice(0, 8).map(f => `<li><span>${esc(f.txt)}</span></li>`).join('')}</ul></div>` : ''}
+${CTA()}</section>`; }
+};
+
+// a pessoa parece ser o dono, mas está contada como funcionário
+const ehDono = () => { if (!completo() || !S.apoio?.dono || S.apoio.pid != null || donoP()) return ''; const lim = t => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(), p = S.pess.find(p => /\b(dono|dona|socio|socia|proprietari[oa])\b/.test(lim(p.nome)) || S.neg.resp && lim(p.nome) === lim(S.neg.resp) || daArea(p.area).length === 1 && deGestao(p.area));
+  return p ? `<div class="nota olho gr"><p><b>${esc(p.nome)} é o dono?</b> Hoje o app conta duas pessoas: ${esc(p.nome)}, na escala, e o dono, que cobre as faltas. Se for a mesma pessoa, a conta muda.</p><div class="lin"><button class="b p" data-a="donoSim" data-i="${p.id}" ${ui.ocup ? 'disabled' : ''}>Sim, é a mesma pessoa</button><button class="b" data-a="donoNao">Não, são duas pessoas</button></div></div>` : ''; };
+function ligaDono(id) { const a = apBase(), p = S.pess.find(x => x.id === id); a.pid = p ? id : ''; if (!p) return; p.tipo = 'socio'; p.horas = S.limite; p.dias = 5; p.modo = 'auto'; p.turno = null; }
+const problema = i => `<li><span><b>${esc(i.p.nome)}</b>${i.w != null ? `, ${i.d != null ? DIAL[i.d].toLowerCase() : 'semana inteira'}${cfg().semanas > 1 ? ` (semana ${i.w + 1})` : ''}` : ''}: ${esc(i.msg)}.</span>${i.d != null ? `<button class="b" data-a="cel" data-i="${i.id}" data-d="${i.d}" data-w="${i.w}">Ajustar</button>` : ''}</li>`;
+
+function resultado(a, r, tem) {
+  if (r.n == null) return `<p class="nota olho">Nem com ${r.piso + 10} pessoas em jornada cheia o app cobriu tudo. Confira se os horários estão certos ou divida esta área em duas.</p>`;
+  const bt = (n, k, t) => `<button class="b" data-a="criar" data-i="${a.id}" data-n="${n}" data-k="${k}">${t}</button>`;
+  return `<div class="nota gr"><p><b>${pl(r.n, 'pessoa', 'pessoas')} em jornada de ${S.limite}h</b> ${r.n > 1 ? 'cobrem' : 'cobre'} todos os horários, com intervalos e folgas.${r.n > r.conta ? ` A divisão simples daria ${r.conta}, mas deixaria buracos no intervalo, na abertura, no fechamento ou nas folgas.` : ''}</p>
+${r.semDom && r.semDom < r.n ? `<p><b>O domingo pesa:</b> como cada pessoa trabalha um domingo e folga no outro, a equipe do domingo conta em dobro. Fechando aos domingos, seriam ${r.semDom}.</p>` : ''}
+${r.mix ? `<p><b>Outra opção:</b> ${r.mix.cheios ? pl(r.mix.cheios, 'pessoa', 'pessoas') + ` de ${S.limite}h mais ` : ''}${pl(r.mix.parciais, 'pessoa', 'pessoas')} em tempo parcial de 25h. São ${r.mix.horas}h contratadas por semana, contra ${r.n * S.limite}h. Vale para contratos novos; não converta quem já trabalha em jornada cheia.</p>` : ''}
+<p class="sub">${tem ? `Você já tem ${pl(tem, 'pessoa cadastrada', 'pessoas cadastradas')} aqui.` : 'Ninguém cadastrado ainda.'} É o menor número que o app conseguiu fechar nos testes, sem contar férias e faltas.</p>
+<div class="lin">${bt(r.n, 0, `Completar com ${r.n} de ${S.limite}h`)}${r.mix ? bt(r.mix.cheios, r.mix.parciais, `Completar com ${r.mix.cheios} + ${r.mix.parciais} parciais`) : ''}</div></div>`;
+}
+function cartao(p) {
+  const ab = ui.pes === p.id, alvo = Motor.alvoDia(p), c = p.turno && Motor.conta(p.turno), at = `data-i="${p.id}"`;
+  return `<div class="pes"><div class="cab"><div><b>${esc(p.nome)}</b><br><span class="sub">${TIPOS[p.tipo]}${p.tipo === 'socio' ? '' : `, ${dec(p.horas)}h por semana (${dec(p.horas * 5)}h na folha)`}. ${p.modo === 'fixo' && p.turno ? faixaTxt(p.turno) : p.tipo === 'socio' ? 'O tempo todo em que a casa abre, sem intervalo obrigatório' : completo() ? 'O app sugere o horário' : 'Horário ainda não informado'}</span></div><button class="b" data-a="abrePes" ${at} aria-expanded="${ab}">${ab ? 'Fechar' : 'Editar'}</button></div>
+${ab ? `<div class="gr"><div class="gr c2"><label>Nome<input id="pn${p.id}" value="${esc(p.nome)}" data-c="p.nome" ${at}></label><label>Área<select id="pa${p.id}" data-c="p.area" ${at}>${S.areas.map(a => `<option value="${a.id}" ${a.id === p.area ? 'selected' : ''}>${esc(a.nome)}</option>`).join('')}</select></label>
+<label>Contrato<select id="pt${p.id}" data-c="p.tipo" ${at}>${Object.entries(TIPOS).map(([k, v]) => `<option value="${k}" ${k === p.tipo ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+${p.tipo === 'parcial' || p.tipo === 'especial' ? `<label>Horas por semana<input type="number" min="4" max="${p.tipo === 'parcial' ? 30 : S.limite}" id="ph${p.id}" value="${p.horas}" data-c="p.horas" ${at}></label><label>Dias por semana<input type="number" min="1" max="5" id="pd${p.id}" value="${p.dias}" data-c="p.dias" ${at}></label>` : ''}</div>
+${p.tipo === 'parcial' ? '<p class="sub">Tempo parcial vai até 30h por semana, sem hora suplementar.</p>' : p.tipo === 'especial' ? '<p class="sub">Para categorias com limite próprio: fisioterapeuta, 30h; técnico em radiologia, 24h; ou o que a convenção definir.</p>' : p.tipo === 'socio' ? '<p class="sub">Sócio não tem limite de horas, folga nem intervalo obrigatórios. O app só tira dele o que você marcar aqui.</p>' : ''}
+${completo() ? '' : '<p class="sub">Horário de trabalho</p>'}<div class="chips"${completo() || p.tipo === 'socio' ? '' : ' hidden style="display:none"'}><button class="chip" aria-pressed="${p.modo === 'auto'}" data-a="modo" data-v="auto" ${at}>${p.tipo === 'socio' ? 'O tempo todo em que abre' : 'O app sugere o horário'}</button><button class="chip" aria-pressed="${p.modo === 'fixo'}" data-a="modo" data-v="fixo" ${at}>Eu defino o horário</button></div>
+${p.modo === 'fixo' || !completo() && p.tipo !== 'socio' ? `<div class="gr c2">${[['in', 'Entrada'], ['bs', p.tipo === 'socio' ? 'Sai para o intervalo (opcional)' : 'Sai para o intervalo'], ['be', p.tipo === 'socio' ? 'Volta do intervalo (opcional)' : 'Volta do intervalo'], ['out', 'Saída']].map(([k, r]) => hora('t' + k + p.id, p.turno?.[k], r, `data-c="t.${k}" ${at}`)).join('')}</div>
+<div class="lin">${p.tipo === 'socio' ? '' : `<button class="b" data-a="fecha" ${at}>Ajustar a saída para ${hm(alvo)}</button>`}${c ? `<span class="sub">${hm(c.computado)} por dia${c.noturno ? `, com hora noturna reduzida (${hm(c.relogio)} no relógio)` : ''}</span>` : ''}</div>` : ''}
+<div><p class="sub" style="margin-bottom:6px">${p.tipo === 'socio' ? 'Dias em que não trabalha. Sem marcar nada, o app conta com o dono em todos os dias abertos.' : completo() ? 'Dias em que não pode trabalhar' : 'Dias de folga. Marque pelo menos dois, contando os dias em que a casa fecha.'}</p>${chipsDias(p.naoTrabalha, `data-a="nao" ${at}`, cfg().aberto)}</div>
+<div class="lin">${completo() ? '' : `<button class="b p" data-a="lancar" ${at} ${p.turno ? valido(p.turno) ? '' : 'disabled' : p.tipo === 'socio' ? '' : 'disabled'}>Lançar na escala</button>`}<button class="b l" data-a="apagarPes" ${at}>Remover ${esc(p.nome)}</button></div>${completo() ? '' : aviso()}</div>` : ''}</div>`;
+}
+function listaApoio(C) {
+  if (!C.blocos.length) return ''; const W = cfg().semanas, l = [[true, nomeDono()], ...S.pess.map(p => [p.id, p.nome])].map(([q, n]) => [n, guia.linhasApoio(S, C.blocos, W, q)]).filter(x => x[1].length);
+  return `<div class="gr"><h2>Quem cobre intervalos e folgas</h2>${C.total ? `<p class="sub">${esc(donoP()?.nome || 'O dono')} cobre ${hm(C.total)} por semana.</p>` : ''}<ul class="lst">${l.map(([n, x]) => x.map(i => `<li><span><b>${esc(n)}, ${esc(i.dias.toLowerCase())}${W > 1 ? ` (semana ${i.w + 1})` : ''}</b><br>${i.itens.map(esc).join('<br>')}</span></li>`).join('')).join('')}</ul></div>`;
+}
+function linhaDoDia(areas, L, blocos) {
+  const w = ui.sem, d = ui.dia, esc1 = escalaAtual(), ts = S.pess.map(p => esc1[p.id][w][d]).filter(Boolean), jan = S.areas.map(a => Motor.janela(Motor.necessidade(a, cfg().aberto)[d])).filter(Boolean);
+  if (!jan.length) return '';
+  const lo = Math.floor(Math.min(...ts.map(t => t.in), ...jan.map(j => j[0])) / 60) * 60, hi = Math.ceil(Math.max(...ts.map(t => t.out), ...jan.map(j => j[1])) / 60) * 60, X = m => ((m - lo) / (hi - lo) * 100).toFixed(2), passo = hi - lo > 840 ? 180 : 120;
+  const marcas = []; for (let m = lo; m < hi; m += passo) marcas.push(`<i style="left:${X(m)}%">${Math.floor(m / 60) % 24}h</i>`);
+  const eixo = `<div class="ln" aria-hidden="true"><span></span><div class="tr eixo">${marcas.join('')}</div></div>`;
+  return `<div class="gr" id="dia"><h2>${DIAL[d]}, hora a hora</h2><div class="chips">${DIAS.map((n, i) => S.horas[i].ab ? `<button class="chip" aria-pressed="${i === d}" data-a="dia" data-v="${i}">${n}</button>` : '').join('')}</div>
+<p class="sub">Os números mostram quantas pessoas estão trabalhando, já sem quem está no intervalo. Em vermelho, menos do que você pediu.</p>
+${areas.filter(a => L.some(x => x.a.id === a.id)).map(a => { const cb = L.find(x => x.a.id === a.id).cob[w][d], bl = []; let i0 = lo;
+    for (let m = lo + 1; m <= hi; m++) if (m === hi || cb.tem[m] !== cb.tem[m - 1] || cb.need[m] !== cb.need[m - 1]) { bl.push([i0, m, cb.tem[i0], cb.need[i0]]); i0 = m; }
+    return `<div class="gt"><h3>${esc(a.nome)}</h3>${eixo}${a.px?.some(p => p.dias.includes(d)) ? `<div class="ln"><span>Pico</span><div class="tr" style="height:12px">${a.px.filter(p => p.dias.includes(d)).map(p => { const x = Math.max(lo, p.de), y = Math.min(hi, p.ate <= p.de ? p.ate + 1440 : p.ate); return y > x ? `<i style="left:${X(x)}%;width:${X(lo + y - x)}%;background:var(--ouro);border-radius:3px" title="Pico das ${relogio(p.de)} às ${relogio(p.ate)}"></i>` : ''; }).join('')}</div></div>` : ''}<div class="ln"><span>No posto</span><div class="tr cb">${bl.map(([x, y, t, n]) => `<i class="${t < n ? 'k' : !n && !t ? 'z' : ''}" style="left:${X(x)}%;width:${X(lo + y - x)}%" title="${relogio(x)} às ${relogio(y)}: ${t} de ${n}">${(n || t) && (y - x) / (hi - lo) > .035 ? t : ''}</i>`).join('')}</div></div>
+${daArea(a.id).map(p => { const t = esc1[p.id][w][d]; return t ? `<div class="ln"><span>${esc(p.nome)}</span><div class="tr">${Motor.segs(t).map(([x, y]) => `<button class="bar ${t.in >= 720 ? 'n' : ''}" style="left:${X(x)}%;width:${X(lo + y - x)}%" data-a="cel" data-i="${p.id}" data-d="${d}" aria-label="${esc(p.nome)}: ${faixaTxt(t)}"></button>`).join('')}</div></div>` : ''; }).join('')}${[...new Set(blocos.filter(b => b.w === w && b.d === d && b.area === a.id).map(b => b.dono ? '' : b.id))].map(q => `<div class="ln"><span>${q ? esc(S.pess.find(p => p.id === q).nome) : esc(nomeDono())} cobre</span><div class="tr">${blocos.filter(b => b.w === w && b.d === d && b.area === a.id && (b.dono ? '' : b.id) === q).map(b => `<i class="bar d" style="left:${X(b.a)}%;width:${X(lo + b.b - b.a)}%"></i>`).join('')}</div></div>`).join('')}</div>`; }).join('')}</div>`;
+}
+
+/* ---------- janela de edição de um dia ---------- */
+let ed = null;
+function abreCel(id, d, w) {
+  const p = S.pess.find(x => x.id === id); if (p === donoP()) { ui.msg = `${p.nome} é o dono: fica disponível o dia todo e cobre onde falta. Para mudar os dias, vá à etapa Equipe.`; return render(); } ed = { p, d, w, t: semanasDe(p)[w][d] };
+  const base = ed.t || p.turno || semanasDe(p).flat().find(Boolean) || Motor.turnoDaEntrada(S.horas[d].ab ? S.horas[d].de : 480, Motor.alvoDia(p), Motor.pausaLegal(Motor.alvoDia(p)), 240);
+  ed.x = { ...base }; ed.trab = !!ed.t; desenhaCel(); $('dlg').showModal();
+}
+function desenhaCel() {
+  const { p, d, w, x, trab } = ed, W = cfg().semanas;
+  $('dlg').innerHTML = `<form method="dialog"><h2>${esc(p.nome)}</h2><p class="sub">${DIAL[d]}${W > 1 ? `, semana ${w + 1}` : ''}</p><div class="chips"><button type="button" class="chip" aria-pressed="${trab}" data-e="t">Trabalha</button><button type="button" class="chip" aria-pressed="${!trab}" data-e="f">Folga</button></div>
+${trab ? `<div class="h4">${[['in', 'Entrada'], ['bs', 'Sai para o intervalo'], ['be', 'Volta do intervalo'], ['out', 'Saída']].map(([k, r]) => hora('e' + k, x[k], r, `data-t="${k}"`)).join('')}</div>${p.tipo === 'socio' ? '' : `<button type="button" class="b" data-e="fechar">Ajustar a saída para ${hm(Motor.alvoDia(p))}</button>`}` : ''}<div id="vivo" class="gr"></div>
+<label>Aplicar em<select id="onde"><option value="1">Só neste dia</option>${W > 1 ? `<option value="2">${DIAL[d]} das duas semanas</option>` : ''}${trab ? '<option value="3">Todos os dias em que trabalha</option>' : ''}</select></label>
+<div class="lin"><button class="b p" value="ok">Salvar</button><button class="b" value="nao">Cancelar</button></div></form>`; vivo();
+}
+const valido = t => t.in != null && t.out != null && t.out > t.in && (t.bs == null && t.be == null || t.bs > t.in && t.be > t.bs && t.out > t.be);
+function depois(t) { // horários que viram a noite
+  for (const [a, b] of [['in', 'bs'], ['bs', 'be'], ['be', 'out'], ['in', 'out']]) if (t[a] != null && t[b] != null) { t[b] %= 1440; while (t[b] <= t[a]) t[b] += 1440; } return t; }
+function aplica(onde) { const s = clone(semanasDe(ed.p)), v = ed.trab ? { in: ed.x.in, out: ed.x.out, bs: ed.x.bs ?? null, be: ed.x.be ?? null } : null;
+  if (onde === '2') s.forEach(k => k[ed.d] = clone(v)); else { if (onde === '3') s.forEach(k => k.forEach((t, i) => { if (t) k[i] = clone(v); })); s[ed.w][ed.d] = v; } return s; }
+function vivo() { const el = $('vivo'); if (!el) return; if (ed.trab && !valido(ed.x)) { el.innerHTML = '<p class="nota olho">Confira os horários: a saída vem depois da entrada, e o intervalo fica entre os dois.</p>'; return; }
+  const s = aplica($('onde')?.value || '1'), r = Motor.regras(ed.p, s, cfg()), n = r.itens.filter(i => i.nivel !== 'info' && (i.w == null || i.w === ed.w) && (i.d == null || i.d === ed.d)), c = ed.trab && Motor.conta(ed.x);
+  el.innerHTML = `<p>${c ? `<b>${hm(c.computado)}</b> neste dia. ` : ''}<b>${hm(r.totais[ed.w])}</b> na semana.</p>` + n.map(i => `<p class="nota ${i.nivel === 'erro' ? 'mal' : 'olho'}">${esc(i.msg)}.</p>`).join(''); }
+$('dlg').addEventListener('click', e => { const b = e.target.closest('[data-e]'); if (!b || !ed) return; const k = b.dataset.e;
+  if (k === 't') ed.trab = true; if (k === 'f') ed.trab = false; if (k === 'fechar') ed.x = fechar(ed.x, ed.p); desenhaCel(); });
+$('dlg').addEventListener('input', e => { if (!ed) return; const k = e.target.dataset.t; if (k) { ed.x[k] = min(e.target.value); depois(ed.x); } vivo(); });
+$('dlg').addEventListener('submit', e => { if (e.submitter?.value === 'sim') { const f = ed; ed = null; $('dlg').close(); e.preventDefault(); return f.fn(); }
+  if (!ed?.p) return; if (e.submitter?.value === 'ok') { if (ed.trab && !valido(ed.x)) { e.preventDefault(); return vivo(); } const s = aplica($('onde').value), id = ed.p.id; muda(() => { S.escala[id] = s; }); } ed = null; });
+function pergunta(tit, txt, sim, fn) { ed = { fn }; $('dlg').innerHTML = `<form method="dialog"><h2>${tit}</h2><p>${txt}</p><div class="lin"><button class="b p" value="sim">${sim}</button><button class="b" value="nao">Cancelar</button></div></form>`; $('dlg').showModal(); }
+// de onde vêm as pausas que o app põe sozinho (só empregado; sócio não tem pausa obrigatória)
+function pausas() { let c = false, l = false; for (const p of S.pess) if (p.tipo !== 'socio' && p !== donoP()) for (const s of semanasDe(p)) for (const t of s) if (t?.bs != null) { const h = Motor.conta(t).real ?? (t.out - t.in - (t.be - t.bs)); if (h > 360) l = true; else if (h > 240) c = true; } return { c, l }; }
+const textoPausa = () => { const { c, l } = pausas(), x = [c && '15 minutos em jornada acima de 4 e até 6 horas', l && '1 hora em jornada acima de 6 horas'].filter(Boolean); return x.length ? `Pausas obrigatórias dos empregados: ${x.join(' e ')} (CLT, art. 71). A pausa não conta como hora trabalhada.` : ''; };
+const notaPausa = () => { const t = textoPausa(); return t ? `<p class="sub">${t}</p>` : ''; };
+function fechar(t, p) { const alvo = Motor.alvoDia(p), ini = t?.in ?? 480, tem = t?.bs != null && t?.be != null, ps = tem ? t.be - t.bs : Motor.pausaLegal(alvo); return Motor.turnoDaEntrada(ini, alvo, ps, tem ? t.bs - ini : alvo > 360 ? 240 : 120); }
+
+/* ---------- caminho guiado ---------- */
+const guia = Guia({ esc, hm, DIAS, DIAL, uid, min, relogio, pl, novo, pessoa, frases, S: () => S, cfg, semanas: semanasDe, donoP, cobertura, selo, completo, semDono: () => cobertura(true).L, aviso, ocupado: () => !!ui.ocup, render: () => render(), ir: h => ir(h), foto: () => guarda(),
+  pergunta: (...a) => pergunta(...a), diz(t) { ui.msg = t; render(); }, texto(tit, sim, fn) { ed = { fn: () => fn(($('dv')?.value || '').trim()) }; $('dlg').innerHTML = `<form method="dialog"><h2>${tit}</h2><input id="dv" aria-label="${tit}" maxlength="40"><div class="lin"><button class="b p" value="sim">${sim}</button><button class="b" value="nao">Cancelar</button></div></form>`; $('dlg').showModal(); },
+  aplicar(n) { const vai = async () => { muda(() => { S = n; }, { desenha: false }); await montar(); ir('pronta'); scrollTo(0, 0); }; S.exemplo || S.guia || !S.pess.length ? vai() : pergunta('Trocar a escala atual?', 'A escala que você montou nos detalhes sai da tela. Dá para voltar em Desfazer.', 'Trocar', vai); } });
+Object.assign(telas, guia.telas);
+{ const ini = telas.inicio; telas.inicio = () => `<div class="boas"><div class="selo-logo"><img src="../img/apice-marca.png" alt="Ápice Consultoria"></div><span class="eyebrow">Acabou a 6×1. E agora?</span></div>${ini()}<div class="autor"><img src="../img/flavio.jpg" alt=""><span><b>Método Flávio Santos</b>Ápice Consultoria · seus dados ficam só neste aparelho</span></div>`; }
+const mes = Mes({ calc, completo, selo, ocupa: (t, f) => ocupado(t, f),  esc, hm, relogio, uid, pl, DIAL, min, S: () => S, cfg, semanas: semanasDe, apoio, donoP, pessOp, areasOp, aviso, ocupado: () => !!ui.ocup, muda: f => muda(f), render: () => render(), depois: t => depois(t), valido: t => valido(t), diz(t) { ui.msg = t; render(); }, dialogo(html, fn) { ed = { fn }; $('dlg').innerHTML = html; $('dlg').showModal(); }, copia: (b, n, t) => copia(b, n, t),
+  gera(nome, fn) { ocupado('Gerando o PDF…', async () => { const blob = await fn(); await baixar(`${nome}-${arqNome()}.pdf`, blob); }); } });
+telas.mes = mes.tela;
+const apBase = () => S.apoio || (S.apoio = { dono: false, dias: [], areas: [], ajuda: [] });
+
+/* ---------- ações ---------- */
+const acao = { ...guia.acao, ...mes.acao,
+  irEscala() { ir('escala'); }, sair() { Ponte.manda('sair'); },
+  lancar(b) { const p = pes(b), W = cfg().semanas, jd = Motor.necessidade(S.areas.find(a => a.id === p.area), cfg().aberto).map(Motor.janela), so = p.tipo === 'socio' && !(p.modo === 'fixo' && p.turno); muda(() => { if (!so) p.modo = 'fixo'; S.escala[p.id] = Array.from({ length: W }, () => S.horas.map((h, d) => !h.ab || p.naoTrabalha.includes(d) ? null : so ? jd[d] && { in: jd[d][0], out: jd[d][1], bs: null, be: null } : clone(p.turno))); }, { desenha: false }); const e = Motor.regras(p, semanasDe(p), cfg()).itens.filter(i => i.nivel === 'erro').map(i => i.msg); ui.msg = `${p.nome}: horário lançado na escala.` + (e.length ? ` Atenção: ${[...new Set(e)].join('; ')}.` : ''); render(); },
+  apDia(b) { muda(() => liga(apBase().dias, +b.dataset.d), { velha: true }); }, apArea(b) { muda(() => liga(apBase().areas, b.dataset.i), { velha: true }); }, apAjuda(b) { muda(() => liga(apBase().ajuda, b.dataset.i), { velha: true }); },
+  desfazer() { if (hist.length) { S = JSON.parse(hist.pop()); guarda(); render(); } },
+  zerar() { pergunta('Começar do zero?', 'Os dados que estão na tela saem. Dá para voltar em Desfazer.', 'Começar', () => { muda(() => { S = novo('restaurante'); }, { desenha: false }); ir('negocio'); }); },
+  exemplo() { pergunta('Abrir o exemplo?', 'Ele entra no lugar dos dados que estão na tela. Dá para voltar em Desfazer.', 'Abrir', () => { muda(() => { S = clone(Exemplo); }, { desenha: false }); ir('negocio'); }); },
+  salvarArq() { baixar(`escala-${arqNome()}.json`, new Blob([JSON.stringify(S)], { type: 'application/json' })); }, abrirArq() { $('arq').click(); },
+  limite(b) { const v = +b.dataset.v; muda(() => { S.pess.forEach(p => { if (p.tipo === 'clt') p.horas = v; else if (p.tipo === 'especial') p.horas = Math.min(p.horas, v); }); S.limite = v; }, { velha: true }); },
+  testarTudo() { testar(S.areas.map(a => a.id)); }, testar(b) { testar([b.dataset.i]); }, montar, async montarIr() { ir('escala'); await montar(); },
+  novoPico(b) { const [de, ate] = b.dataset.v.split('-').map(Number); muda(() => { const fe = h => h.ate <= h.de ? h.ate + 1440 : h.ate; (S.picos = S.picos || []).push({ id: uid(), de, ate, dias: S.horas.map((h, d) => h.ab && Math.min(ate, fe(h)) - Math.max(de, h.de) >= 30 ? d : -1).filter(d => d >= 0) }); }, { velha: true }); },
+  apagarPico(b) { muda(() => { S.picos = S.picos.filter(p => p.id !== b.dataset.f); }, { velha: true }); }, picoDia(b) { muda(() => liga(S.picos.find(p => p.id === b.dataset.f).dias, +b.dataset.d), { velha: true }); },
+  modoArea(b) { muda(() => { const a = area(b); if (b.dataset.v === 'det') a.det = true; else delete a.det; }, { velha: true }); },
+  novaArea() { muda(() => { const d = S.horas.findIndex(h => h.ab), h = S.horas[Math.max(0, d)]; S.areas.push({ id: uid(), nome: 'Nova área', faixas: [{ id: uid(), dias: S.horas.map((x, i) => x.ab ? i : -1).filter(i => i >= 0), de: h.de, ate: h.ate, qtd: 1 }] }); }, { velha: true }); },
+  apagarArea(b) { const a = S.areas.find(x => x.id === b.dataset.i), n = daArea(a.id).length; if (S.areas.length < 2) { ui.msg = 'A escala precisa de pelo menos uma área.'; return render(); } const f = () => muda(() => { S.areas = S.areas.filter(x => x !== a); S.pess = S.pess.filter(p => p.area !== a.id); if (S.apoio) for (const k of ['areas', 'ajuda']) S.apoio[k] = S.apoio[k].filter(x => x !== a.id); if (ui.area === a.id) ui.area = 'todas'; }, { velha: true }); n ? pergunta(`Remover ${esc(a.nome)}?`, `${pl(n, 'pessoa sai', 'pessoas saem')} da escala junto com a área.`, 'Remover', f) : f(); },
+  novaFaixa(b) { muda(() => { const f = area(b).faixas, u = f.at(-1); f.push({ id: uid(), dias: u ? [...u.dias] : S.horas.map((x, i) => x.ab ? i : -1).filter(i => i >= 0), de: u ? u.ate : 480, ate: u ? (u.ate + 120) % 1440 : 1080, qtd: 1 }); }, { velha: true }); },
+  apagarFaixa(b) { muda(() => { const a = area(b); a.faixas = a.faixas.filter(f => f.id !== b.dataset.f); }, { velha: true }); },
+  faixaDia(b) { muda(() => liga(faixa(b).dias, +b.dataset.d), { velha: true }); },
+  criar(b) { const a = area(b), n = +b.dataset.n, k = +b.dataset.k, eq = daArea(a.id), ch = eq.filter(p => p.tipo !== 'parcial').length, pa = eq.length - ch; const f1 = Math.max(0, n - ch), f2 = Math.max(0, k - pa);
+    muda(() => { let i = eq.length; for (let x = 0; x < f1; x++) S.pess.push(pessoa(a.id, `${a.nome} ${++i}`)); for (let x = 0; x < f2; x++) S.pess.push(pessoa(a.id, `${a.nome} ${++i}`, { tipo: 'parcial', horas: 25 })); }, { velha: true, desenha: false });
+    ui.msg = f1 + f2 ? `${a.nome}: ${pl(f1 + f2, 'pessoa adicionada', 'pessoas adicionadas')}. Troque os nomes na etapa Equipe.` : `${a.nome} já tem gente suficiente cadastrada.`; render(); },
+  novaPes(b) { const p = pessoa(b.dataset.i, `${area(b).nome} ${daArea(b.dataset.i).length + 1}`); ui.pes = p.id; muda(() => S.pess.push(p), { velha: true }); $('pn' + p.id)?.select(); },
+  abrePes(b) { ui.pes = ui.pes === b.dataset.i ? null : b.dataset.i; render(); },
+  async donoSim(b) { muda(() => ligaDono(b.dataset.i), { velha: true, desenha: false }); await montar(); }, donoNao() { muda(() => ligaDono('')); },
+  apagarPes(b) { muda(() => { if (S.apoio?.pid === b.dataset.i) delete S.apoio.pid; S.pess = S.pess.filter(p => p.id !== b.dataset.i); delete S.escala[b.dataset.i]; }, { velha: true }); },
+  modo(b) { muda(() => { const p = pes(b); p.modo = b.dataset.v; if (p.modo === 'fixo' && !p.turno && p.tipo === 'socio') { const j = Motor.necessidade(S.areas.find(a => a.id === p.area), cfg().aberto).map(Motor.janela).filter(Boolean); p.turno = { in: j.length ? Math.min(...j.map(x => x[0])) : 480, out: j.length ? Math.max(...j.map(x => x[1])) : 1080, bs: null, be: null }; } if (p.modo === 'fixo' && !p.turno) p.turno = clone(semanasDe(p).flat().find(Boolean) || fechar({ in: Math.min(...(area({ dataset: { i: p.area } })?.faixas.map(f => f.de) || [480])) }, p)); }, { velha: true }); },
+  fecha(b) { muda(() => { const p = pes(b); p.turno = fechar(p.turno, p); }, { velha: true }); }, nao(b) { muda(() => liga(pes(b).naoTrabalha, +b.dataset.d), { velha: true }); },
+  sem(b) { ui.sem = +b.dataset.v; render(); }, fa(b) { ui.area = b.dataset.v; render(); }, dia(b) { ui.dia = +b.dataset.v; render(); },
+  verDia(b) { ui.sem = +b.dataset.v; ui.dia = +b.dataset.d; render(); $('dia')?.scrollIntoView(); }, cel(b) { abreCel(b.dataset.i, +b.dataset.d, b.dataset.w != null ? +b.dataset.w : ui.sem); },
+  reforco(b) { const c = cfg(), x = lacunas().find(l => l.a.id === b.dataset.i), r = Motor.reforco(x.a, c, x); if (!r) return;
+    const p = pessoa(x.a.id, `Reforço ${x.a.nome}`, { tipo: 'parcial', horas: Math.round(r.horas * 10) / 10, dias: r.dias.length, modo: 'fixo', turno: r.t, naoTrabalha: [0, 1, 2, 3, 4, 5, 6].filter(d => !r.dias.includes(d)) });
+    muda(() => { S.pess.push(p); S.escala[p.id] = Array.from({ length: c.semanas }, (_, w) => Array.from({ length: 7 }, (_, d) => r.dias.includes(d) && (d < 6 || w === r.domW) ? clone(r.t) : null)); }); },
+  copiar(b) { const p = pes(b); copia(b, p.nome, Relatorio.texto(S, p, semanasDe(p), cfg())); },
+  pdf() { ocupado('Gerando o PDF…', async () => { const C = cobertura(), L = C.L; const blob = await Relatorio.pdf({ S, C, pausa: textoPausa(), pico: S.picos?.length ? `Horário de pico: ${picoTxt()}. ${S.areas.filter(a => a.fora != null && L.some(x => x.a.id === a.id)).map(a => `${a.nome}: ${pl(a.cheio, 'pessoa', 'pessoas')} no pico e pelo menos ${a.fora} no resto do dia`).join('. ')}.` : '', dono: donoP(), apoio: q => guia.linhasApoio(S, C.blocos, cfg().semanas, q), cfg: cfg(), L, frases: frases(L), R: conferencia(), semanas: Object.fromEntries(S.pess.map(p => [p.id, semanasDe(p)])), segmento: Modelos[S.neg.seg].nome }); await baixar(`escala-${arqNome()}.pdf`, blob); }); }
+};
+function copia(b, nome, txt) { navigator.clipboard.writeText(txt).then(() => { const t = b.textContent; b.textContent = 'Copiado'; setTimeout(() => b.textContent = t, 1800); }, () => { ed = { fn() {} }; $('dlg').innerHTML = `<form method="dialog"><h2>${esc(nome)}</h2><p style="white-space:pre-wrap;user-select:all">${esc(txt)}</p><button class="b p">Fechar</button></form>`; $('dlg').showModal(); }); }
+const area = b => S.areas.find(a => a.id === b.dataset.i), faixa = b => area(b).faixas.find(f => f.id === b.dataset.f), pes = b => S.pess.find(p => p.id === b.dataset.i);
+const liga = (l, d) => { const i = l.indexOf(d); i < 0 ? l.push(d) : l.splice(i, 1); l.sort(); };
+const arqNome = () => (S.neg.nome || 'negocio').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'negocio';
+async function baixar(filename, data) { const a = document.createElement('a'), u = URL.createObjectURL(data); a.href = u; a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
+
+/* ---------- eventos ---------- */
+let tR;
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; clearTimeout(tR); if (b.dataset.a === 'plano') return ACESSO.mudar(b.dataset.v); if (!completo() && PAGO.includes(b.dataset.a)) { $('menu').hidePopover?.(); return convite(); } if (b.closest('#menu')) $('menu').hidePopover?.(); if (!['testarTudo', 'testar', 'criar', 'pdf', 'lancar'].includes(b.dataset.a)) ui.msg = ''; acao[b.dataset.a]?.(b); });
+$('tela').addEventListener('change', e => { const el = e.target; if (el.dataset.m) return mes.mudou(el); if (el.dataset.g) { ui.msg = ''; return guia.mudou(el); } const c = el.dataset.c, v = el.type === 'checkbox' ? el.checked : el.value; if (!c) return;
+  if (c === 'seg') { const vai = () => muda(() => { const n = S.neg.nome, r = S.neg.resp, l = S.limite, pk = S.picos; S = novo(v); if (pk?.length) S.picos = pk; S.neg.nome = n; S.neg.resp = r; S.limite = l; }); if (S.pess.length || S.areas.length) { el.value = S.neg.seg; pergunta('Trocar o segmento?', 'As áreas, a equipe e a escala voltam para o modelo do novo segmento.', 'Trocar', vai); } else vai(); return; }
+  const txt = /^(neg|a\.nome|p\.nome|inicio|indiv|rodizio)/.test(c), imediato = el.type === 'checkbox' || el.tagName === 'SELECT';
+  muda(() => { const [o, k] = c.split('.'), t = min(v);
+    if (o === 'neg') S.neg[k] = v.trim(); else if (c === 'cct') S.cct = v; else if (c === 'apoio') { const a = apBase(); a.dono = v; if (v && !a.dias.length) a.dias = S.horas.map((h, i) => h.ab ? i : -1).filter(i => i >= 0); if (v && !a.areas.length) a.areas = S.areas.filter(x => !x.critica).map(x => x.id); } else if (c === 'donoPid') ligaDono(v); else if (c === 'indiv') S.indiv = v; else if (c === 'rodizio') { S.rodizio = v; if (v) S.pess.forEach(p => { const e = S.escala[p.id]; if (e && e.length < 2) e.push(clone(e[0])); }); else ui.sem = 0; } else if (c === 'inicio') { if (v) { const [y, m, d] = v.split('-').map(Number), x = new Date(y, m - 1, d); x.setDate(d - (x.getDay() + 6) % 7); S.inicio = `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; } else S.inicio = ''; }
+    else if (c === 'ab') { const d = +el.dataset.d; S.horas[d].ab = v; if (v) S.areas.forEach(a => { if (!a.faixas.some(f => f.dias.includes(d))) a.faixas.forEach(f => { f.dias.push(d); f.dias.sort(); }); }); }
+    else if (o === 'h') { if (t != null) S.horas[+el.dataset.d][k] = t; }
+    else if (o === 'k') { if (t != null) S.picos.find(p => p.id === el.dataset.f)[k] = t; }
+    else if (o === 'a' && (k === 'cheio' || k === 'fora')) { const a = area(el), n = Math.max(k === 'cheio' ? 1 : 0, Math.min(40, Math.round(+v) || 0)); a[k] = n; if (k === 'cheio') a.fora = Math.min(a.fora, n); else a.cheio = Math.max(a.cheio, n); }
+    else if (o === 'a') area(el)[k] = k === 'nome' ? v.trim() || 'Área' : v;
+    else if (o === 'f') { if (k === 'qtd') faixa(el).qtd = Math.max(0, Math.min(40, Math.round(+v) || 0)); else if (t != null) faixa(el)[k] = t; }
+    else if (o === 't') { const p = pes(el); p.turno = p.turno || { in: null, out: null, bs: null, be: null }; p.turno[k] = t; depois(p.turno); if (!completo()) p.modo = 'fixo'; }
+    else if (o === 'p') { const p = pes(el);
+      if (k === 'nome') p.nome = v.trim() || 'Sem nome'; else if (k === 'area') p.area = v;
+      else if (k === 'tipo') { p.tipo = v; p.dias = 5; p.horas = v === 'parcial' ? 25 : v === 'especial' ? 30 : S.limite; if (v === 'socio') { p.modo = 'auto'; p.turno = null; } }
+      else if (k === 'horas') p.horas = Math.max(4, Math.min(p.tipo === 'parcial' ? 30 : S.limite, +v || 4)); else if (k === 'dias') p.dias = Math.max(1, Math.min(5, Math.round(+v) || 5)); }
+  }, { velha: !txt, desenha: imediato }); if (!imediato) el.dataset.sujo = 1; });
+// redesenha só ao sair do campo, para não fechar o seletor de hora do celular
+$('tela').addEventListener('focusout', e => { if (e.target.dataset.sujo) { clearTimeout(tR); tR = setTimeout(render, 220); } });
+$('arq').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const n = JSON.parse(await f.text()); if (n.v !== 1 || !Array.isArray(n.areas) || !Array.isArray(n.pess) || !Modelos[n.neg?.seg]) throw 0; muda(() => { S = n; }); } catch { ui.msg = 'Este arquivo não é uma escala salva pelo Ápice Equipes.'; render(); } });
+
+const rota = () => { const h = location.hash.slice(1); return telas[h] && (completo() || !TELAS_PAGAS.includes(h)) ? h : 'inicio'; };
+function ir(h) { if (rota() === h) render(); else location.hash = h; }
+function render() {
+  const f = document.activeElement?.id, rx = document.querySelector('.scroll')?.scrollLeft || 0, r = rota();
+  guia.solta(); $('teste').innerHTML = `<span>Testar versão:</span>${[['essencial', 'Essencial'], ['completo', 'Completo']].map(([k, t]) => `<button data-a="plano" data-v="${k}" aria-pressed="${Ponte.plano === k}">${t}</button>`).join('')}`;
+  $('tela').innerHTML = telas[r](); guia.depois(); $('undo').disabled = !hist.length; $('tituloTela').textContent = TITULOS[r] || 'Escala 5×2'; consultor();
+  document.querySelectorAll('nav a').forEach(a => a.hash === '#' + r || r === 'pronta' && a.hash === '#escala' ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  const s = document.querySelector('.scroll'); if (s) s.scrollLeft = rx; if (f && f !== 'undo') $(f)?.focus({ preventScroll: true });
+}
+addEventListener('hashchange', () => { if (!S) return; ui.msg = ''; render(); scrollTo(0, 0); });
+// escalas salvas antes desta regra: o app preenchia horário e intervalo de sócio sozinho
+function semPausaSocio() { if (S.soc) return; S.pess.filter(p => p.tipo === 'socio').forEach(p => { const t = p.turno; if (t) { if (t.bs != null && Motor.conta(t).computado === Motor.alvoDia(p)) { p.modo = 'auto'; p.turno = null; } else { t.bs = t.be = null; } } (S.escala[p.id] || []).forEach(s => s.forEach(x => { if (x) x.bs = x.be = null; })); S.velha = true; }); }
+function comeca(d) { S = d?.S?.v === 1 ? d.S : Ponte.demo ? clone(Exemplo) : novo('rua'); hist = []; ui.msg = ''; semPausaSocio(); guia.volta(d?.g || null); $('onde').textContent = Ponte.demo ? 'Este é um exemplo: nada do que você mudar aqui fica salvo.' : 'Os dados ficam salvos só neste aparelho.'; render(); guarda(); }
+/* ---------- Escala 5×2: títulos, consultor e gancho de teste ---------- */
+const TITULOS = { inicio: 'Boas-vindas', negocio: 'Negócio', areas: 'Áreas', equipe: 'Equipe', escala: 'Escala', mes: 'Mês', relatorio: 'Relatório', conta: 'Monte para mim', entendi: 'Monte para mim', guia: 'Monte para mim', pronta: 'Sua escala' };
+const zap = () => { const c = typeof CONFIG !== 'undefined' ? CONFIG : {}, t = encodeURIComponent(`Olá, Flávio! Usei o app Escala 5×2${S?.neg.nome ? ` para a ${S.neg.nome}` : ''} e quero agendar uma consultoria (R$ 250/h).`); return c.agenda || (c.whatsapp ? `https://wa.me/${c.whatsapp}?text=${t}` : '#'); };
+function consultor() { const h = zap(); document.querySelectorAll('.btn-consultor').forEach(a => a.href = h); }
+const CTA = () => `<div class="cta"><div class="topo-cta"><img src="../img/flavio.jpg" alt=""><div><span class="eyebrow">Quer ajuda para implantar?</span><h2>Fale com o Flávio Santos</h2></div></div><div class="preco">R$ 250 <small>/ hora de consultoria</small></div><p class="sub">Implante com o consultor: revisão da escala de cada pessoa, da demanda e da equipe, com os números reais do seu negócio.</p><a class="btn-cta btn-consultor" href="${zap()}" target="_blank" rel="noopener">Agendar consultoria R$ 250/h</a></div>`;
+window.__apice = { novo, pessoa, uid, S: () => S, carrega(n) { muda(() => { S = n; }); }, montar, cobertura, conferencia, frases, semanasDe, donoP, cfg, render, ir, mes, guia, acao, completo };
+Ponte.em('abrir', comeca); Ponte.em('plano', () => { if (S) mudouPlano(); }); Ponte.pronto();
+}
