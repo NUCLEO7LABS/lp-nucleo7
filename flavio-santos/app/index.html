@@ -394,9 +394,6 @@ body.com-passos main{padding-bottom:16px}
   .passos li>*{font-size:.78rem}
   #barra{margin:24px -32px 0}.barra{padding:14px 32px}
   .barra .bts{grid-template-columns:160px minmax(0,420px);justify-content:end}
-  .lateral nav a.ok svg.i{color:var(--ok)}
-  .lateral nav a.ok .n{color:transparent;position:relative}.lateral nav a.ok .n::after{content:"✓";position:absolute;right:0;color:var(--ok);font-weight:800;font-size:.9rem}
-  .lateral nav a.falta .n{color:var(--warn);font-weight:800}
 }
 @media(max-width:480px){
   .gd th:first-child,.gd td:first-child{width:92px;hyphens:auto;overflow-wrap:break-word;font-size:.76rem;padding-left:6px}
@@ -413,6 +410,105 @@ body.com-passos main{padding-bottom:16px}
   body{display:block;background:#fff}
   main{padding:0;max-width:none}
 }
+/* ---------- rodada 5: um visual por tipo de controle, cabeçalho das telas e a grade da demanda ----------
+   navegação de período  = ‹ rótulo ›   (.nav-per)
+   filtro / escolha      = lista suspensa com rótulo (.sel)
+   alternar entre modos  = controle segmentado (.seg)
+   marcar vários         = pílulas com ✓ (.chip)
+   ação                  = botão (.b / .b.p)          cor da marca, sem azul; vermelho só para remover/erro */
+.passos li.atual .bola{background:var(--a);border-color:var(--a);box-shadow:0 0 0 4px var(--a-bg)}
+.passos-txt b{color:var(--a)}
+.trilho i{background:linear-gradient(90deg,var(--ok),var(--a))}
+.passos li.depois{color:var(--dim)}.passos li.depois .bola{background:var(--bg2);border-color:transparent;color:var(--dim);opacity:1}
+.cab-tela{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
+.cab-tela h1{margin-bottom:6px}
+.cab-tela .ilus{flex:none;display:grid;place-items:center;width:72px;height:72px;border-radius:22px;background:var(--a-bg);color:var(--a)}
+.cab-tela .ilus svg.i{width:38px;height:38px;stroke-width:1.6}
+@media (max-width:600px){.cab-tela .ilus{display:none}}
+.dois{display:grid;gap:16px;align-items:start}
+.dois>.principal{display:grid;gap:16px;min-width:0}
+@media (min-width:1100px){.dois{grid-template-columns:minmax(0,1fr) 300px}.resumo-lat{position:sticky;top:186px}}
+.resumo-lat{display:grid;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--sombra)}
+.resumo-lat h2{font-size:1.02rem}.resumo-lat h3{font-size:.9rem;margin-top:4px}
+.kpis{list-style:none;display:grid;gap:8px}
+.kpis li{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--bg)}
+.kpis svg.i{flex:none;width:22px;height:22px;color:var(--a)}
+.kpis span{display:grid;font-size:.8rem;color:var(--muted);font-weight:600}
+.kpis b{font-size:1.05rem;color:var(--text);font-weight:800}
+.por-area{list-style:none;display:grid;gap:4px}
+.por-area li{display:flex;justify-content:space-between;gap:8px;font-size:.9rem;padding:6px 2px;border-bottom:1px solid var(--line)}
+.por-area b.ok{color:var(--ok)}.por-area b.falta{color:var(--warn)}
+.dem-barras{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;align-items:end;height:150px;padding-top:4px}
+.dem-bar{display:grid;grid-template-rows:auto 1fr auto;justify-items:center;height:100%;gap:3px}
+.dem-bar b{font-size:.8rem}
+.dem-bar i{align-self:end;width:100%;max-width:34px;border-radius:7px 7px 3px 3px;background:var(--gold2)}
+.dem-bar span{font-size:.62rem;color:var(--muted);line-height:1.2;text-align:center}
+/* barra de ferramentas da tela: filtros e navegação numa linha curta */
+.ferr{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.ferr>.b{min-height:44px}
+.sel{display:inline-flex;align-items:center;gap:8px;font-size:.86rem;font-weight:700;color:var(--muted)}
+.sel select{width:auto;min-width:150px;min-height:44px;padding:0 38px 0 14px;border-radius:12px;border:1px solid var(--line2);background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2317323b' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;appearance:none;-webkit-appearance:none;font-weight:700;color:var(--text);font-size:.95rem}
+.nav-per{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:3px;border-radius:999px;background:var(--bg2)}
+.nav-per b{min-width:118px;text-align:center;font-size:.92rem;font-weight:800;padding:0 6px}
+.nav-per .np{width:38px;height:38px;border-radius:50%;border:0;background:var(--card);color:var(--text);font-size:1.3rem;font-weight:700;line-height:1;box-shadow:0 1px 2px rgba(22,37,43,.12)}
+.nav-per .np:disabled{opacity:.35;box-shadow:none;background:transparent}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:12px;background:var(--bg2);max-width:100%}
+.seg button{min-height:38px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-weight:700;font-size:.86rem}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(22,37,43,.16),inset 0 -2px 0 var(--a)}
+.campo-seg{display:grid;gap:6px}.campo-seg>span{font-size:.86rem;font-weight:700}
+/* marcar vários (dias, áreas): pílulas com ✓ — diferente do segmentado */
+.chip{min-height:36px;border-radius:10px;background:transparent;border:1px dashed var(--line2);color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--a-bg);border:1px solid var(--a);color:var(--text)}
+.chip[aria-pressed="true"]::before{content:"✓";margin-right:5px;color:var(--a);font-weight:800}
+/* Áreas: card "Configure a demanda" e a grade */
+.cartao-dem{gap:14px}
+.cab-card{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.acoes-card{display:flex;flex-wrap:wrap;gap:8px}
+.acoes-card .b{min-height:42px;font-size:.88rem}
+.qtd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;border-radius:14px;background:var(--bg)}
+.qtd>span{font-size:.86rem;font-weight:700}
+.qtd .seg button{min-width:42px;padding:0 10px}
+.qtd .seg button[aria-pressed=true]{background:var(--a);color:#fff;box-shadow:none}
+.qmais{display:inline-flex;align-items:center;gap:6px;font-size:.86rem}.qmais input{width:76px}
+.grade-wrap{border:1px solid var(--line);border-radius:14px}
+.grade{width:100%;border-collapse:separate;border-spacing:4px;table-layout:fixed;min-width:330px}
+.grade th{font-size:.74rem;font-weight:800;color:var(--muted);text-align:center;padding:4px 0}
+.grade thead th:first-child,.grade tbody th{text-align:left;width:104px}
+.grade tbody th b{display:block;font-size:.78rem;color:var(--text);white-space:nowrap}
+.grade tbody th span{font-size:.7rem;color:var(--muted);font-weight:600}
+.cel{display:grid;place-items:center;width:100%;height:40px;border-radius:9px;border:1px solid var(--line);font-weight:800;font-size:.92rem;background:var(--card);color:var(--dim);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.cel.fechado{background:var(--bg2);border-color:transparent;cursor:default}
+.cel.t1{background:var(--gold-bg);border-color:var(--gold2);color:var(--text)}
+.cel.t2{background:#ecdcb8;border-color:#dcc08a;color:var(--text)}
+.cel.t3{background:#d9bb82;border-color:#c9a66b;color:var(--text)}
+.cel.t4{background:#a9803e;border-color:#94702f;color:#fff}
+.cel.t5{background:var(--a);border-color:var(--a);color:#fff}
+.cel.pintando{outline:2px solid var(--a);outline-offset:1px}
+.dem-bar i.t1{background:var(--gold2)}.dem-bar i.t2{background:var(--gold1)}.dem-bar i.t3{background:#a9803e}.dem-bar i.t4,.dem-bar i.t5{background:var(--a)}
+@media (max-width:480px){.grade{border-spacing:3px}.grade thead th:first-child,.grade tbody th{width:76px}.grade tbody th b{font-size:.68rem;white-space:normal}.cel{height:38px;font-size:.84rem;border-radius:8px}}
+details.menu{position:relative}
+details.menu>summary{list-style:none;cursor:pointer}details.menu>summary::-webkit-details-marker{display:none}
+details.menu>summary::after{content:"▾";margin-left:6px;font-size:.8em}
+.menu-lista{position:absolute;z-index:25;right:0;top:calc(100% + 6px);display:grid;min-width:260px;padding:6px;border-radius:14px;background:var(--card);border:1px solid var(--line2);box-shadow:var(--sombra2)}
+.menu-lista button{text-align:left;padding:12px;border-radius:10px;border:0;background:none;font-weight:600;font-size:.9rem;color:var(--text)}
+.menu-lista button:hover{background:var(--bg)}
+@media (max-width:600px){.menu-lista{left:0;right:auto;min-width:min(280px,calc(100vw - 48px))}}
+details.linhas-h,details.sobre{border-top:1px solid var(--line);padding-top:10px}
+details.linhas-h>summary,details.sobre>summary{cursor:pointer;font-weight:700;font-size:.9rem;color:var(--a);min-height:36px;display:flex;align-items:center}
+details.linhas-h[open],details.sobre[open]{display:grid;gap:10px}
+.linha-h{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end}
+.nav-per,.seg{justify-self:start;align-self:start;width:max-content;max-width:100%}
+/* versão do app: também é alternância de modo → segmentado */
+.teste{gap:8px}
+.teste>span{font-size:.78rem}
+.teste{--x:0}.teste button{min-height:34px;border:0;border-radius:9px;background:transparent;color:var(--muted);padding:0 12px}
+.teste button[aria-pressed=true]{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(22,37,43,.16),inset 0 -2px 0 var(--a)}
+.teste .seg-v{display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:var(--bg2)}
+/* fora da barra do topo não há ✓ de progresso: feito = ponto verde discreto */
+.faltas li.ok .st,.ent .okk .st{width:12px;height:12px;margin:8px;background:var(--ok)}
+.ent .okk .st{margin:8px 8px 0}
+.barra .bts>:first-child::before{content:"←";margin-right:8px;font-weight:700}
+.barra #seguir::after{content:"→";margin-left:8px}
 </style>
 </head>
 <body>
@@ -444,9 +540,9 @@ body.com-passos main{padding-bottom:16px}
   <div class="rodape-lat">
     <div class="mini-cta">
       <img src="../img/flavio.jpg" alt="Flávio Santos">
-      <b>Implante com o consultor</b>
-      <p>Uma hora com o Flávio para revisar a escala, a demanda e a equipe.</p>
-      <a class="btn-consultor" href="#" target="_blank" rel="noopener"><svg class="i" style="width:18px;height:18px"><use href="#i-msg"/></svg>R$ 250/h</a>
+      <b>Marque uma consultoria com o Flávio</b>
+      <p>Ele revisa com você a escala, a demanda e a equipe.</p>
+      <a class="btn-consultor" href="#" target="_blank" rel="noopener"><svg class="i" style="width:18px;height:18px"><use href="#i-msg"/></svg>Marcar pelo WhatsApp</a>
     </div>
   </div>
 </aside>
@@ -486,8 +582,8 @@ const CONFIG = {
 };
 </script>
 <!-- lógica do Ápice Equipes (Flávio Santos): motor, modelos, relatório, leitor, guia e mês sem alteração de cálculo -->
-<script src="motor.js?v=14"></script><script src="modelos.js?v=14"></script><script src="relatorio.js?v=14"></script><script src="leitor.js?v=14"></script><script src="guia.js?v=14"></script><script src="mes.js?v=14"></script><script src="app.js?v=14"></script><script src="voz.js?v=14"></script>
-<script src="jspdf.umd.min.js?v=14" async></script>
+<script src="motor.js?v=15"></script><script src="modelos.js?v=15"></script><script src="relatorio.js?v=15"></script><script src="leitor.js?v=15"></script><script src="guia.js?v=15"></script><script src="mes.js?v=15"></script><script src="app.js?v=15"></script><script src="voz.js?v=15"></script>
+<script src="jspdf.umd.min.js?v=15" async></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));

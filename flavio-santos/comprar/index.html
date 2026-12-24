@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>App Escala 5×2 · Essencial R$ 27 · Completo R$ 47 · Flávio Santos</title>
-<meta name="description" content="App Escala 5×2, pagamento único: Essencial R$ 27 (você lança e o app confere) ou Completo R$ 47 (o app calcula a equipe e monta a escala). Quem tem a Essencial passa para a Completo por R$ 20.">
+<meta name="description" content="App Escala 5×2, pagamento único: Essencial R$ 27 (você lança e o app confere) ou Completo R$ 47 (o app calcula a equipe e monta a escala).">
 <meta name="theme-color" content="#fdfcf9">
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="../app/icons/icon-192.png">
@@ -70,8 +70,6 @@ ul.check{list-style:none;display:grid;gap:12px;margin:26px 0 0}
 ul.check li{display:flex;gap:12px;align-items:flex-start;color:var(--tinta-2);font-size:.96rem}
 ul.check span{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--ouro-bg);color:var(--ouro-esc);margin-top:1px}
 ul.check .i{width:13px;height:13px;stroke-width:2.4}
-.extra{margin-top:18px;font-size:.92rem;color:var(--tinta-3)}
-.extra a,.extra button{text-decoration:underline;text-underline-offset:3px;background:none;border:0;color:inherit;cursor:pointer;padding:0}
 .planos{display:grid;gap:14px;margin-top:26px}
 .plano{background:#fff;border:1px solid var(--linha-2);border-radius:var(--raio);padding:20px 22px;display:grid;gap:10px;box-shadow:var(--sombra);cursor:pointer;transition:border-color .3s,box-shadow .3s}
 .plano:has(input:checked){border-color:var(--ouro);background:linear-gradient(170deg,#fffaf0,#fff 60%);box-shadow:0 0 0 4px rgba(201,166,107,.18),var(--sombra-2)}
@@ -145,7 +143,6 @@ ul.check .i{width:13px;height:13px;stroke-width:2.4}
           <label class="campo" id="upCampo">Código de acesso da Essencial<input id="codEss" maxlength="200" autocomplete="off" spellcheck="false"></label>
         </div>
       </div>
-      <p class="extra"><span id="mostrarUpW"><button type="button" id="mostrarUp">Já tem a Essencial? Pague só a diferença (R$ 20)</button></span></p>
     </div>
 
     <div class="diag" id="caixa">
@@ -205,7 +202,7 @@ ul.check .i{width:13px;height:13px;stroke-width:2.4}
     $('pagar').textContent = escolhido() === 'upgrade' ? 'Liberar a Completo por + R$ 20' : `Comprar a versão ${x.nome} — ${x.preco}`;
     $('erro').textContent = '';
   }
-  function mostraUp() { const c = essDoAparelho(); $('cardUp').hidden = false; $('mostrarUpW').hidden = true; $('upAchou').hidden = !c; $('upCampo').hidden = !!c; if (c) $('codEss').value = c; }
+  function mostraUp() { const c = essDoAparelho(); $('cardUp').hidden = false; $('upAchou').hidden = !c; $('upCampo').hidden = !!c; if (c) $('codEss').value = c; }
 
   async function chama(corpo) {
     let res, r;
@@ -267,7 +264,6 @@ ul.check .i{width:13px;height:13px;stroke-width:2.4}
   });
 
   document.querySelectorAll('.plano').forEach(el => el.addEventListener('click', e => { if (!e.target.closest('input#codEss')) escolhe(el.dataset.plano); }));
-  $('mostrarUp').addEventListener('click', () => escolhe('upgrade'));
   const pedido = new URLSearchParams(location.search).get('plano');
   if (essDoAparelho()) mostraUp();
   escolhe(PLANOS[pedido] ? pedido : essDoAparelho() ? 'upgrade' : 'completo');
