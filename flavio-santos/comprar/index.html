@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Escala 5×2 Completo · R$ 27 · Flávio Santos</title>
+<meta name="description" content="Versão Completo do app Escala 5×2: o app calcula a equipe, monta turnos e folgas, sugere reforço e remonta a escala nas férias. R$ 27, pagamento único.">
+<meta name="theme-color" content="#fdfcf9">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="../app/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* mesma identidade do site do Flávio (../index.html) */
+:root{
+  color-scheme:light;
+  --branco:#fff;--fundo:#fdfcf9;--areia:#f6f3ec;--areia-2:#efeadf;
+  --tinta:#16252b;--tinta-2:#4c5c62;--tinta-3:#5a686d;
+  --navy:#17323b;--navy-2:#0f2229;
+  --ouro:#c9a66b;--ouro-2:#e6d2a6;--ouro-esc:#755822;--ouro-bg:#f7efdf;
+  --linha:rgba(22,37,43,.08);--linha-2:rgba(22,37,43,.14);
+  --sombra:0 1px 2px rgba(22,37,43,.04),0 12px 32px -18px rgba(22,37,43,.18);
+  --sombra-2:0 2px 6px rgba(22,37,43,.04),0 30px 60px -32px rgba(22,37,43,.28);
+  --titulo:"Sora","Manrope",system-ui,sans-serif;--sans:"Manrope",system-ui,sans-serif;
+  --raio:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:radial-gradient(55% 60% at 85% 10%,rgba(230,210,166,.32),transparent 70%),radial-gradient(40% 50% at 0% 100%,rgba(223,240,239,.55),transparent 70%),var(--fundo);color:var(--tinta);font-family:var(--sans);font-size:1rem;line-height:1.65;overflow-x:hidden;-webkit-font-smoothing:antialiased;min-height:100vh}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit}
+.lim{width:min(1160px,100% - 32px);margin-inline:auto}
+.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.eyebrow{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--ouro-esc)}
+h1,h2,h3{font-family:var(--titulo);font-weight:600;letter-spacing:-.025em;color:var(--tinta)}
+.titulo{font-size:clamp(2rem,4.2vw,3.2rem);line-height:1.12}
+.titulo em{font-style:normal;color:var(--ouro-esc)}
+.lead{font-size:1.04rem;color:var(--tinta-2);max-width:38rem}
+/* botões */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.9rem;padding:.74rem .78rem .74rem 1.35rem;border-radius:12px;font-weight:700;font-size:.93rem;line-height:1.2;border:1px solid transparent;cursor:pointer;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,background .3s,border-color .3s;white-space:normal;text-align:center}
+.btn::after{content:"";flex:none;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.14) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e6d2a6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 7h10v10'/%3E%3Cpath d='M7 17 17 7'/%3E%3C/svg%3E") center/13px no-repeat;transition:transform .3s}
+.btn:hover{transform:translateY(-2px)}
+.btn:hover::after{transform:rotate(45deg)}
+.btn:disabled{opacity:.6;cursor:progress;transform:none}
+.btn-ouro{background:var(--navy);color:#fff;box-shadow:0 14px 30px -16px rgba(23,50,59,.6)}
+.btn-ouro:hover{background:var(--navy-2)}
+.btn-linha{background:#fff;color:var(--tinta);border-color:var(--linha-2)}
+.btn-linha:hover{border-color:var(--ouro)}
+.btn-linha::after{background-color:var(--ouro-bg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a6a2f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 7h10v10'/%3E%3Cpath d='M7 17 17 7'/%3E%3C/svg%3E")}
+.btn.sem-seta::after{display:none}
+.btn.sem-seta{padding:.84rem 1.35rem}
+.acoes{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+/* topo (igual ao site) */
+.nav{padding-top:14px}
+.nav .caixa{width:min(1160px,100% - 24px);margin-inline:auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 10px 10px 16px;border-radius:16px;border:1px solid var(--linha);background:rgba(255,255,255,.9);box-shadow:0 18px 40px -24px rgba(22,37,43,.3)}
+.marca{display:flex;align-items:center;gap:12px;min-width:0}
+.marca .logo{width:34px;height:30px;flex:none;display:grid;place-items:center}
+.marca .logo img{width:34px;height:30px;object-fit:contain}
+.marca b{display:block;font-family:var(--titulo);font-weight:600;font-size:1.18rem;line-height:1.1;white-space:nowrap;color:var(--tinta);letter-spacing:-.01em}
+.marca small{display:block;font-size:.6rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--ouro-esc);white-space:nowrap}
+.nav .contato{display:inline-flex;align-items:center;padding:.58rem 1.15rem;border-radius:10px;font-size:.86rem;font-weight:700;background:var(--navy);color:#fff}
+@media (max-width:400px){.marca small{display:none}.nav .contato{padding:.5rem .85rem}}
+/* conteúdo (mesma grade do diagnóstico do site) */
+.compra{padding:clamp(48px,7vw,96px) 0 clamp(64px,8vw,110px)}
+.compra .lim{display:grid;grid-template-columns:.95fr 1.05fr;gap:clamp(32px,6vw,72px);align-items:start}
+.txt .titulo{margin:14px 0 16px}
+ul.check{list-style:none;display:grid;gap:12px;margin:26px 0 0}
+ul.check li{display:flex;gap:12px;align-items:flex-start;color:var(--tinta-2);font-size:.96rem}
+ul.check span{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--ouro-bg);color:var(--ouro-esc);margin-top:1px}
+ul.check .i{width:13px;height:13px;stroke-width:2.4}
+.gratis{margin-top:22px;font-size:.92rem;color:var(--tinta-3)}
+.gratis a{text-decoration:underline;text-underline-offset:3px}
+.diag{background:#fff;color:var(--tinta);border:1px solid var(--linha);border-radius:24px;padding:clamp(22px,3.4vw,38px);display:grid;gap:18px;box-shadow:var(--sombra-2)}
+.preco{font-family:var(--titulo);font-weight:600;font-size:2.4rem;color:var(--tinta);line-height:1;letter-spacing:-.03em}
+.preco small{font-family:var(--sans);font-size:.84rem;color:var(--tinta-2);letter-spacing:0}
+.campo{display:grid;gap:8px;font-size:.88rem;font-weight:700;color:var(--tinta)}
+.campo small{color:var(--tinta-3);font-weight:500}
+.campo input{background:#fff;border:1px solid var(--linha-2);border-radius:12px;color:var(--tinta);font:inherit;font-weight:500;font-size:1rem;padding:.8rem .9rem;outline:0;width:100%;min-width:0;transition:border-color .3s,box-shadow .3s}
+.campo input:focus{border-color:var(--ouro);box-shadow:0 0 0 4px rgba(201,166,107,.18)}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.diag-erro{color:#b0412a;font-size:.88rem;font-weight:700;min-height:1.2em}
+.aviso{padding:12px 14px;border-radius:14px;background:var(--ouro-bg);border:1px solid rgba(201,166,107,.35);color:#4d4a40;font-size:.92rem}
+.aviso.bem{background:#e4f3ea;border-color:rgba(29,116,70,.2);color:#1d7446}
+.miudo{font-size:.82rem;color:var(--tinta-3)}
+.codigo{display:block;font-family:var(--sans);font-weight:700;font-size:.9rem;word-break:break-all;padding:12px 14px;border-radius:12px;background:var(--areia);border:1px dashed var(--linha-2);user-select:all}
+[hidden]{display:none!important}
+.rodape{padding:0 0 40px;font-size:.82rem;color:var(--tinta-3)}
+@media (max-width:860px){.compra .lim{grid-template-columns:1fr}}
+@media (max-width:480px){.duas{grid-template-columns:1fr}.acoes .btn{flex:1}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+</svg>
+<header class="nav">
+  <div class="caixa">
+    <a href="../" class="marca" aria-label="Flávio Santos, início"><span class="logo"><img src="../img/apice-marca.png" alt=""></span><span><b>Flávio Santos</b><small>Consultor empresarial · Ápice</small></span></a>
+    <a href="../app/" class="contato">Abrir o app</a>
+  </div>
+</header>
+
+<main class="compra">
+  <div class="lim">
+    <div class="txt">
+      <span class="eyebrow">App Escala 5×2 · versão Completo</span>
+      <h1 class="titulo">O app monta a escala <em>para você</em></h1>
+      <p class="lead">Na versão Essencial, grátis, você lança cada pessoa e o app confere as regras. Na Completo, você conta como é o seu negócio e o app:</p>
+      <ul class="check">
+        <li><span><svg class="i"><use href="#i-ok"/></svg></span>monta a escala para você: conte com as suas palavras (ou fale) quem trabalha e quando a loja abre, e receba os horários prontos;</li>
+        <li><span><svg class="i"><use href="#i-ok"/></svg></span>calcula quantas pessoas você precisa em cada área;</li>
+        <li><span><svg class="i"><use href="#i-ok"/></svg></span>monta os turnos e as folgas sozinho;</li>
+        <li><span><svg class="i"><use href="#i-ok"/></svg></span>sugere reforço onde falta gente;</li>
+        <li><span><svg class="i"><use href="#i-ok"/></svg></span>remonta a escala quando alguém sai de férias.</li>
+      </ul>
+      <p class="gratis">Prefere começar grátis? <a href="../app/">Abra a versão Essencial</a>.</p>
+    </div>
+
+    <div class="diag" id="caixa">
+      <div><div class="preco">R$ 27 <small>/ pagamento único</small></div><p class="miudo" style="margin-top:8px">Pix, cartão ou boleto. Sem mensalidade.</p></div>
+
+      <form id="form" novalidate style="display:grid;gap:16px">
+        <label class="campo">Nome completo<input id="nome" name="nome" autocomplete="name" maxlength="100" required></label>
+        <label class="campo">E-mail<input id="email" name="email" type="email" autocomplete="email" maxlength="120" required></label>
+        <div class="duas">
+          <label class="campo">CPF ou CNPJ<input id="cpf" name="cpf" inputmode="numeric" maxlength="18" required></label>
+          <label class="campo"><span>WhatsApp <small>com DDD</small></span><input id="whatsapp" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required></label>
+        </div>
+        <p class="diag-erro" id="erro" role="alert"></p>
+        <button class="btn btn-ouro" id="pagar" type="submit">Comprar a versão Completo — R$ 27</button>
+        <p class="miudo">O pagamento é feito na página segura do Asaas. Os dados servem só para emitir a cobrança.</p>
+      </form>
+
+      <div id="espera" hidden style="display:grid;gap:14px">
+        <h2 style="font-size:1.4rem">Falta só pagar</h2>
+        <p class="aviso" id="esperaTxt" role="status">A página de pagamento abriu em outra aba. Assim que o pagamento for confirmado, o acesso aparece aqui.</p>
+        <div class="acoes"><a class="btn btn-linha" id="fatura" href="#" target="_blank" rel="noopener">Abrir a página de pagamento</a><button class="btn btn-ouro sem-seta" id="jaPaguei" type="button">Já paguei</button></div>
+        <p class="diag-erro" id="erro2" role="alert"></p>
+        <p class="miudo">Pix costuma confirmar em segundos; cartão, em alguns minutos; boleto, em até 3 dias úteis. Pode fechar esta página e voltar depois: ela lembra da sua compra neste aparelho.</p>
+        <p class="miudo"><a href="#" id="refazer" style="text-decoration:underline">Errei os dados, quero gerar outro pagamento</a></p>
+      </div>
+
+      <div id="pronto" hidden style="display:grid;gap:14px">
+        <h2 style="font-size:1.4rem">Pronto! A versão Completo é sua</h2>
+        <p class="aviso bem">Pagamento confirmado. Toque no botão para abrir o app já com a versão Completo liberada.</p>
+        <a class="btn btn-ouro" id="abrirApp" href="../app/">Abrir o app com a versão Completo</a>
+        <div style="display:grid;gap:8px"><b style="font-size:.88rem">Seu código de acesso (guarde):</b><code class="codigo" id="codigo"></code></div>
+        <div class="acoes"><button class="btn btn-linha sem-seta" id="copiar" type="button">Copiar o código</button></div>
+        <p class="miudo">Em outro aparelho, abra o app, toque em um recurso da versão Completo e escolha "Já comprei" para colar o código.</p>
+      </div>
+    </div>
+  </div>
+</main>
+<footer class="rodape"><div class="lim">Método Flávio Santos, Ápice Consultoria. Dúvidas: <a href="https://wa.me/5511998138350" target="_blank" rel="noopener" style="text-decoration:underline">WhatsApp do Flávio</a>.</div></footer>
+
+<script>
+(() => {
+  const FN = 'https://tlhdqizuvjvqtbsflmmr.supabase.co/functions/v1/flavio-app-checkout';
+  const CH = 'escala5x2-compra', CA = 'escala5x2-acesso', $ = id => document.getElementById(id);
+  const le = () => { try { return JSON.parse(localStorage.getItem(CH)) || null; } catch { return null; } };
+  const grava = v => { try { localStorage.setItem(CH, JSON.stringify(v)); } catch (e) { console.error('compra: grava', e); } };
+  let relogio = null, voltas = 0;
+
+  async function chama(corpo) {
+    let res, r;
+    try { res = await fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) }); }
+    catch (e) { console.error('compra: rede', e); return { erro: 'Sem conexão com a internet. Confira e tente de novo.' }; }
+    try { r = await res.json(); } catch { r = {}; }
+    if (!res.ok) return { erro: r.erro || 'Não foi possível continuar agora. Tente de novo em instantes.', status: res.status };
+    return r;
+  }
+  function mostra(qual) { for (const id of ['form', 'espera', 'pronto']) $(id).hidden = id !== qual; }
+
+  function pronto(codigo) {
+    clearInterval(relogio);
+    grava({ ...(le() || {}), codigo });
+    // o app (mesma origem) confere este código com o servidor quando abrir
+    try { const a = JSON.parse(localStorage.getItem(CA) || 'null'); if (!a || a.codigo !== codigo) localStorage.setItem(CA, JSON.stringify({ codigo, ok: false })); } catch (e) { console.error('compra: acesso', e); }
+    $('codigo').textContent = codigo;
+    $('abrirApp').href = '../app/?acesso=' + encodeURIComponent(codigo);
+    mostra('pronto');
+  }
+  async function confere(manual) {
+    const c = le(); if (!c?.id) return;
+    if (manual) { $('jaPaguei').disabled = true; $('erro2').textContent = ''; }
+    const r = await chama({ acao: 'status', id: c.id });
+    if (manual) $('jaPaguei').disabled = false;
+    if (r.codigo && r.pago) return pronto(r.codigo);
+    if (r.erro) { $('erro2').textContent = r.erro; if (r.status === 404 || r.status === 503) clearInterval(relogio); return; }
+    if (manual) $('erro2').textContent = 'O pagamento ainda não apareceu como confirmado. Se pagou por Pix, aguarde alguns segundos e toque de novo.';
+  }
+  function espera(c) {
+    $('fatura').href = c.url; mostra('espera');
+    clearInterval(relogio); voltas = 0;
+    relogio = setInterval(() => { if (++voltas > 360) return clearInterval(relogio); if (!document.hidden) confere(false); }, 5000);
+    confere(false);
+  }
+
+  $('form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const d = { nome: $('nome').value.trim(), email: $('email').value.trim(), cpf: $('cpf').value.replace(/\D/g, ''), whatsapp: $('whatsapp').value.replace(/\D/g, '') };
+    const erro = d.nome.length < 3 ? 'Informe o nome completo.' : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email) ? 'Informe um e-mail válido.' : d.cpf.length !== 11 && d.cpf.length !== 14 ? 'Informe um CPF ou CNPJ válido.' : d.whatsapp.length < 10 || d.whatsapp.length > 13 ? 'Informe o WhatsApp com DDD.' : '';
+    $('erro').textContent = erro; if (erro) return;
+    const b = $('pagar'), t = b.textContent; b.disabled = true; b.textContent = 'Gerando o pagamento…';
+    const r = await chama({ acao: 'criar', ...d });
+    b.disabled = false; b.textContent = t;
+    if (r.erro || !r.invoiceUrl) { $('erro').textContent = r.erro || 'Não foi possível gerar o pagamento. Tente de novo.'; return; }
+    const c = { id: r.id, url: r.invoiceUrl }; grava(c);
+    const w = window.open(r.invoiceUrl, '_blank'); if (w) w.opener = null;
+    if (!w) $('esperaTxt').textContent = 'Toque em "Abrir a página de pagamento" para pagar. Assim que o pagamento for confirmado, o acesso aparece aqui.';
+    espera(c);
+  });
+  $('jaPaguei').addEventListener('click', () => confere(true));
+  $('refazer').addEventListener('click', e => { e.preventDefault(); clearInterval(relogio); try { localStorage.removeItem(CH); } catch (x) { console.error('compra: refazer', x); } $('erro2').textContent = ''; mostra('form'); });
+  $('copiar').addEventListener('click', () => {
+    const b = $('copiar'), t = b.textContent;
+    navigator.clipboard?.writeText($('codigo').textContent).then(() => { b.textContent = 'Copiado'; setTimeout(() => b.textContent = t, 1800); }, e => { console.error('compra: copiar', e); b.textContent = 'Selecione e copie o código acima'; });
+  });
+
+  const c = le();
+  if (c?.codigo) pronto(c.codigo); else if (c?.id && c?.url) espera(c);
+})();
+</script>
+</body>
+</html>

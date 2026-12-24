@@ -293,6 +293,7 @@ h1,h2,h3{font-family:var(--titulo);font-weight:600;letter-spacing:-.025em;color:
 /* ofertas */
 .ofertas-sec{padding-bottom:clamp(150px,16vw,200px)}
 .ofertas{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch}
+.oferta.larga{grid-column:1/-1}
 .oferta{border-radius:var(--raio);padding:32px 28px 28px;display:flex;flex-direction:column;background:#fff;border:1px solid var(--linha);box-shadow:var(--sombra);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .35s}
 .oferta:hover{transform:translateY(-4px);box-shadow:var(--sombra-2)}
 .oferta .tag{font-size:.7rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--ouro-esc)}
@@ -692,6 +693,7 @@ footer .base{border-top:1px solid var(--linha);padding:20px 0 26px;display:flex;
         <article class="oferta aparece" style="--atraso:0"><span class="ic"><svg class="i"><use href="#i-livro"/></svg></span><span class="tag">Guia prático</span><h3>Acabou a 6×1, e agora?</h3><p>O passo a passo para entender a regra, calcular o tamanho da equipe, montar a escala e avaliar o custo, com três empresas resolvidas como exemplo.</p><a class="btn btn-linha" data-wpp="Quero o guia Acabou a 6x1, e agora?" href="#">Quero o guia</a></article>
         <article class="oferta destaque aparece" style="--atraso:1"><span class="ic"><svg class="i"><use href="#i-calc"/></svg></span><span class="tag">Diagnóstico</span><h3>Análise da <em>sua escala</em></h3><p>Conte como sua empresa funciona hoje e receba a minha avaliação do impacto da 5×2 e do melhor caminho para a mudança.</p><a class="btn btn-ouro" href="#diagnostico">Fazer o diagnóstico</a></article>
         <article class="oferta aparece" style="--atraso:2"><span class="ic"><svg class="i"><use href="#i-maleta"/></svg></span><span class="tag">Consultoria</span><h3>Hora com o consultor</h3><p>Uma conversa para revisar sua escala, seus custos e a melhor forma de contratar, com os números reais da sua empresa.</p><div class="preco">R$ 250 <small>/ hora</small></div><a class="btn btn-linha" data-wpp="Quero agendar uma hora de consultoria sobre a escala 5x2." href="#">Agendar</a></article>
+        <article class="oferta larga aparece" style="--atraso:3"><span class="ic"><svg class="i"><use href="#i-calendario"/></svg></span><span class="tag">App Escala 5×2</span><h3>A escala <em>no celular</em></h3><p>Grátis na versão Essencial. Na Completo, o app calcula quantas pessoas você precisa, monta os turnos e as folgas, sugere reforço e remonta a escala nas férias.</p><div class="preco">R$ 27 <small>/ pagamento único</small></div><a class="btn btn-ouro" href="comprar/">Comprar a versão Completo — R$ 27</a><a class="btn btn-linha sem-seta" href="app/" style="margin-top:10px">Abrir o app grátis</a></article>
       </div>
     </div>
     <div class="onda" aria-hidden="false">

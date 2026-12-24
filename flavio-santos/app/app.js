@@ -3,15 +3,37 @@
    Do gerador para o site: pronto | mudou {dados} | ler {id, corpo} | quero-completo | sair
    Do site para o gerador: abrir {dados, plano, demo, voz} | estado {texto} | plano {plano} | lido {id, ok, r, erro} */
 /* Escala 5×2 (Ápice · Flávio Santos): esta Ponte substitui a do site do Ápice Equipes.
-   O app roda sozinho (PWA): os dados ficam no localStorage deste aparelho e a versão vem do ACESSO. Sem servidor, sem voz. */
-/* ACESSO: gancho para a futura cobrança. Hoje a versão (Essencial ou Completo) é escolhida no seletor "Testar versão".
-   Para vender: troque plano() por uma checagem real (ex.: código validado por um servidor) e querCompleto() pela tela de pagamento. */
+   O app roda sozinho (PWA): os dados ficam no localStorage deste aparelho e a versão vem do ACESSO. O único servidor é o que confere o código de acesso da versão Completo. */
+/* ACESSO: a versão Completo é vendida (R$ 27, pagamento único) na página ../comprar/.
+   Quem paga recebe um código (id do pagamento + assinatura). O app recebe o código por ?acesso= ou por "Já comprei",
+   confere com o servidor (validar) e só então libera a Completo. Depois de conferido uma vez, vale offline neste aparelho. */
 const ACESSO = {
-  CH: 'escala5x2-plano',
-  plano() { try { return localStorage.getItem(this.CH) === 'essencial' ? 'essencial' : 'completo'; } catch { return 'completo'; } },
-  mudar(p) { p = p === 'essencial' ? 'essencial' : 'completo'; try { localStorage.setItem(this.CH, p); } catch {} Ponte.mudaPlano(p); },
-  querCompleto() { this.mudar('completo'); },
+  CH: 'escala5x2-plano', CA: 'escala5x2-acesso', COMPRA: '../comprar/',
+  FN: 'https://tlhdqizuvjvqtbsflmmr.supabase.co/functions/v1/flavio-app-checkout',
+  le() { try { return JSON.parse(localStorage.getItem(this.CA)) || null; } catch { return null; } },
+  tem() { const a = this.le(); return !!(a && a.ok && a.codigo); },
+  plano() { let p = null; try { p = localStorage.getItem(this.CH); } catch {} return this.tem() && p !== 'essencial' ? 'completo' : 'essencial'; },
+  mudar(p) { p = p === 'completo' && this.tem() ? 'completo' : 'essencial'; try { localStorage.setItem(this.CH, p); } catch {} Ponte.mudaPlano(p); },
+  querCompleto() { if (this.tem()) this.mudar('completo'); else location.href = this.COMPRA; },
   liberado() { return Ponte.plano === 'completo'; },
+  // confere o código no servidor; só um "ok" do servidor libera. Sem internet, o código fica guardado para conferir depois.
+  async usar(codigo) {
+    codigo = String(codigo || '').trim();
+    if (!codigo) return;
+    try { localStorage.setItem(this.CA, JSON.stringify({ codigo, ok: false })); } catch {}
+    let r;
+    try { const res = await fetch(this.FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acao: 'validar', codigo }) }); r = await res.json(); }
+    catch (e) { console.error('acesso: validar', e); return Ponte.avisa('Não deu para conferir o código agora (sem internet?). Ele ficou guardado e será conferido quando a internet voltar.'); }
+    if (r?.ok) { try { localStorage.setItem(this.CA, JSON.stringify({ codigo, ok: true })); } catch {} this.mudar('completo'); return Ponte.avisa('Versão Completo liberada neste aparelho.', true); }
+    try { localStorage.removeItem(this.CA); } catch {}
+    Ponte.avisa('Este código de acesso não é válido. Confira se copiou o código inteiro.');
+  },
+  // ?acesso= na URL (link da página de compra): guarda, tira da URL e confere; código guardado e ainda não conferido: confere de novo
+  inicio() {
+    const q = new URLSearchParams(location.search), c = q.get('acesso');
+    if (c) { q.delete('acesso'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); return this.usar(c); }
+    const a = this.le(); if (a && a.codigo && !a.ok) this.usar(a.codigo);
+  },
 };
 const Ponte = (() => {
   const CH = 'escala5x2-v4', ouve = {}, demo = new URLSearchParams(location.search).has('demo');
@@ -22,6 +44,7 @@ const Ponte = (() => {
     em(tipo, fn) { ouve[tipo] = fn; },
     manda(tipo) { if (tipo === 'quero-completo') ACESSO.querCompleto(); },
     mudaPlano(p) { P.plano = p; ouve.plano?.(); },
+    avisa(t, bom) { ouve.aviso?.(t, bom); },
     pronto() { ouve.abrir?.(le()); },
     salva(dados) { if (P.demo) return; try { localStorage.setItem(CH, JSON.stringify(dados)); } catch {} },
     ler() { return Promise.resolve({ ok: false, erro: 'local' }); }
@@ -42,7 +65,8 @@ const TIPOS = { clt: 'Jornada cheia', parcial: 'Tempo parcial', especial: 'Jorna
    Essencial: a pessoa lança tudo um a um e o app confere. Completo: o app calcula, monta e sugere. O plano vem do site (Ponte, acima). */
 const PAGO = ['testarTudo', 'testar', 'criar', 'montar', 'montarIr', 'reforco', 'gNovo', 'gMudar', 'mRemonta'], TELAS_PAGAS = ['conta', 'entendi', 'guia', 'pronta'];
 const completo = () => Ponte.plano === 'completo', selo = () => completo() ? '' : '<span class="selo">Completo</span>';
-function convite() { ed = { fn: () => Ponte.manda('quero-completo') }; $('dlg').innerHTML = `<form method="dialog"><h2>Este recurso é da versão Completo</h2><p>Nela, você conta como é o seu negócio e o app:</p><ul style="margin:0;padding-left:20px"><li>calcula quantas pessoas você precisa;</li><li>monta os turnos e as folgas;</li><li>sugere reforço onde falta gente;</li><li>remonta a escala quando alguém sai de férias.</li></ul><div class="lin"><button class="b p" value="sim">Quero a versão Completo</button><button class="b" value="nao">Agora não</button></div></form>`; $('dlg').showModal(); }
+function convite() { const tem = ACESSO.tem(); ed = { fn: () => Ponte.manda('quero-completo') }; $('dlg').innerHTML = `<form method="dialog"><h2>Este recurso é da versão Completo</h2><p>Nela, você conta como é o seu negócio e o app:</p><ul style="margin:0;padding-left:20px"><li>calcula quantas pessoas você precisa;</li><li>monta os turnos e as folgas;</li><li>sugere reforço onde falta gente;</li><li>remonta a escala quando alguém sai de férias.</li></ul>${tem ? '' : '<p><b>R$ 27</b>, pagamento único. Pix, cartão ou boleto.</p>'}<div class="lin"><button class="b p" value="sim">${tem ? 'Usar a versão Completo' : 'Comprar a versão Completo · R$ 27'}</button>${tem ? '' : '<button class="b" type="button" id="jaComprei">Já comprei</button>'}<button class="b" value="nao">Agora não</button></div></form>`; $('dlg').showModal(); const j = $('jaComprei'); if (j) j.onclick = jaComprei; }
+function jaComprei() { ed = { fn: () => ACESSO.usar($('dcod')?.value) }; $('dlg').innerHTML = `<form method="dialog"><h2>Já comprei a versão Completo</h2><p class="sub">Cole o código de acesso que apareceu depois do pagamento.</p><input id="dcod" aria-label="Código de acesso" maxlength="200" autocomplete="off" spellcheck="false"><div class="lin"><button class="b p" value="sim">Liberar</button><button class="b" value="nao">Cancelar</button></div></form>`; if (!$('dlg').open) $('dlg').showModal(); $('dcod').focus(); }
 function mudouPlano() { ui.msg = ''; if (!completo() && TELAS_PAGAS.includes(location.hash.slice(1))) ir('inicio'); else render(); }
 
 /* ---------- estado ---------- */
@@ -346,7 +370,7 @@ async function baixar(filename, data) { const a = document.createElement('a'), u
 
 /* ---------- eventos ---------- */
 let tR;
-document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; clearTimeout(tR); if (b.dataset.a === 'plano') return ACESSO.mudar(b.dataset.v); if (!completo() && PAGO.includes(b.dataset.a)) { $('menu').hidePopover?.(); return convite(); } if (b.closest('#menu')) $('menu').hidePopover?.(); if (!['testarTudo', 'testar', 'criar', 'pdf', 'lancar'].includes(b.dataset.a)) ui.msg = ''; acao[b.dataset.a]?.(b); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; clearTimeout(tR); if (b.dataset.a === 'plano') return b.dataset.v === 'completo' && !ACESSO.tem() ? convite() : ACESSO.mudar(b.dataset.v); if (!completo() && PAGO.includes(b.dataset.a)) { $('menu').hidePopover?.(); return convite(); } if (b.closest('#menu')) $('menu').hidePopover?.(); if (!['testarTudo', 'testar', 'criar', 'pdf', 'lancar'].includes(b.dataset.a)) ui.msg = ''; acao[b.dataset.a]?.(b); });
 $('tela').addEventListener('change', e => { const el = e.target; if (el.dataset.m) return mes.mudou(el); if (el.dataset.g) { ui.msg = ''; return guia.mudou(el); } const c = el.dataset.c, v = el.type === 'checkbox' ? el.checked : el.value; if (!c) return;
   if (c === 'seg') { const vai = () => muda(() => { const n = S.neg.nome, r = S.neg.resp, l = S.limite, pk = S.picos; S = novo(v); if (pk?.length) S.picos = pk; S.neg.nome = n; S.neg.resp = r; S.limite = l; }); if (S.pess.length || S.areas.length) { el.value = S.neg.seg; pergunta('Trocar o segmento?', 'As áreas, a equipe e a escala voltam para o modelo do novo segmento.', 'Trocar', vai); } else vai(); return; }
   const txt = /^(neg|a\.nome|p\.nome|inicio|indiv|rodizio)/.test(c), imediato = el.type === 'checkbox' || el.tagName === 'SELECT';
@@ -372,12 +396,12 @@ const rota = () => { const h = location.hash.slice(1); return telas[h] && (compl
 function ir(h) { if (rota() === h) render(); else location.hash = h; }
 function render() {
   const f = document.activeElement?.id, rx = document.querySelector('.scroll')?.scrollLeft || 0, r = rota();
-  guia.solta(); $('teste').innerHTML = `<span>Testar versão:</span>${[['essencial', 'Essencial'], ['completo', 'Completo']].map(([k, t]) => `<button data-a="plano" data-v="${k}" aria-pressed="${Ponte.plano === k}">${t}</button>`).join('')}`;
+  guia.solta(); $('teste').innerHTML = `<span>Versão:</span>${[['essencial', 'Essencial'], ['completo', ACESSO.tem() ? 'Completo' : 'Completo · R$ 27']].map(([k, t]) => `<button data-a="plano" data-v="${k}" aria-pressed="${Ponte.plano === k}">${t}</button>`).join('')}${ui.acesso ? `<p class="nota ${ui.acesso.bom ? 'bem' : 'olho'}" role="status" id="acessoMsg" style="flex-basis:100%">${esc(ui.acesso.t)}</p>` : ''}`;
   $('tela').innerHTML = telas[r](); guia.depois(); $('undo').disabled = !hist.length; $('tituloTela').textContent = TITULOS[r] || 'Escala 5×2'; consultor();
   document.querySelectorAll('nav a').forEach(a => a.hash === '#' + r || r === 'pronta' && a.hash === '#escala' ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   const s = document.querySelector('.scroll'); if (s) s.scrollLeft = rx; if (f && f !== 'undo') $(f)?.focus({ preventScroll: true });
 }
-addEventListener('hashchange', () => { if (!S) return; ui.msg = ''; render(); scrollTo(0, 0); });
+addEventListener('hashchange', () => { if (!S) return; ui.msg = ''; ui.acesso = null; render(); scrollTo(0, 0); });
 // escalas salvas antes desta regra: o app preenchia horário e intervalo de sócio sozinho
 function semPausaSocio() { if (S.soc) return; S.pess.filter(p => p.tipo === 'socio').forEach(p => { const t = p.turno; if (t) { if (t.bs != null && Motor.conta(t).computado === Motor.alvoDia(p)) { p.modo = 'auto'; p.turno = null; } else { t.bs = t.be = null; } } (S.escala[p.id] || []).forEach(s => s.forEach(x => { if (x) x.bs = x.be = null; })); S.velha = true; }); }
 function comeca(d) { S = d?.S?.v === 1 ? d.S : Ponte.demo ? clone(Exemplo) : novo('rua'); hist = []; ui.msg = ''; semPausaSocio(); guia.volta(d?.g || null); $('onde').textContent = Ponte.demo ? 'Este é um exemplo: nada do que você mudar aqui fica salvo.' : 'Os dados ficam salvos só neste aparelho.'; render(); guarda(); }
@@ -387,5 +411,5 @@ const zap = () => { const c = typeof CONFIG !== 'undefined' ? CONFIG : {}, t = e
 function consultor() { const h = zap(); document.querySelectorAll('.btn-consultor').forEach(a => a.href = h); }
 const CTA = () => `<div class="cta"><div class="topo-cta"><img src="../img/flavio.jpg" alt=""><div><span class="eyebrow">Quer ajuda para implantar?</span><h2>Fale com o Flávio Santos</h2></div></div><div class="preco">R$ 250 <small>/ hora de consultoria</small></div><p class="sub">Implante com o consultor: revisão da escala de cada pessoa, da demanda e da equipe, com os números reais do seu negócio.</p><a class="btn-cta btn-consultor" href="${zap()}" target="_blank" rel="noopener">Agendar consultoria R$ 250/h</a></div>`;
 window.__apice = { novo, pessoa, uid, S: () => S, carrega(n) { muda(() => { S = n; }); }, montar, cobertura, conferencia, frases, semanasDe, donoP, cfg, render, ir, mes, guia, acao, completo };
-Ponte.em('abrir', comeca); Ponte.em('plano', () => { if (S) mudouPlano(); }); Ponte.pronto();
+Ponte.em('abrir', comeca); Ponte.em('plano', () => { if (S) mudouPlano(); }); Ponte.em('aviso', (t, bom) => { ui.acesso = { t, bom }; if (S) render(); }); Ponte.pronto(); ACESSO.inicio();
 }
