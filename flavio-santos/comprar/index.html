@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Escala 5×2 Completo · R$ 27 · Flávio Santos</title>
-<meta name="description" content="Versão Completo do app Escala 5×2: o app calcula a equipe, monta turnos e folgas, sugere reforço e remonta a escala nas férias. R$ 27, pagamento único.">
+<title>App Escala 5×2 · Essencial R$ 27 · Completo R$ 47 · Flávio Santos</title>
+<meta name="description" content="App Escala 5×2, pagamento único: Essencial R$ 27 (você lança e o app confere) ou Completo R$ 47 (o app calcula a equipe e monta a escala). Quem tem a Essencial passa para a Completo por R$ 20.">
 <meta name="theme-color" content="#fdfcf9">
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="../app/icons/icon-192.png">
@@ -70,8 +70,18 @@ ul.check{list-style:none;display:grid;gap:12px;margin:26px 0 0}
 ul.check li{display:flex;gap:12px;align-items:flex-start;color:var(--tinta-2);font-size:.96rem}
 ul.check span{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--ouro-bg);color:var(--ouro-esc);margin-top:1px}
 ul.check .i{width:13px;height:13px;stroke-width:2.4}
-.gratis{margin-top:22px;font-size:.92rem;color:var(--tinta-3)}
-.gratis a{text-decoration:underline;text-underline-offset:3px}
+.gratis{margin-top:18px;font-size:.92rem;color:var(--tinta-3)}
+.gratis a,.gratis button{text-decoration:underline;text-underline-offset:3px;background:none;border:0;color:inherit;cursor:pointer;padding:0}
+.planos{display:grid;gap:14px;margin-top:26px}
+.plano{background:#fff;border:1px solid var(--linha-2);border-radius:var(--raio);padding:20px 22px;display:grid;gap:10px;box-shadow:var(--sombra);cursor:pointer;transition:border-color .3s,box-shadow .3s}
+.plano:has(input:checked){border-color:var(--ouro);background:linear-gradient(170deg,#fffaf0,#fff 60%);box-shadow:0 0 0 4px rgba(201,166,107,.18),var(--sombra-2)}
+.plano .topo{display:flex;align-items:center;gap:12px;cursor:pointer}
+.plano .topo input{accent-color:var(--navy);width:18px;height:18px;flex:none}
+.plano h2{font-size:1.3rem;flex:1}
+.plano .valor{font-family:var(--titulo);font-weight:600;font-size:1.5rem;white-space:nowrap}
+.plano ul.check{margin:0;gap:8px}
+.plano ul.check li{font-size:.9rem}
+.plano .campo{margin-top:4px}
 .diag{background:#fff;color:var(--tinta);border:1px solid var(--linha);border-radius:24px;padding:clamp(22px,3.4vw,38px);display:grid;gap:18px;box-shadow:var(--sombra-2)}
 .preco{font-family:var(--titulo);font-weight:600;font-size:2.4rem;color:var(--tinta);line-height:1;letter-spacing:-.03em}
 .preco small{font-family:var(--sans);font-size:.84rem;color:var(--tinta-2);letter-spacing:0}
@@ -98,28 +108,48 @@ ul.check .i{width:13px;height:13px;stroke-width:2.4}
 <header class="nav">
   <div class="caixa">
     <a href="../" class="marca" aria-label="Flávio Santos, início"><span class="logo"><img src="../img/apice-marca.png" alt=""></span><span><b>Flávio Santos</b><small>Consultor empresarial · Ápice</small></span></a>
-    <a href="../app/" class="contato">Abrir o app</a>
+    <a href="../app/?demo=1" class="contato">Testar o app</a>
   </div>
 </header>
 
 <main class="compra">
   <div class="lim">
     <div class="txt">
-      <span class="eyebrow">App Escala 5×2 · versão Completo</span>
-      <h1 class="titulo">O app monta a escala <em>para você</em></h1>
-      <p class="lead">Na versão Essencial, grátis, você lança cada pessoa e o app confere as regras. Na Completo, você conta como é o seu negócio e o app:</p>
-      <ul class="check">
-        <li><span><svg class="i"><use href="#i-ok"/></svg></span>monta a escala para você: conte com as suas palavras (ou fale) quem trabalha e quando a loja abre, e receba os horários prontos;</li>
-        <li><span><svg class="i"><use href="#i-ok"/></svg></span>calcula quantas pessoas você precisa em cada área;</li>
-        <li><span><svg class="i"><use href="#i-ok"/></svg></span>monta os turnos e as folgas sozinho;</li>
-        <li><span><svg class="i"><use href="#i-ok"/></svg></span>sugere reforço onde falta gente;</li>
-        <li><span><svg class="i"><use href="#i-ok"/></svg></span>remonta a escala quando alguém sai de férias.</li>
-      </ul>
-      <p class="gratis">Prefere começar grátis? <a href="../app/">Abra a versão Essencial</a>.</p>
+      <span class="eyebrow">App Escala 5×2 · pagamento único</span>
+      <h1 class="titulo">Escolha a sua <em>versão</em></h1>
+      <p class="lead">A escala 5×2 do seu negócio no celular ou no computador. Pague uma vez, sem mensalidade. Seus dados ficam só no seu aparelho.</p>
+      <div class="planos" role="radiogroup" aria-label="Versão do app">
+        <div class="plano" data-plano="essencial">
+          <label class="topo"><input type="radio" name="plano" value="essencial"><h2>Essencial</h2><span class="valor">R$ 27</span></label>
+          <ul class="check">
+            <li><span><svg class="i"><use href="#i-ok"/></svg></span>você lança áreas, pessoas e horários, um a um;</li>
+            <li><span><svg class="i"><use href="#i-ok"/></svg></span>o app confere as regras: duas folgas, até 42 horas e os intervalos da CLT;</li>
+            <li><span><svg class="i"><use href="#i-ok"/></svg></span>mostra onde falta gente e quem cobre folgas e intervalos;</li>
+            <li><span><svg class="i"><use href="#i-ok"/></svg></span>mês com feriados e férias, quadro para a parede e PDF.</li>
+          </ul>
+        </div>
+        <div class="plano" data-plano="completo">
+          <label class="topo"><input type="radio" name="plano" value="completo"><h2>Completo</h2><span class="valor">R$ 47</span></label>
+          <ul class="check">
+            <li><span><svg class="i"><use href="#i-ok"/></svg></span>tudo da Essencial, e mais:</li>
+            <li><span><svg class="i"><use href="#i-ok"/></svg></span>monta a escala para você: conte com as suas palavras (ou fale) quem trabalha e quando a loja abre, e receba os horários prontos;</li>
+            <li><span><svg class="i"><use href="#i-ok"/></svg></span>calcula quantas pessoas você precisa em cada área;</li>
+            <li><span><svg class="i"><use href="#i-ok"/></svg></span>monta os turnos e as folgas sozinho e sugere reforço onde falta gente;</li>
+            <li><span><svg class="i"><use href="#i-ok"/></svg></span>remonta a escala quando alguém sai de férias.</li>
+          </ul>
+        </div>
+        <div class="plano" data-plano="upgrade" id="cardUp" hidden>
+          <label class="topo"><input type="radio" name="plano" value="upgrade"><h2>Da Essencial para a Completo</h2><span class="valor">+ R$ 20</span></label>
+          <p class="miudo" style="font-size:.9rem">Já tem a Essencial? Pague só a diferença e libere tudo da Completo.</p>
+          <p class="miudo" id="upAchou" hidden>Código da Essencial encontrado neste aparelho.</p>
+          <label class="campo" id="upCampo">Código de acesso da Essencial<input id="codEss" maxlength="200" autocomplete="off" spellcheck="false"></label>
+        </div>
+      </div>
+      <p class="gratis"><span id="mostrarUpW"><button type="button" id="mostrarUp">Já tem a Essencial? Pague só a diferença (R$ 20)</button> · </span><a href="../app/?demo=1">Testar o app com um exemplo</a></p>
     </div>
 
     <div class="diag" id="caixa">
-      <div><div class="preco">R$ 27 <small>/ pagamento único</small></div><p class="miudo" style="margin-top:8px">Pix, cartão ou boleto. Sem mensalidade.</p></div>
+      <div><span class="eyebrow" id="nomeSel">Versão Completo</span><div class="preco" style="margin-top:8px"><span id="precoSel">R$ 47</span> <small>/ pagamento único</small></div><p class="miudo" style="margin-top:8px">Pix, cartão ou boleto. Sem mensalidade.</p></div>
 
       <form id="form" novalidate style="display:grid;gap:16px">
         <label class="campo">Nome completo<input id="nome" name="nome" autocomplete="name" maxlength="100" required></label>
@@ -129,7 +159,7 @@ ul.check .i{width:13px;height:13px;stroke-width:2.4}
           <label class="campo"><span>WhatsApp <small>com DDD</small></span><input id="whatsapp" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required></label>
         </div>
         <p class="diag-erro" id="erro" role="alert"></p>
-        <button class="btn btn-ouro" id="pagar" type="submit">Comprar a versão Completo — R$ 27</button>
+        <button class="btn btn-ouro" id="pagar" type="submit">Comprar a versão Completo — R$ 47</button>
         <p class="miudo">O pagamento é feito na página segura do Asaas. Os dados servem só para emitir a cobrança.</p>
       </form>
 
@@ -143,12 +173,13 @@ ul.check .i{width:13px;height:13px;stroke-width:2.4}
       </div>
 
       <div id="pronto" hidden style="display:grid;gap:14px">
-        <h2 style="font-size:1.4rem">Pronto! A versão Completo é sua</h2>
-        <p class="aviso bem">Pagamento confirmado. Toque no botão para abrir o app já com a versão Completo liberada.</p>
-        <a class="btn btn-ouro" id="abrirApp" href="../app/">Abrir o app com a versão Completo</a>
+        <h2 style="font-size:1.4rem">Pronto! A versão <span class="nomeP">Completo</span> é sua</h2>
+        <p class="aviso bem">Pagamento confirmado. Toque no botão para abrir o app já com a versão <span class="nomeP">Completo</span> liberada.</p>
+        <a class="btn btn-ouro" id="abrirApp" href="../app/">Abrir o app com a versão <span class="nomeP">Completo</span></a>
         <div style="display:grid;gap:8px"><b style="font-size:.88rem">Seu código de acesso (guarde):</b><code class="codigo" id="codigo"></code></div>
         <div class="acoes"><button class="btn btn-linha sem-seta" id="copiar" type="button">Copiar o código</button></div>
-        <p class="miudo">Em outro aparelho, abra o app, toque em um recurso da versão Completo e escolha "Já comprei" para colar o código.</p>
+        <p class="miudo">Em outro aparelho, abra o app e escolha "Já comprei" para colar o código.</p>
+        <p class="miudo" id="irUpP" hidden><a href="?plano=upgrade" style="text-decoration:underline">Quer a Completo? Pague só a diferença (R$ 20)</a></p>
       </div>
     </div>
   </div>
@@ -162,6 +193,19 @@ ul.check .i{width:13px;height:13px;stroke-width:2.4}
   const le = () => { try { return JSON.parse(localStorage.getItem(CH)) || null; } catch { return null; } };
   const grava = v => { try { localStorage.setItem(CH, JSON.stringify(v)); } catch (e) { console.error('compra: grava', e); } };
   let relogio = null, voltas = 0;
+  const PLANOS = { essencial: { nome: 'Essencial', preco: 'R$ 27' }, completo: { nome: 'Completo', preco: 'R$ 47' }, upgrade: { nome: 'Completo', preco: 'R$ 20', rot: 'Da Essencial para a Completo' } };
+  const acesso = () => { try { return JSON.parse(localStorage.getItem(CA)) || null; } catch { return null; } };
+  const essDoAparelho = () => { const a = acesso(), c = le(); if (a?.ok && a.plano !== 'essencial') return ''; return [a?.codigo, c?.codigo].find(x => String(x || '').startsWith('essencial.')) || ''; }; // o servidor confere o código de qualquer jeito
+  const escolhido = () => document.querySelector('input[name=plano]:checked')?.value || 'completo';
+  function escolhe(p) {
+    if (p === 'upgrade') mostraUp();
+    const r = document.querySelector(`input[name=plano][value="${p}"]`); if (r) r.checked = true;
+    const x = PLANOS[escolhido()];
+    $('nomeSel').textContent = x.rot || 'Versão ' + x.nome; $('precoSel').textContent = x.preco;
+    $('pagar').textContent = escolhido() === 'upgrade' ? 'Liberar a Completo por + R$ 20' : `Comprar a versão ${x.nome} — ${x.preco}`;
+    $('erro').textContent = '';
+  }
+  function mostraUp() { const c = essDoAparelho(); $('cardUp').hidden = false; $('mostrarUpW').hidden = true; $('upAchou').hidden = !c; $('upCampo').hidden = !!c; if (c) $('codEss').value = c; }
 
   async function chama(corpo) {
     let res, r;
@@ -176,8 +220,9 @@ ul.check .i{width:13px;height:13px;stroke-width:2.4}
   function pronto(codigo) {
     clearInterval(relogio);
     grava({ ...(le() || {}), codigo });
-    // o app (mesma origem) confere este código com o servidor quando abrir
-    try { const a = JSON.parse(localStorage.getItem(CA) || 'null'); if (!a || a.codigo !== codigo) localStorage.setItem(CA, JSON.stringify({ codigo, ok: false })); } catch (e) { console.error('compra: acesso', e); }
+    // o app (mesma origem) confere este código com o servidor quando abrir; um acesso já conferido fica até o app trocar
+    try { const a = acesso(); if (!a || !a.ok) localStorage.setItem(CA, JSON.stringify({ codigo, ok: false })); } catch (e) { console.error('compra: acesso', e); }
+    document.querySelectorAll('.nomeP').forEach(el => el.textContent = codigo.startsWith('essencial.') ? 'Essencial' : 'Completo'); $('irUpP').hidden = !codigo.startsWith('essencial.');
     $('codigo').textContent = codigo;
     $('abrirApp').href = '../app/?acesso=' + encodeURIComponent(codigo);
     mostra('pronto');
@@ -202,12 +247,14 @@ ul.check .i{width:13px;height:13px;stroke-width:2.4}
     e.preventDefault();
     const d = { nome: $('nome').value.trim(), email: $('email').value.trim(), cpf: $('cpf').value.replace(/\D/g, ''), whatsapp: $('whatsapp').value.replace(/\D/g, '') };
     const erro = d.nome.length < 3 ? 'Informe o nome completo.' : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email) ? 'Informe um e-mail válido.' : d.cpf.length !== 11 && d.cpf.length !== 14 ? 'Informe um CPF ou CNPJ válido.' : d.whatsapp.length < 10 || d.whatsapp.length > 13 ? 'Informe o WhatsApp com DDD.' : '';
-    $('erro').textContent = erro; if (erro) return;
+    const plano = escolhido(), codigo = $('codEss').value.trim();
+    const erro0 = plano === 'upgrade' && !codigo ? 'Cole o código de acesso da sua versão Essencial.' : '';
+    $('erro').textContent = erro0 || erro; if (erro0 || erro) return;
     const b = $('pagar'), t = b.textContent; b.disabled = true; b.textContent = 'Gerando o pagamento…';
-    const r = await chama({ acao: 'criar', ...d });
+    const r = await chama({ acao: 'criar', plano, ...d, ...(plano === 'upgrade' ? { codigo } : {}) });
     b.disabled = false; b.textContent = t;
     if (r.erro || !r.invoiceUrl) { $('erro').textContent = r.erro || 'Não foi possível gerar o pagamento. Tente de novo.'; return; }
-    const c = { id: r.id, url: r.invoiceUrl }; grava(c);
+    const c = { id: r.id, url: r.invoiceUrl, plano }; grava(c);
     const w = window.open(r.invoiceUrl, '_blank'); if (w) w.opener = null;
     if (!w) $('esperaTxt').textContent = 'Toque em "Abrir a página de pagamento" para pagar. Assim que o pagamento for confirmado, o acesso aparece aqui.';
     espera(c);
@@ -219,8 +266,14 @@ ul.check .i{width:13px;height:13px;stroke-width:2.4}
     navigator.clipboard?.writeText($('codigo').textContent).then(() => { b.textContent = 'Copiado'; setTimeout(() => b.textContent = t, 1800); }, e => { console.error('compra: copiar', e); b.textContent = 'Selecione e copie o código acima'; });
   });
 
+  document.querySelectorAll('.plano').forEach(el => el.addEventListener('click', e => { if (!e.target.closest('input#codEss')) escolhe(el.dataset.plano); }));
+  $('mostrarUp').addEventListener('click', () => escolhe('upgrade'));
+  const pedido = new URLSearchParams(location.search).get('plano');
+  if (essDoAparelho()) mostraUp();
+  escolhe(PLANOS[pedido] ? pedido : essDoAparelho() ? 'upgrade' : 'completo');
+  // compra guardada: volta para ela, a não ser que o link peça outra versão (ex.: ?plano=upgrade depois de comprar a Essencial)
   const c = le();
-  if (c?.codigo) pronto(c.codigo); else if (c?.id && c?.url) espera(c);
+  if (c?.codigo && !pedido) pronto(c.codigo); else if (c?.id && c?.url && !c.codigo && (!pedido || pedido === c.plano)) espera(c);
 })();
 </script>
 </body>
