@@ -21,7 +21,7 @@ const Guia = ctx => {
   const PK = [['manha', 'De manhã', 540, 660], ['meio', 'Na hora do almoço', 720, 840], ['tarde', 'À tarde', 840, 960], ['noite', 'À noite', 1080, 1260]];
   const passos = {
     1: () => `<h1>Que tipo de negócio você tem?</h1><div class="ops">${Object.entries(DESC).map(([k, t]) => op(g.seg === k, `data-a="gSeg" data-v="${k}"`, t)).join('')}</div>
-<label>Nome do negócio, se quiser que apareça no relatório<input id="gnome" value="${esc(g.nome)}" data-g="nome"></label>`,
+${g.seg === 'outro' ? `<label>Informe:<input id="goutro" value="${esc(g.outro || '')}" placeholder="Ex.: pet shop, academia, oficina" maxlength="60" data-g="outro"></label>` : ''}<label>Nome do negócio, se quiser que apareça no relatório<input id="gnome" value="${esc(g.nome)}" data-g="nome"></label>`,
     2: () => `<h1>Quando a loja abre?</h1><div class="gr"><h2>Dias de semana</h2>${chips(U.map(d => [d, DIAS[d]]), g.dias, 'gDia')}<div class="h4">${tm('gde', 'de', g.de, 'Abre às')}${tm('gate', 'ate', g.ate, 'Fecha às')}</div></div>
 <div class="gr"><label class="ck"><input type="checkbox" id="galm" data-g="almoco" ${g.almoco ? 'checked' : ''}><span>A loja fecha para o almoço</span></label>${g.almoco ? `<div class="h4">${tm('gade', 'ade', g.ade, 'Das')}${tm('gaate', 'aate', g.aate, 'Às')}</div>` : ''}</div>
 ${[['sab', 'Sábado'], ['dom', 'Domingo']].map(([k, t]) => `<div class="gr"><h2>${t}</h2><label class="ck"><input type="checkbox" id="g${k}" data-g="${k}.ab" ${g[k].ab ? 'checked' : ''}><span>Abre no ${t.toLowerCase()}</span></label>${g[k].ab ? `<div class="h4">${tm(`g${k}de`, k + '.de', g[k].de, 'Abre às')}${tm(`g${k}ate`, k + '.ate', g[k].ate, 'Fecha às')}</div>` : ''}</div>`).join('')}`,
@@ -75,15 +75,15 @@ ${PK.filter(([k]) => g.pk?.[k]).map(([k, t]) => `<div class="gr"><h2>${t}</h2><d
 
   /* ---------- conte do seu jeito ---------- */
   const EX = ['Tenho uma loja de bijuteria, abro de segunda a sexta das 8 às 18 e sábado das 8 às 13. Tenho 2 meninas no atendimento, 1 no caixa e eu, dono, cubro quando precisa. O pico é das 9 às 11 e das 14 às 16.', 'Tenho 3 pessoas que fazem de tudo e eu também ajudo. A loja abre das 9 às 19, de segunda a sábado.', 'Restaurante de terça a domingo, das 11 às 22. São 4 na cozinha, 3 garçons e 1 caixa.'];
-  const telaConta = () => `<section class="guia"><h1>Conte como é o seu negócio</h1><p>Escreva do seu jeito, como se estivesse falando com alguém. No celular, toque no microfone do teclado e fale.</p>
-<label>Diga que tipo de negócio é, quando abre, quantas pessoas trabalham e se você também ajuda<textarea id="gfrase" rows="6" data-g="frase" placeholder="Tenho uma loja de…">${esc(g.frase)}</textarea></label><div id="voz" hidden></div>${ctx.aviso()}
+  const telaConta = () => `<section class="guia"><h1>Conte como é o seu negócio</h1><p>Escreva do seu jeito, como numa conversa. Ou toque em Falar.</p>
+<label>Que negócio é, quando abre, quantas pessoas trabalham e se você ajuda<textarea id="gfrase" rows="6" data-g="frase" placeholder="Tenho uma loja de…">${esc(g.frase)}</textarea></label><div id="voz" hidden></div>${ctx.aviso()}
 <div class="lin"><button class="b p" data-a="gLer">Continuar</button><button class="b" data-a="gPerg">Prefiro responder perguntas</button></div>
 <div class="gr"><h2>Exemplos</h2><p class="sub">Toque em um para usar como modelo e trocar pelos seus dados.</p><div class="ops um2">${EX.map((t, i) => `<button class="op" data-a="gEx" data-v="${i}"><span>${t}</span></button>`).join('')}</div></div></section>`;
   const falta = () => [1, 2, 3, 4, 5].filter(p => p === 2 ? !g.visto || erro(2) : erro(p));
   function telaEntendi() {
     const f = falta(), e = eqs(), hor = agrupa([0, 1, 2, 3, 4, 5, 6].map(d => { const h = abre(d); return h ? `das ${hora(h.de)} às ${hora(h.ate)}` : null; })).map(x => `${maiu(diasTxt(x.dias))}, ${x.v}`), fe = [0, 1, 2, 3, 4, 5, 6].filter(d => !abre(d));
     const jor = x => { const m = H(x).filter(h => h < 42).length; return m ? ` (${m === x.n ? '' : m + ' em '}meio período)` : ''; };
-    const linhas = [[1, 'Negócio', g.seg ? DESC[g.seg] + (g.nome ? `: ${esc(g.nome)}` : '') : ''], [2, 'Horário', g.visto ? hor.join('<br>') + (g.almoco ? `<br>Fecha para o almoço das ${hora(g.ade)} às ${hora(g.aate)}` : '') + (fe.length ? `<br>Fechado: ${diasTxt(fe)}` : '') : ''],
+    const linhas = [[1, 'Negócio', g.seg ? (g.seg === 'outro' && g.outro?.trim() ? esc(g.outro.trim()) : DESC[g.seg]) + (g.nome ? `: ${esc(g.nome)}` : '') : ''], [2, 'Horário', g.visto ? hor.join('<br>') + (g.almoco ? `<br>Fecha para o almoço das ${hora(g.ade)} às ${hora(g.aate)}` : '') + (fe.length ? `<br>Fechado: ${diasTxt(fe)}` : '') : ''],
       [3, 'Equipe', e.map(x => x.n ? `${x.n} ${x.area === 'Equipe' ? (x.n > 1 ? 'pessoas que fazem de tudo' : 'pessoa que faz de tudo') : esc(no(x.area))}${jor(x)}` : `Você fica ${no(x.area)}`).join('<br>') + (e.filter(x => x.n).length > 1 ? g.ajuda == null ? '<br><b>Falta dizer se uma pode ficar no lugar da outra.</b>' : g.ajuda ? '<br>Uma cobre a outra' : '<br>Cada uma só na sua função' : '')], [4, 'Você, dono', g.dono == null ? '' : g.dono ? 'Cobre quando faltar alguém' : 'Não fica na loja'], [5, 'Horário de pico', g.pico === 'nao' ? 'Movimento igual o dia todo' : g.pico === 'sim' ? Object.values(g.pk || {}).sort((a, b) => a[0] - b[0]).map(([a, b]) => `das ${hora(a)} às ${hora(b)}`).join(' e ').replace(/^d/, 'D') : '']];
     return `<section class="guia"><div class="gr"><h1>${f.length ? f.length === 1 ? 'Entendi quase tudo. Falta uma resposta' : `Faltam ${f.length} respostas` : 'Foi isto que eu entendi'}</h1><p>${f.length ? 'Confira o que está certo e responda só o que falta.' : 'Confira antes de montar. Se algo estiver errado, toque em Mudar.'}</p></div>
 <ul class="lst ent">${linhas.map(([p, t, v]) => `<li class="${f.includes(p) ? 'ff' : ''}"><span><b>${t}</b><br>${v || 'Não encontrei essa informação.'}</span><button class="b" data-a="gPasso" data-v="${p}">${f.includes(p) ? 'Responder' : 'Mudar'}</button></li>`).join('')}</ul>
@@ -105,7 +105,7 @@ ${g.avisos.map(a => `<p class="nota olho">${esc(a)}</p>`).join('')}${ctx.aviso()
 
   /* ---------- das respostas para a escala ---------- */
   function estado() {
-    const S = ctx.novo(g.seg), hs = [0, 1, 2, 3, 4, 5, 6].map(d => abre(d)); S.neg.nome = g.nome.trim(); S.guia = true;
+    const S = ctx.novo(g.seg), hs = [0, 1, 2, 3, 4, 5, 6].map(d => abre(d)); S.neg.nome = g.nome.trim(); if (g.seg === 'outro') S.neg.outro = (g.outro || '').trim(); S.guia = true;
     S.horas = hs.map((h, d) => h ? { ab: true, de: h.de, ate: h.ate } : { ab: false, de: g.de, ate: g.ate });
     const cortes = h => g.almoco && h.de < g.ade && h.ate > g.aate ? [[h.de, g.ade], [g.aate, h.ate]] : [[h.de, h.ate]];
     const semana = hs.reduce((s, h) => s + (h ? cortes(h).reduce((x, [a, b]) => x + b - a, 0) : 0), 0);
@@ -151,8 +151,9 @@ ${ref.length || semDono.some(x => x.total >= 1) ? `<div class="gr"><h2>${C.total
 ${ctx.aviso()}<div class="lin nav2"><button class="b p" data-a="pdf" ${ctx.ocupado() ? 'disabled' : ''}>Baixar em PDF</button><a class="b" href="#mes" style="text-decoration:none">Ver o mês</a><a class="b" href="#relatorio" style="text-decoration:none">Mandar pelo WhatsApp</a><a class="b" href="#escala" style="text-decoration:none">Ver e ajustar a escala</a><button class="b" data-a="gMudar">Mudar minhas respostas</button></div>
 <p class="sub">Antes de aplicar, mostre a escala ao seu contador. A convenção coletiva da sua cidade pode ter regras próprias para sábado, domingo e feriado.</p></section>`;
   }
-  const telaInicio = () => { const S = ctx.S(); return `<section class="guia"><div class="gr"><h1>Vamos montar a escala do seu negócio</h1><p>Duas folgas por semana e até 42 horas para cada funcionário, sem deixar a loja descoberta.</p></div>
-<div class="ops um">${op(false, 'data-a="gNovo"', 'Não entendo de escala. Monte para mim' + selo(), 'Conte com as suas palavras quem trabalha e quando a loja abre. O app devolve os horários prontos.')}${op(false, 'data-a="gCompleto"', 'Quero preencher os detalhes', ctx.completo() ? 'Você define áreas, pessoas, horários e regras, e o app calcula.' : 'Você lança áreas, pessoas e horários, e o app confere as regras e mostra onde falta gente.')}</div>
+  const telaInicio = () => { const S = ctx.S(); return `<section class="guia"><div class="gr"><h1>Vamos montar a escala do seu negócio</h1><p>Duas folgas por semana e até 42 horas para cada funcionário, sem deixar horário descoberto.</p></div>
+<div class="caminhos"><article class="caminho dest"><div class="etqs"><span class="etq">Automático</span>${selo()}</div><h2>Não sabe montar a escala da sua equipe?</h2><p>Informe quem trabalha, os dias e horários de funcionamento da sua empresa. A inteligência do aplicativo monta a escala completa para você.</p><button class="b p grande" data-a="gNovo">Montar escala automaticamente</button></article>
+<article class="caminho"><span class="etq">Personalizado</span><h2>Prefere definir cada detalhe da escala?</h2><p>Cadastre setores, funcionários, folgas e horários. O aplicativo organiza as informações, verifica as regras e identifica onde faltam colaboradores.</p><button class="b grande" data-a="gCompleto">Montar escala personalizada</button></article></div>
 ${S.exemplo ? '<p class="sub"><a href="#escala" style="color:inherit">Ver um exemplo pronto</a></p>' : !S.pess.length ? '' : `<div class="lin"><a class="b" style="text-decoration:none" href="#${S.guia && ctx.completo() ? 'pronta' : 'escala'}">Continuar a escala${S.neg.nome ? ' de ' + esc(S.neg.nome) : ' que já comecei'}</a></div>`}</section>`; };
 
   const liga = (l, v) => { const i = l.indexOf(v); i < 0 ? l.push(v) : l.splice(i, 1); return l; }, muda = f => { f(); guarda(); ctx.render(); };

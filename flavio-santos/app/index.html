@@ -35,7 +35,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
 html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;scroll-padding-top:calc(var(--topo) + var(--sat) + 12px);scroll-padding-bottom:calc(var(--tab) + var(--sab) + 12px)}
-body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15.5px;line-height:1.55;min-height:100vh;min-height:100dvh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16.5px;line-height:1.55;min-height:100vh;min-height:100dvh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0}
 a{color:var(--ink)}
@@ -93,6 +93,18 @@ main{padding:calc(var(--topo) + var(--sat) + 16px) 16px calc(var(--tab) + var(--
 .teste button{min-height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:var(--card);font-weight:700;font-size:.8rem;color:var(--text)}
 .teste button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 body.trancado .tabbar,body.trancado .lateral nav,body.trancado .appbar .acao{display:none}
+/* simples para qualquer pessoa: botões grandes, uma ação principal destacada */
+.b{min-height:48px;font-size:.95rem}
+.caminhos{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.caminho{display:grid;gap:12px;align-content:start;padding:22px 20px;border:1px solid var(--line2);border-radius:var(--r);background:var(--card);box-shadow:var(--sombra)}
+.caminho.dest{border-color:rgba(201,166,107,.6);background:linear-gradient(170deg,#fffaf0,#fff 60%);box-shadow:var(--sombra2)}
+.caminho h2{font-size:1.3rem;line-height:1.25}
+.caminho p{color:var(--muted);font-size:1rem}
+.caminho .b{margin-top:auto}
+.etqs{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.etqs .selo{height:26px;padding:0 10px;font-size:.74rem;margin-left:0}
+.etq{justify-self:start;display:inline-flex;align-items:center;height:26px;padding:0 12px;border-radius:999px;font-size:.74rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:var(--gold-bg);color:var(--gold);border:1px solid rgba(201,166,107,.45)}
+.b.grande,.guia .b.grande{width:100%;min-height:58px;font-size:1.06rem;padding:0 18px;border-radius:15px;white-space:normal;text-align:center}
 
 /* ---------- telas (peças do motor do Ápice Equipes no visual do Escala 5×2) ---------- */
 #tela>section{display:grid;gap:16px;animation:entra .32s cubic-bezier(.2,.7,.2,1)}
@@ -103,7 +115,7 @@ h1{font-size:clamp(1.6rem,5.4vw,2.2rem);line-height:1.15;letter-spacing:-.02em}
 h2{font-size:1.12rem;line-height:1.3}
 h3{font-size:1rem;line-height:1.3;font-family:var(--sans);font-weight:800;letter-spacing:0}
 p{max-width:70ch}
-.sub{color:var(--muted);font-size:.9rem}
+.sub{color:var(--muted);font-size:.94rem}
 .lin{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .gr{display:grid;gap:12px}
 .c2{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
@@ -124,7 +136,7 @@ p{max-width:70ch}
 .selo{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;font-size:.66rem;font-weight:800;letter-spacing:.03em;background:var(--gold-bg);color:var(--gold);border:1px solid rgba(201,166,107,.45);margin-left:8px;vertical-align:middle;white-space:nowrap}
 .b.p .selo,.op[aria-pressed=true] .selo,.um .op:first-child .selo{background:rgba(255,255,255,.14);color:var(--gold2);border-color:rgba(230,210,166,.4)}
 
-label{display:grid;gap:6px;font-size:.84rem;font-weight:700;color:var(--text)}
+label{display:grid;gap:6px;font-size:.9rem;font-weight:700;color:var(--text)}
 input,select,textarea{width:100%;min-height:48px;background:var(--card);border:1px solid var(--line2);border-radius:13px;padding:0 12px;font-size:1rem;font-weight:500;outline:none;transition:border-color .2s,box-shadow .2s}
 select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 15px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:36px}
 input:focus,select:focus,textarea:focus{border-color:var(--gold1);box-shadow:0 0 0 4px rgba(201,166,107,.18)}

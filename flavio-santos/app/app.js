@@ -88,6 +88,7 @@ function mudouPlano() { ui.msg = ''; if (!completo() && TELAS_PAGAS.includes(loc
 let S, hist = [], ui = { sem: 0, dia: 4, area: 'todas', pes: null, ocup: '', msg: '' };
 const cfg = () => ({ aberto: S.horas.map(h => h.ab), semanas: S.horas[6].ab || S.rodizio ? 2 : 1, limite: S.limite, cct: S.cct });
 const daArea = id => S.pess.filter(p => p.area === id);
+const segNome = () => S.neg.seg === 'outro' && S.neg.outro ? S.neg.outro : Modelos[S.neg.seg].nome; // "Outro segmento": vale o que a pessoa digitou em Informe:
 function novo(seg) {
   const m = Modelos[seg];
   return { v: 1, neg: { nome: '', seg, resp: '' }, limite: 42, cct: false, horas: clone(m.horas), inicio: '',
@@ -180,10 +181,10 @@ const proximo = (h, t) => `<div class="lin"><a class="b p" href="#${h}" style="t
 const faixaTxt = t => `${relogio(t.in)} às ${relogio(t.out)}` + (t.bs != null ? `, intervalo ${relogio(t.bs)} às ${relogio(t.be)}` : '');
 
 const telas = {
-negocio: () => `<section><div class="gr"><h1>Monte a escala 5x2 do seu negócio</h1><p class="sub">Diga como a casa funciona. O app calcula quantas pessoas cada área precisa e distribui turnos e folgas.</p></div>
+negocio: () => `<section><div class="gr"><h1>Seu negócio</h1><p class="sub">Nome, tipo de negócio e quando abre.</p></div>
 ${S.exemplo ? `<div class="nota lin"><span style="flex:1 1 260px">Você está vendo um exemplo pronto, com nomes fictícios.</span><button class="b p" data-a="zerar">Começar com o meu negócio</button></div>` : ''}
 <div class="gr c2"><label>Nome do negócio<input id="nome" value="${esc(S.neg.nome)}" placeholder="Sai no relatório" data-c="neg.nome"></label>
-<label>Segmento<select id="seg" data-c="seg">${Object.entries(Modelos).map(([k, m]) => `<option value="${k}" ${S.neg.seg === k ? 'selected' : ''}>${m.nome}</option>`).join('')}</select></label>
+<label>Segmento<select id="seg" data-c="seg">${Object.entries(Modelos).map(([k, m]) => `<option value="${k}" ${S.neg.seg === k ? 'selected' : ''}>${m.nome}</option>`).join('')}</select></label>${S.neg.seg === 'outro' ? `<label>Informe:<input id="segOutro" value="${esc(S.neg.outro || '')}" placeholder="Ex.: pet shop, academia, oficina" maxlength="60" data-c="neg.outro"></label>` : ''}
 <label>Responsável pela escala<input id="resp" value="${esc(S.neg.resp)}" data-c="neg.resp"></label></div>
 <div class="gr"><h2>Quando a casa abre para o público</h2><div>${S.horas.map((h, d) => `<div class="dia"><label class="ck"><input type="checkbox" id="ab${d}" data-c="ab" data-d="${d}" ${h.ab ? 'checked' : ''}>${DIAL[d]}</label>${h.ab ? `<input type="time" id="hd${d}" aria-label="${DIAL[d]}, abre" value="${relogio(h.de)}" data-c="h.de" data-d="${d}"><input type="time" id="ha${d}" aria-label="${DIAL[d]}, fecha" value="${relogio(h.ate)}" data-c="h.ate" data-d="${d}">` : '<span class="sub">Fechado</span>'}</div>`).join('')}</div>
 <p class="sub">Preparação antes de abrir e limpeza depois de fechar entram na próxima etapa, área por área.</p></div>
@@ -240,7 +241,7 @@ ${erros.length ? `<div class="gr"><h2>Fora da regra</h2><ul class="lst">${erros.
 relatorio: () => { const L = lacunas(), R = conferencia(), F = frases(L), tot = L.reduce((s, x) => s + x.total, 0), er = R.flatMap(r => r.itens.filter(i => i.nivel === 'erro').map(i => ({ ...i, p: r.p })));
   if (!Object.keys(S.escala).length) return `<section><h1>O relatório sai da escala</h1><p class="sub">Monte a escala para gerar o PDF com o nome do seu negócio.</p>${proximo('escala', 'Ir para a escala')}</section>`;
   const contr = S.pess.filter(p => p.tipo !== 'socio').reduce((s, p) => s + p.horas, 0);
-  return `<section><div class="gr"><h1>${esc(S.neg.nome || 'Relatório da escala')}</h1><p class="sub">${Modelos[S.neg.seg].nome}. Escala ${cfg().semanas > 1 ? 'de duas semanas, com domingo de folga alternado' : 'semanal'}.</p></div>
+  return `<section><div class="gr"><h1>${esc(S.neg.nome || 'Relatório da escala')}</h1><p class="sub">${esc(segNome())}. Escala ${cfg().semanas > 1 ? 'de duas semanas, com domingo de folga alternado' : 'semanal'}.</p></div>
 <div class="resumo"><div><strong>${S.pess.length}</strong><span>pessoas</span></div><div><strong>${dec(contr)}h</strong><span>contratadas por semana</span></div><div><strong>${dec(contr * 5)}h</strong><span>por mês, na base da folha</span></div><div><strong>${tot >= 1 ? hm(tot) : '0h'}</strong><span>sem cobertura por semana</span></div><div><strong>${er.length}</strong><span>pontos fora da regra</span></div></div>
 <div class="gr c2"><label>Primeira segunda-feira da escala<input type="date" id="inicio" value="${S.inicio || ''}" data-c="inicio"></label></div>
 <label class="ck"><input type="checkbox" id="indiv" data-c="indiv" ${S.indiv ? 'checked' : ''}><span>Incluir uma folha por funcionário, com espaço para assinatura</span></label>
@@ -375,7 +376,7 @@ const acao = { ...guia.acao, ...mes.acao,
     const p = pessoa(x.a.id, `Reforço ${x.a.nome}`, { tipo: 'parcial', horas: Math.round(r.horas * 10) / 10, dias: r.dias.length, modo: 'fixo', turno: r.t, naoTrabalha: [0, 1, 2, 3, 4, 5, 6].filter(d => !r.dias.includes(d)) });
     muda(() => { S.pess.push(p); S.escala[p.id] = Array.from({ length: c.semanas }, (_, w) => Array.from({ length: 7 }, (_, d) => r.dias.includes(d) && (d < 6 || w === r.domW) ? clone(r.t) : null)); }); },
   copiar(b) { const p = pes(b); copia(b, p.nome, Relatorio.texto(S, p, semanasDe(p), cfg())); },
-  pdf() { ocupado('Gerando o PDF…', async () => { const C = cobertura(), L = C.L; const blob = await Relatorio.pdf({ S, C, pausa: textoPausa(), pico: S.picos?.length ? `Horário de pico: ${picoTxt()}. ${S.areas.filter(a => a.fora != null && L.some(x => x.a.id === a.id)).map(a => `${a.nome}: ${pl(a.cheio, 'pessoa', 'pessoas')} no pico e pelo menos ${a.fora} no resto do dia`).join('. ')}.` : '', dono: donoP(), apoio: q => guia.linhasApoio(S, C.blocos, cfg().semanas, q), cfg: cfg(), L, frases: frases(L), R: conferencia(), semanas: Object.fromEntries(S.pess.map(p => [p.id, semanasDe(p)])), segmento: Modelos[S.neg.seg].nome }); await baixar(`escala-${arqNome()}.pdf`, blob); }); }
+  pdf() { ocupado('Gerando o PDF…', async () => { const C = cobertura(), L = C.L; const blob = await Relatorio.pdf({ S, C, pausa: textoPausa(), pico: S.picos?.length ? `Horário de pico: ${picoTxt()}. ${S.areas.filter(a => a.fora != null && L.some(x => x.a.id === a.id)).map(a => `${a.nome}: ${pl(a.cheio, 'pessoa', 'pessoas')} no pico e pelo menos ${a.fora} no resto do dia`).join('. ')}.` : '', dono: donoP(), apoio: q => guia.linhasApoio(S, C.blocos, cfg().semanas, q), cfg: cfg(), L, frases: frases(L), R: conferencia(), semanas: Object.fromEntries(S.pess.map(p => [p.id, semanasDe(p)])), segmento: segNome() }); await baixar(`escala-${arqNome()}.pdf`, blob); }); }
 };
 function copia(b, nome, txt) { navigator.clipboard.writeText(txt).then(() => { const t = b.textContent; b.textContent = 'Copiado'; setTimeout(() => b.textContent = t, 1800); }, () => { ed = { fn() {} }; $('dlg').innerHTML = `<form method="dialog"><h2>${esc(nome)}</h2><p style="white-space:pre-wrap;user-select:all">${esc(txt)}</p><button class="b p">Fechar</button></form>`; $('dlg').showModal(); }); }
 const area = b => S.areas.find(a => a.id === b.dataset.i), faixa = b => area(b).faixas.find(f => f.id === b.dataset.f), pes = b => S.pess.find(p => p.id === b.dataset.i);
