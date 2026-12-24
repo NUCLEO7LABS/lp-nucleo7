@@ -16,7 +16,7 @@ const ACESSO = {
   // plano comprado neste aparelho: 'essencial' | 'completo' | null. ?demo: teste com dados de exemplo (nada é salvo) — mostra a Completo inteira.
   comprado() { if (this.demo) return 'completo'; const a = this.le(); return a && a.ok && a.codigo ? (a.plano === 'essencial' ? 'essencial' : 'completo') : null; },
   tem() { return !!this.comprado(); },
-  plano() { let p = null; try { p = localStorage.getItem(this.CH); } catch {} return this.comprado() === 'completo' && p !== 'essencial' ? 'completo' : 'essencial'; },
+  plano() { if (this.demo) return 'completo'; let p = null; try { p = localStorage.getItem(this.CH); } catch {} return this.comprado() === 'completo' && p !== 'essencial' ? 'completo' : 'essencial'; },
   mudar(p) { p = p === 'completo' && this.comprado() === 'completo' ? 'completo' : 'essencial'; if (!this.demo) try { localStorage.setItem(this.CH, p); } catch {} Ponte.mudaPlano(p); },
   querCompleto() { const c = this.comprado(); if (c === 'completo') this.mudar('completo'); else location.href = this.COMPRA + '?plano=' + (c === 'essencial' ? 'upgrade' : 'completo'); },
   liberado() { return Ponte.plano === 'completo'; },
