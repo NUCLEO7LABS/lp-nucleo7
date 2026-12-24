@@ -272,6 +272,10 @@ table{border-collapse:separate;border-spacing:0;width:100%}
 .fun{border-top:1px solid var(--line);padding:14px 0;display:grid;gap:12px}
 .cont{display:grid;grid-template-columns:minmax(0,1fr) 48px 44px 48px;gap:8px;align-items:center}
 .cont .x{width:48px;height:48px;font-size:1.5rem;color:var(--ink)}
+/* Remover/cancelar: vermelho (pedido do dono, 24/12). */
+.x{color:var(--bad);border-color:rgba(176,65,42,.35)}.x:hover{background:var(--bad-bg)}
+.b.l[data-a^="apagar"]{color:var(--bad)}
+.dlg-perigo,.b.perigo{background:var(--bad);border-color:var(--bad);color:#fff}
 .cont .x:disabled{opacity:.35}
 .cont output{text-align:center;font-family:var(--titulo);font-weight:600;font-size:1.6rem}
 .nav2{border-top:1px solid var(--line);padding-top:18px}
@@ -299,12 +303,12 @@ footer.rodape{margin-top:26px;font-size:.78rem;color:var(--muted);line-height:1.
 
 /* ---------- rodada 4: passo a passo e cores com função ----------
    azul "caneta" = a ação principal · verde = concluído · âmbar = falta · vermelho = erro */
-:root{--acao:#1f5fd1;--acao2:#184db0;--acao-bg:#e9f0fd;--ok:#1b7a47;--ok-bg:#e3f4ea;--warn:#7a4f00;--warn-bg:#fff3d1;--warn-line:#e6b33e;--bad:#b3261e;--bad-bg:#fdeceb}
-.b.p{background:var(--acao);border-color:var(--acao);color:#fff;box-shadow:0 10px 24px -12px rgba(31,95,209,.65)}
+:root{--acao:var(--ink);--acao2:var(--ink2);--acao-bg:var(--gold-bg);--ok:#1b7a47;--ok-bg:#e3f4ea;--warn:#7a4f00;--warn-bg:#fff3d1;--warn-line:#e6b33e;--bad:#b3261e;--bad-bg:#fdeceb}
+.b.p{background:var(--acao);border-color:var(--acao);color:#fff;box-shadow:0 10px 24px -12px rgba(23,50,59,.65)}
 .b.p:hover{background:var(--acao2);border-color:var(--acao2)}
 .b:disabled{opacity:.42;cursor:not-allowed;box-shadow:none}
 :focus-visible{outline:3px solid var(--acao);outline-offset:2px}
-input:focus,select:focus,textarea:focus{border-color:var(--acao);box-shadow:0 0 0 4px rgba(31,95,209,.16)}
+input:focus,select:focus,textarea:focus{border-color:var(--acao);box-shadow:0 0 0 4px rgba(23,50,59,.16)}
 .chip[aria-pressed="true"]{background:var(--acao);border-color:var(--acao)}
 .op[aria-pressed=true]{background:var(--acao-bg);color:var(--text);border-color:var(--acao);box-shadow:inset 0 0 0 1px var(--acao)}
 .op[aria-pressed=true] span{color:var(--muted)}
@@ -327,7 +331,7 @@ input[type=checkbox]{accent-color:var(--acao)}
 .vazio{display:grid;gap:2px;padding:16px;border:2px dashed var(--line2);border-radius:var(--r-sm);text-align:center;color:var(--muted)}
 .vazio b{color:var(--text)}
 .pisca{animation:pisca 1.6s ease}
-@keyframes pisca{0%,60%{box-shadow:0 0 0 4px rgba(31,95,209,.35)}100%{box-shadow:none}}
+@keyframes pisca{0%,60%{box-shadow:0 0 0 4px rgba(23,50,59,.35)}100%{box-shadow:none}}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #estado.salvo{position:fixed;top:calc(var(--sat) + 35px);left:56px;z-index:40;display:inline-flex;align-items:center;height:20px;padding:0 10px;border-radius:999px;background:var(--ok-bg);color:var(--ok);font-size:.78rem;font-weight:800;white-space:nowrap}
 #estado.salvo.demo{background:var(--warn-bg);color:var(--warn)}
@@ -482,8 +486,8 @@ const CONFIG = {
 };
 </script>
 <!-- lógica do Ápice Equipes (Flávio Santos): motor, modelos, relatório, leitor, guia e mês sem alteração de cálculo -->
-<script src="motor.js?v=13"></script><script src="modelos.js?v=13"></script><script src="relatorio.js?v=13"></script><script src="leitor.js?v=13"></script><script src="guia.js?v=13"></script><script src="mes.js?v=13"></script><script src="app.js?v=13"></script><script src="voz.js?v=13"></script>
-<script src="jspdf.umd.min.js?v=13" async></script>
+<script src="motor.js?v=14"></script><script src="modelos.js?v=14"></script><script src="relatorio.js?v=14"></script><script src="leitor.js?v=14"></script><script src="guia.js?v=14"></script><script src="mes.js?v=14"></script><script src="app.js?v=14"></script><script src="voz.js?v=14"></script>
+<script src="jspdf.umd.min.js?v=14" async></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
