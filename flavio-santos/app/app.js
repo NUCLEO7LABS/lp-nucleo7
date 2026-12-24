@@ -11,7 +11,8 @@ const ACESSO = {
   CH: 'escala5x2-plano', CA: 'escala5x2-acesso', COMPRA: '../comprar/',
   FN: 'https://tlhdqizuvjvqtbsflmmr.supabase.co/functions/v1/flavio-app-checkout',
   le() { try { return JSON.parse(localStorage.getItem(this.CA)) || null; } catch { return null; } },
-  tem() { const a = this.le(); return !!(a && a.ok && a.codigo); },
+  // ?demo: teste com dados de exemplo (nada é salvo) — mostra a Completo inteira.
+  tem() { if (new URLSearchParams(location.search).has('demo')) return true; const a = this.le(); return !!(a && a.ok && a.codigo); },
   plano() { let p = null; try { p = localStorage.getItem(this.CH); } catch {} return this.tem() && p !== 'essencial' ? 'completo' : 'essencial'; },
   mudar(p) { p = p === 'completo' && this.tem() ? 'completo' : 'essencial'; try { localStorage.setItem(this.CH, p); } catch {} Ponte.mudaPlano(p); },
   querCompleto() { if (this.tem()) this.mudar('completo'); else location.href = this.COMPRA; },
