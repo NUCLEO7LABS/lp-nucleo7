@@ -2,7 +2,7 @@
    Rede primeiro para tudo (o app sempre atualiza quando há internet);
    o cache só é usado quando o aparelho está offline. Os arquivos do app
    já entram no cache na instalação, para funcionar offline desde o início. */
-const CACHE = "escala5x2-v15";
+const CACHE = "escala5x2-v16";
 // O servidor manda guardar .js por 1 ano ("immutable"): sem isto o navegador
 // devolvia o arquivo velho do próprio cache e o app não atualizava.
 const FRESCO = { cache: "no-cache" };

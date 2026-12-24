@@ -183,7 +183,7 @@ const faixaTxt = t => `${relogio(t.in)} às ${relogio(t.out)}` + (t.bs != null ?
 /* ---------- telas do passo a passo: cabeçalho, seletores e a grade da demanda (edita as mesmas faixas: de/ate/qtd/dias) ---------- */
 const cabTela = (t, s, ic) => `<header class="cab-tela"><div><h1>${t}</h1><p class="ajuda">${s}</p></div>${ic ? `<span class="ilus" aria-hidden="true"><svg class="i"><use href="#${ic}"/></svg></span>` : ''}</header>`;
 // filtro/escolha de área: lista suspensa com rótulo (não chips)
-const seletorArea = (k, v, todas) => `<label class="sel"><span>Área</span><select id="sel-${k}" data-c="${k}">${todas ? `<option value="todas" ${v === 'todas' ? 'selected' : ''}>Todas</option>` : ''}${S.areas.map(a => `<option value="${a.id}" ${v === a.id ? 'selected' : ''}>${esc(a.nome)}${k === 'aba' && !dmA(a) ? ' (falta)' : ''}</option>`).join('')}</select></label>`;
+const seletorArea = (k, v, todas) => `<label class="sel"><span>Área</span><select id="sel-${k}" data-c="${k}" data-ic="area" data-ui="${k === 'aba' ? 'abas' : 'lista'}">${todas ? `<option value="todas" ${v === 'todas' ? 'selected' : ''}>Todas</option>` : ''}${S.areas.map(a => `<option value="${a.id}" ${v === a.id ? 'selected' : ''}>${esc(a.nome)}${k === 'aba' && !dmA(a) ? ' (falta)' : ''}</option>`).join('')}</select></label>`;
 // navegação de período: ‹ rótulo ›
 const navPer = (a, ant, rot, prox, nomeA, nomeP) => `<div class="nav-per"><button class="np" data-a="${a}" data-v="${ant}" ${ant == null ? 'disabled' : ''} aria-label="${nomeA}">‹</button><b>${rot}</b><button class="np" data-a="${a}" data-v="${prox}" ${prox == null ? 'disabled' : ''} aria-label="${nomeP}">›</button></div>`;
 const areaSel = () => S.areas.find(a => a.id === ui.aba) || S.areas[0];
@@ -254,11 +254,11 @@ ${resumoDem(a, dm, vale && completo() ? r : null)}</div>
 <div class="lin"><button class="b" data-a="testarTudo" ${ui.ocup ? 'disabled' : ''}>Calcular a equipe de todas as áreas${selo()}</button></div>${aviso()}</section>`; },
 
 equipe: () => `<section>${cabTela('Quem trabalha em cada área?', `Cadastre cada pessoa na área em que ela trabalha. ${completo() ? 'Você pode definir o horário ou deixar o app sugerir.' : 'Depois informe o horário e as folgas e toque em Lançar na escala.'} Exemplo: Ana e Beto no atendimento, Carla no caixa.`, 'i-equipe')}<div class="dois"><div class="principal">
-${S.areas.map(a => { const eq = daArea(a.id); return `<div id="eq${a.id}"><div class="lin" style="justify-content:space-between"><h2>${esc(a.nome)} <span class="conta-p ${eq.length ? 'ok' : 'falta'}">${eq.length ? pl(eq.length, 'pessoa', 'pessoas') : 'ninguém ainda'}</span></h2><button class="b" data-a="novaPes" data-i="${a.id}">+ Adicionar pessoa</button></div><div style="margin-top:12px">${eq.map(cartao).join('') || `<div class="vazio"><b>Ainda não tem ninguém em ${esc(a.nome)}.</b><span>Toque em + Adicionar pessoa.</span></div>`}</div></div>`; }).join('')}
+${S.areas.map(a => { const eq = daArea(a.id); return `<div id="eq${a.id}"><div class="lin" style="justify-content:space-between"><h2 class="com-ic">${icA(a)}${esc(a.nome)} <span class="conta-p ${eq.length ? 'ok' : 'falta'}">${eq.length ? pl(eq.length, 'pessoa', 'pessoas') : 'ninguém ainda'}</span></h2><button class="b" id="np${a.id}" data-a="novaPes" data-i="${a.id}" aria-haspopup="dialog">+ Adicionar pessoa</button></div><div class="lista-pes">${eq.map(cartao).join('') || `<div class="vazio"><b>Ainda não tem ninguém em ${esc(a.nome)}.</b><span>Toque em + Adicionar pessoa.</span></div>`}</div></div>`; }).join('')}
 <div class="area"><h2>Quem cobre intervalos e folgas?</h2>${completo() ? '' : '<p class="sub">O app não muda o horário de ninguém: ele usa esta regra para mostrar, na Escala, quem cobre cada falta.</p>'}<label class="ck"><input type="checkbox" id="apd" data-c="apoio" ${S.apoio?.dono ? 'checked' : ''}><span>O dono cobre quando falta alguém</span></label>
 ${S.apoio?.dono ? `<label style="max-width:360px">O dono está na lista da equipe?<select id="dpid" data-c="donoPid"><option value="">Não, a lista só tem funcionários</option>${S.pess.map(p => `<option value="${p.id}" ${p === donoP() ? 'selected' : ''}>Sim, é ${esc(p.nome)}</option>`).join('')}</select></label>${donoP() ? `<p class="sub">${esc(donoP().nome)} fica disponível o dia todo e cobre um posto de cada vez.${areasOp().length < S.areas.length ? ` A área ${esc(S.areas.find(a => a.id === donoP().area).nome)} não conta como posto a cobrir.` : ''}</p>` : ''}<div><p class="sub">Dias em que ele pode</p>${chipsDias(S.apoio.dias, 'data-a="apDia"', cfg().aberto)}</div><div><p class="sub">Áreas em que ele pode ficar</p><div class="chips">${S.areas.map(a => `<button class="chip" aria-pressed="${S.apoio.areas.includes(a.id)}" data-a="apArea" data-i="${a.id}">${esc(a.nome)}</button>`).join('')}</div></div>` : ''}
 ${S.areas.length > 1 ? `<div><p class="sub">Áreas em que os funcionários podem se revezar. Exige treino e função compatível.</p><div class="chips">${S.areas.map(a => `<button class="chip" aria-pressed="${!!S.apoio?.ajuda.includes(a.id)}" data-a="apAjuda" data-i="${a.id}">${esc(a.nome)}</button>`).join('')}</div></div>` : ''}</div>
-${completo() ? aviso() : `<div class="lin"><button class="b" data-a="montarIr">Montar turnos e folgas sozinho${selo()}</button></div>`}</div>${resumoEq()}</div></section>`,
+${completo() ? aviso() : `<div class="lin"><button class="b" data-a="montarIr">Montar turnos e folgas sozinho${selo()}</button></div>`}</div>${resumoEq()}</div>${(p => p ? janelaPes(p) : '')(S.pess.find(x => x.id === ui.pes))}</section>`,
 
 escala: () => {
   if (!S.pess.length) return `<section><h1>A escala aparece aqui</h1><div class="vazio"><b>Ainda não tem ninguém na equipe.</b><span>Volte ao passo Equipe e toque em + Adicionar pessoa.</span></div>${proximo('equipe', 'Cadastrar a equipe')}</section>`;
@@ -272,7 +272,7 @@ ${!completo() ? `<div class="nota lin"><span style="flex:1 1 260px">${pronta && 
 ${S.horas[6].ab ? '' : `<label class="ck"><input type="checkbox" id="rod" data-c="rodizio" ${S.rodizio ? 'checked' : ''}><span>Alternar duas semanas diferentes, por exemplo para dividir o sábado</span></label>`}
 <div class="lin"${completo() ? '' : ' style="display:none"'}><button class="b p" data-a="montar" ${ui.ocup ? 'disabled' : ''}>${pronta ? 'Montar de novo' : 'Montar a escala'}</button>${S.velha && pronta ? '<span class="sub">Você mudou áreas ou equipe depois da última montagem.</span>' : ''}</div>${aviso()}
 <div class="gr"><div class="ferr">${c.semanas > 1 ? navPer('sem', ui.sem ? 0 : null, `Semana ${ui.sem + 1} de 2`, ui.sem ? null : 1, 'Semana anterior', 'Próxima semana') : ''}${seletorArea('fa', ui.area, true)}</div>
-<div class="scroll" tabindex="0" role="region" aria-label="Escala da semana"><table class="gd"><thead><tr><th>Pessoa</th>${DIAS.map(d => `<th>${d}</th>`).join('')}<th>Semana</th><th>Folha</th></tr></thead><tbody>${areas.map(a => `<tr class="set"><td colspan="10">${esc(a.nome)}</td></tr>` + daArea(a.id).map(p => { const s = semanasDe(p)[ui.sem], t = s.reduce((x, y) => x + (y ? Motor.conta(y).computado : 0), 0);
+${legenda('semana')}<div class="scroll" tabindex="0" role="region" aria-label="Escala da semana"><table class="gd"><thead><tr><th>Pessoa</th>${DIAS.map(d => `<th>${d}</th>`).join('')}<th>Semana</th><th>Folha</th></tr></thead><tbody>${areas.map(a => `<tr class="set"><td colspan="10">${icA(a)}${esc(a.nome)}</td></tr>` + daArea(a.id).map(p => { const s = semanasDe(p)[ui.sem], t = s.reduce((x, y) => x + (y ? Motor.conta(y).computado : 0), 0);
     return `<tr><td>${esc(p.nome)}</td>${s.map((x, d) => `<td><button class="t ${x ? (x.in >= 720 ? 'n' : 'm') : 'f'} ${marca.has([p.id, ui.sem, d].join()) ? 'e' : ''}" data-a="cel" data-i="${p.id}" data-d="${d}" aria-label="${esc(p.nome)}, ${DIAL[d]}: ${x ? faixaTxt(x) : 'folga'}">${x ? `${relogio(x.in)}<br>${relogio(x.out)}` : S.horas[d].ab ? 'Folga' : '–'}</button></td>`).join('')}<td>${hm(t)}</td><td>${p.tipo === 'socio' ? '' : dec(p.horas * 5) + 'h'}</td></tr>`; }).join('')).join('')}</tbody></table></div></div>
 ${linhaDoDia(areas, L, C.blocos)}
 ${listaApoio(C)}${F.length ? `<div class="gr"><h2>Onde falta gente</h2><ul class="lst">${F.slice(0, 12).map(f => `<li><span>${f.area.critica && f.g.zero ? '<b>Posto obrigatório.</b> ' : ''}${esc(f.txt)}</span><button class="b" data-a="verDia" data-v="${f.g.w}" data-d="${f.g.d}">Ver o dia</button></li>`).join('')}</ul>${F.length > 12 ? `<p class="sub">E mais ${F.length - 12} horários menores.</p>` : ''}
@@ -286,12 +286,14 @@ relatorio: () => { const L = lacunas(), R = conferencia(), F = frases(L), tot = 
   const contr = S.pess.filter(p => p.tipo !== 'socio').reduce((s, p) => s + p.horas, 0);
   return `<section><div class="gr"><h1>${esc(S.neg.nome || 'Relatório da escala')}</h1><p class="sub">${esc(segNome())}. Escala ${cfg().semanas > 1 ? 'de duas semanas, com domingo de folga alternado' : 'semanal'}.</p></div>
 ${resumoCad()}
-<div class="resumo"><div><strong>${S.pess.length}</strong><span>pessoas</span></div><div><strong>${dec(contr)}h</strong><span>contratadas por semana</span></div><div><strong>${dec(contr * 5)}h</strong><span>por mês, na base da folha</span></div><div><strong>${tot >= 1 ? hm(tot) : '0h'}</strong><span>sem cobertura por semana</span></div><div><strong>${er.length}</strong><span>pontos fora da regra</span></div></div>
+<div class="resumo nums">${[['', 'i-equipe', S.pess.length, 'pessoas'], ['', 'i-relogio', dec(contr) + 'h', 'contratadas por semana'], ['', 'i-mes', dec(contr * 5) + 'h', 'por mês, na base da folha'],
+  [tot >= 1 ? 'atencao' : 'bom', tot >= 1 ? 'i-alerta' : 'i-ok', tot >= 1 ? hm(tot) : '0h', tot >= 1 ? 'sem cobertura por semana' : 'todos os horários cobertos'], [er.length ? 'ruim' : 'bom', er.length ? 'i-alerta' : 'i-ok', er.length, er.length ? 'pontos fora da regra' : 'nada fora da regra']].map(([c, i, v, t]) => `<div class="${c}"><span class="num-ic">${ic(i)}</span><strong>${v}</strong><span>${t}</span></div>`).join('')}</div>
 <div class="gr c2"><label>Primeira segunda-feira da escala<input type="date" id="inicio" value="${S.inicio || ''}" data-c="inicio"></label></div>
-<label class="ck"><input type="checkbox" id="indiv" data-c="indiv" ${S.indiv ? 'checked' : ''}><span>Incluir uma folha por funcionário, com espaço para assinatura</span></label>
+<label class="opcao${S.indiv ? ' ligada' : ''}"><span class="op-ic">${ic('i-assina')}</span><span class="op-tx"><b>Folha individual para assinatura</b><span class="sub">Incluir no PDF uma folha por funcionário, com o horário dele e espaço para assinar.</span></span><input type="checkbox" class="chave" role="switch" id="indiv" data-c="indiv" ${S.indiv ? 'checked' : ''} aria-label="Incluir uma folha por funcionário, com espaço para assinatura"></label>
 ${aviso()}
-<div class="gr"><h2>Horário de cada pessoa</h2><p class="sub">Copie e envie pelo WhatsApp.</p><ul class="lst">${S.pess.map(p => `<li><span><b>${esc(p.nome)}</b>, ${esc(S.areas.find(a => a.id === p.area)?.nome || '')}<br><span class="sub">${semanasDe(p).map((s, w) => `${cfg().semanas > 1 ? `Semana ${w + 1}: ` : ''}folga ${s.map((t, d) => t ? '' : DIAS[d].toLowerCase()).filter(Boolean).join(', ')}`).join('. ')}</span></span><button class="b" data-a="copiar" data-i="${p.id}">Copiar</button></li>`).join('')}</ul></div>
-${F.length ? `<div class="gr"><h2>O que ainda precisa de solução</h2><ul class="lst">${F.slice(0, 8).map(f => `<li><span>${esc(f.txt)}</span></li>`).join('')}</ul></div>` : ''}
+<div class="gr"><h2>Horário de cada pessoa</h2><p class="sub">Copie e envie pelo WhatsApp.</p><ul class="lst cart-hor">${S.pess.map(p => { const a = S.areas.find(x => x.id === p.area);
+  return `<li>${av(p.nome)}<div class="ch-info"><b>${esc(p.nome)}</b> <span class="chip-area">${icA(a)}${esc(a?.nome || '')}</span><div class="folgas">${semanasDe(p).map((s, w) => `<span class="fl-sem">${cfg().semanas > 1 ? `<span class="fl-rot">Semana ${w + 1}</span>` : '<span class="fl-rot">Folga</span>'}${s.map((t, d) => t ? '' : `<span class="dchip">${DIAS[d]}</span>`).join('')}<span class="vh">: folga ${s.map((t, d) => t ? '' : DIAS[d].toLowerCase()).filter(Boolean).join(', ')}.</span></span>`).join('')}</div></div><button class="b" data-a="copiar" data-i="${p.id}">Copiar</button></li>`; }).join('')}</ul></div>
+${F.length ? `<div class="gr"><h2>O que ainda precisa de solução</h2><ul class="lst alertas">${F.slice(0, 8).map(f => `<li><span class="al-ic">${ic('i-alerta')}</span><span>${esc(f.txt)}</span></li>`).join('')}</ul></div>` : ''}
 ${CTA()}</section>`; }
 };
 
@@ -311,18 +313,28 @@ ${r.mix ? `<p><b>Outra opção:</b> ${r.mix.cheios ? pl(r.mix.cheios, 'pessoa', 
 <div class="lin">${bt(r.n, 0, `Completar com ${r.n} de ${S.limite}h`)}${r.mix ? bt(r.mix.cheios, r.mix.parciais, `Completar com ${r.mix.cheios} + ${r.mix.parciais} parciais`) : ''}</div></div>`;
 }
 function cartao(p) {
-  const ab = ui.pes === p.id, alvo = Motor.alvoDia(p), c = p.turno && Motor.conta(p.turno), at = `data-i="${p.id}"`;
-  const semH = !completo() && p.tipo !== 'socio' && !S.escala[p.id], ruim = p.turno && !valido(p.turno) && (p.modo === 'fixo' || !completo());
-  return `<div class="pes" id="pc${p.id}"><div class="cab"><div><b>${esc(p.nome)}</b>${ruim ? ' <span class="tag erro">Horário com erro</span>' : semH ? ' <span class="tag falta">Falta lançar o horário</span>' : ''}<br><span class="sub">${TIPOS[p.tipo]}${p.tipo === 'socio' ? '' : `, ${dec(p.horas)}h por semana (${dec(p.horas * 5)}h na folha)`}. ${p.modo === 'fixo' && p.turno ? faixaTxt(p.turno) : p.tipo === 'socio' ? 'O tempo todo em que a casa abre, sem intervalo obrigatório' : completo() ? 'O app sugere o horário' : 'Horário ainda não informado'}</span></div><button class="b" data-a="abrePes" ${at} aria-expanded="${ab}">${ab ? 'Fechar' : 'Editar'}</button></div>
-${ab ? `<div class="gr"><div class="gr c2"><label>Nome<input id="pn${p.id}" value="${esc(p.nome)}" data-c="p.nome" ${at}></label><label>Área<select id="pa${p.id}" data-c="p.area" ${at}>${S.areas.map(a => `<option value="${a.id}" ${a.id === p.area ? 'selected' : ''}>${esc(a.nome)}</option>`).join('')}</select></label>
-<label>Contrato<select id="pt${p.id}" data-c="p.tipo" ${at}>${Object.entries(TIPOS).map(([k, v]) => `<option value="${k}" ${k === p.tipo ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+  const at = `data-i="${p.id}"`, semH = !completo() && p.tipo !== 'socio' && !S.escala[p.id], ruim = p.turno && !valido(p.turno) && (p.modo === 'fixo' || !completo()), t = p.modo === 'fixo' && p.turno;
+  const ch = (i, x, c = '') => `<span class="pchip${c ? ' ' + c : ''}">${ic(i)}${x}</span>`;
+  const chips = [ch('i-contrato', TIPOS[p.tipo]), p.tipo === 'socio' ? '' : ch('i-relogio', `${dec(p.horas)}h por semana <span class="sub">(${dec(p.horas * 5)}h na folha)</span>`),
+    t ? ch('i-escala', `${relogio(t.in)} às ${relogio(t.out)}`) : ch('i-escala', p.tipo === 'socio' ? 'O tempo todo em que a casa abre' : completo() ? 'O app sugere o horário' : 'Horário ainda não informado', p.tipo !== 'socio' && !completo() ? 'falta' : ''),
+    t && t.bs != null ? ch('i-pausa', `Intervalo ${relogio(t.bs)} às ${relogio(t.be)}`) : '', p.naoTrabalha.length ? ch('i-folga', (completo() ? 'Não pode: ' : 'Folga: ') + p.naoTrabalha.map(d => DIAS[d]).join(', ')) : ''].join('');
+  return `<div class="pes" id="pc${p.id}">${av(p.nome)}<div class="pes-info"><span class="pes-tit"><b class="pes-nome">${esc(p.nome) || '<span class="sub">Sem nome</span>'}</b>${ruim ? ` <span class="tag erro">${ic('i-alerta')}Horário com erro</span>` : semH ? ` <span class="tag falta">${ic('i-alerta')}Falta lançar o horário</span>` : ''}</span><div class="pchips">${chips}</div></div><button class="b" id="ed${p.id}" data-a="abrePes" ${at} aria-haspopup="dialog">Editar</button></div>`;
+}
+// edição da pessoa numa janela (no celular, folha que sobe de baixo); os campos e as regras são os mesmos de antes
+function janelaPes(p) {
+  const alvo = Motor.alvoDia(p), c = p.turno && Motor.conta(p.turno), at = `data-i="${p.id}"`, ruim = p.turno && !valido(p.turno) && (p.modo === 'fixo' || !completo()), a = S.areas.find(x => x.id === p.area);
+  const sec = (i, t, h) => `<section class="sec-pes"><h3>${ic(i)}${t}</h3>${h}</section>`;
+  return `<dialog id="dlgPes" class="folha" aria-labelledby="dlgPesT"><div class="folha-cab">${av(p.nome, 'g')}<div><h2 id="dlgPesT">${esc(p.nome) || 'Nova pessoa'}</h2><span class="sub">${icA(a)}${p.nome ? esc(a?.nome || '') : `Nova pessoa em ${esc(a?.nome || '')}: digite o nome`}</span></div><button class="fecha-x" data-a="pesCancela" ${at} aria-label="Fechar sem salvar">${ic('i-x')}</button></div><div class="folha-corpo">
+${sec('i-pessoa', 'Dados', `<div class="gr c2"><label>Nome<input id="pn${p.id}" value="${esc(p.nome)}" placeholder="Ex.: Ana" data-c="p.nome" ${at} ${ui.pesNova ? 'autofocus' : ''}></label><label>Área<select id="pa${p.id}" data-c="p.area" data-ic="area" data-ui="lista" ${at}>${S.areas.map(x => `<option value="${x.id}" ${x.id === p.area ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></label></div>`)}
+${sec('i-contrato', 'Contrato e horas', `<div class="gr c2"><label>Contrato<select id="pt${p.id}" data-c="p.tipo" data-ui="lista" ${at}>${Object.entries(TIPOS).map(([k, v]) => `<option value="${k}" ${k === p.tipo ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
 ${p.tipo === 'parcial' || p.tipo === 'especial' ? `<label>Horas por semana<input type="number" min="4" max="${p.tipo === 'parcial' ? 30 : S.limite}" id="ph${p.id}" value="${p.horas}" data-c="p.horas" ${at}></label><label>Dias por semana<input type="number" min="1" max="5" id="pd${p.id}" value="${p.dias}" data-c="p.dias" ${at}></label>` : ''}</div>
-${p.tipo === 'parcial' ? '<p class="sub">Tempo parcial vai até 30h por semana, sem hora suplementar.</p>' : p.tipo === 'especial' ? '<p class="sub">Para categorias com limite próprio: fisioterapeuta, 30h; técnico em radiologia, 24h; ou o que a convenção definir.</p>' : p.tipo === 'socio' ? '<p class="sub">Sócio não tem limite de horas, folga nem intervalo obrigatórios. O app só tira dele o que você marcar aqui.</p>' : ''}
-${completo() ? '' : '<p class="sub">Horário de trabalho</p>'}<div class="seg" role="group" aria-label="Horário de trabalho"${completo() || p.tipo === 'socio' ? '' : ' hidden style="display:none"'}><button aria-pressed="${p.modo === 'auto'}" data-a="modo" data-v="auto" ${at}>${p.tipo === 'socio' ? 'O tempo todo em que abre' : 'O app sugere o horário'}</button><button aria-pressed="${p.modo === 'fixo'}" data-a="modo" data-v="fixo" ${at}>Eu defino o horário</button></div>
+${p.tipo === 'parcial' ? '<p class="sub">Tempo parcial vai até 30h por semana, sem hora suplementar.</p>' : p.tipo === 'especial' ? '<p class="sub">Para categorias com limite próprio: fisioterapeuta, 30h; técnico em radiologia, 24h; ou o que a convenção definir.</p>' : p.tipo === 'socio' ? '<p class="sub">Sócio não tem limite de horas, folga nem intervalo obrigatórios. O app só tira dele o que você marcar aqui.</p>' : `<p class="sub">${dec(p.horas)}h por semana (${dec(p.horas * 5)}h na folha).</p>`}`)}
+${sec('i-relogio', 'Horário', `<div class="seg" role="group" aria-label="Horário de trabalho"${completo() || p.tipo === 'socio' ? '' : ' hidden style="display:none"'}><button aria-pressed="${p.modo === 'auto'}" data-a="modo" data-v="auto" ${at}>${p.tipo === 'socio' ? 'O tempo todo em que abre' : 'O app sugere o horário'}</button><button aria-pressed="${p.modo === 'fixo'}" data-a="modo" data-v="fixo" ${at}>Eu defino o horário</button></div>
 ${p.modo === 'fixo' || !completo() && p.tipo !== 'socio' ? `<div class="gr c2">${[['in', 'Entrada'], ['bs', p.tipo === 'socio' ? 'Sai para o intervalo (opcional)' : 'Sai para o intervalo'], ['be', p.tipo === 'socio' ? 'Volta do intervalo (opcional)' : 'Volta do intervalo'], ['out', 'Saída']].map(([k, r]) => hora('t' + k + p.id, p.turno?.[k], r, `data-c="t.${k}" ${at}`)).join('')}</div>
-${ruim ? '<p class="campo-msg erro">A saída precisa ser depois da entrada, e o intervalo fica entre as duas.</p>' : ''}<div class="lin">${p.tipo === 'socio' ? '' : `<button class="b" data-a="fecha" ${at}>Ajustar a saída para ${hm(alvo)}</button>`}${c ? `<span class="sub">${hm(c.computado)} por dia${c.noturno ? `, com hora noturna reduzida (${hm(c.relogio)} no relógio)` : ''}</span>` : ''}</div>` : ''}
-<div><p class="sub" style="margin-bottom:6px">${p.tipo === 'socio' ? 'Dias em que não trabalha. Sem marcar nada, o app conta com o dono em todos os dias abertos.' : completo() ? 'Dias em que não pode trabalhar' : 'Dias de folga. Marque pelo menos dois, contando os dias em que a casa fecha.'}</p>${chipsDias(p.naoTrabalha, `data-a="nao" ${at}`, cfg().aberto)}</div>
-<div class="lin">${completo() ? '' : `<button class="b p" data-a="lancar" ${at} ${p.turno ? valido(p.turno) ? '' : 'disabled' : p.tipo === 'socio' ? '' : 'disabled'}>Lançar na escala</button>`}<button class="b l" data-a="apagarPes" ${at}>Remover ${esc(p.nome)}</button></div>${completo() ? '' : aviso()}</div>` : ''}</div>`;
+${ruim ? '<p class="campo-msg erro">A saída precisa ser depois da entrada, e o intervalo fica entre as duas.</p>' : ''}<div class="lin">${p.tipo === 'socio' ? '' : `<button class="b" data-a="fecha" ${at}>Ajustar a saída para ${hm(alvo)}</button>`}${c ? `<span class="sub">${hm(c.computado)} por dia${c.noturno ? `, com hora noturna reduzida (${hm(c.relogio)} no relógio)` : ''}</span>` : ''}</div>` : `<p class="sub">${p.tipo === 'socio' ? 'Fica o tempo todo em que a casa abre.' : 'O app escolhe a entrada, a saída e o intervalo quando montar a escala.'}</p>`}`)}
+${sec('i-folga', p.tipo === 'socio' ? 'Dias em que não trabalha' : completo() ? 'Dias em que não pode trabalhar' : 'Dias de folga', `<p class="sub">${p.tipo === 'socio' ? 'Sem marcar nada, o app conta com o dono em todos os dias abertos.' : completo() ? 'Marque só se a pessoa não puder mesmo trabalhar nesses dias.' : 'Marque pelo menos dois, contando os dias em que a casa fecha.'}</p>${chipsDias(p.naoTrabalha, `data-a="nao" ${at}`, cfg().aberto)}`)}
+${completo() ? '' : `<div class="lin"><button class="b p" data-a="lancar" ${at} ${p.turno ? valido(p.turno) ? '' : 'disabled' : p.tipo === 'socio' ? '' : 'disabled'}>Lançar na escala</button></div>${aviso()}`}</div>
+<div class="folha-pe"><button class="b l rem" data-a="apagarPes" ${at}>Remover</button><span class="esp"></span><button class="b" data-a="pesCancela" ${at}>Cancelar</button><button class="b p" data-a="pesSalva" ${at}>Salvar</button></div></dialog>`;
 }
 function listaApoio(C) {
   if (!C.blocos.length) return ''; const W = cfg().semanas, l = [[true, nomeDono()], ...S.pess.map(p => [p.id, p.nome])].map(([q, n]) => [n, guia.linhasApoio(S, C.blocos, W, q)]).filter(x => x[1].length);
@@ -382,7 +394,7 @@ const guia = Guia({ esc, hm, DIAS, DIAL, uid, min, relogio, pl, novo, pessoa, fr
   aplicar(n) { const vai = async () => { muda(() => { S = n; }, { desenha: false }); await montar(); ir('pronta'); scrollTo(0, 0); }; S.exemplo || S.guia || !S.pess.length ? vai() : pergunta('Trocar a escala atual?', 'A escala que você montou nos detalhes sai da tela. Dá para voltar em Desfazer.', 'Trocar', vai); } });
 Object.assign(telas, guia.telas);
 { const ini = telas.inicio; telas.inicio = () => `<div class="boas"><div class="selo-logo"><img src="../img/apice-marca.png" alt="Ápice Consultoria"></div><span class="eyebrow">Acabou a 6×1. E agora?</span></div>${ini()}<div class="autor"><img src="../img/flavio.jpg" alt=""><span><b>Método Flávio Santos</b>Ápice Consultoria · seus dados ficam só neste aparelho</span></div>`; }
-const mes = Mes({ calc, completo, selo, ocupa: (t, f) => ocupado(t, f),  esc, hm, relogio, uid, pl, DIAL, min, S: () => S, cfg, semanas: semanasDe, apoio, donoP, pessOp, areasOp, aviso, ocupado: () => !!ui.ocup, muda: f => muda(f), render: () => render(), depois: t => depois(t), valido: t => valido(t), diz(t) { ui.msg = t; render(); }, dialogo(html, fn) { ed = { fn }; $('dlg').innerHTML = html; $('dlg').showModal(); }, copia: (b, n, t) => copia(b, n, t),
+const mes = Mes({ legenda: o => legenda(o), icA: n => ic(icArea(n), 'ia'), calc, completo, selo, ocupa: (t, f) => ocupado(t, f),  esc, hm, relogio, uid, pl, DIAL, min, S: () => S, cfg, semanas: semanasDe, apoio, donoP, pessOp, areasOp, aviso, ocupado: () => !!ui.ocup, muda: f => muda(f), render: () => render(), depois: t => depois(t), valido: t => valido(t), diz(t) { ui.msg = t; render(); }, dialogo(html, fn) { ed = { fn }; $('dlg').innerHTML = html; $('dlg').showModal(); }, copia: (b, n, t) => copia(b, n, t),
   gera(nome, fn) { ocupado('Gerando o PDF…', async () => { const blob = await fn(); await baixar(`${nome}-${arqNome()}.pdf`, blob); }); } });
 telas.mes = mes.tela;
 const apBase = () => S.apoio || (S.apoio = { dono: false, dias: [], areas: [], ajuda: [] });
@@ -422,10 +434,12 @@ const acao = { ...guia.acao, ...mes.acao,
   criar(b) { const a = area(b), n = +b.dataset.n, k = +b.dataset.k, eq = daArea(a.id), ch = eq.filter(p => p.tipo !== 'parcial').length, pa = eq.length - ch; const f1 = Math.max(0, n - ch), f2 = Math.max(0, k - pa);
     muda(() => { let i = eq.length; for (let x = 0; x < f1; x++) S.pess.push(pessoa(a.id, `${a.nome} ${++i}`)); for (let x = 0; x < f2; x++) S.pess.push(pessoa(a.id, `${a.nome} ${++i}`, { tipo: 'parcial', horas: 25 })); }, { velha: true, desenha: false });
     ui.msg = f1 + f2 ? `${a.nome}: ${pl(f1 + f2, 'pessoa adicionada', 'pessoas adicionadas')}. Troque os nomes na etapa Equipe.` : `${a.nome} já tem gente suficiente cadastrada.`; render(); },
-  novaPes(b) { const p = pessoa(b.dataset.i, `${area(b).nome} ${daArea(b.dataset.i).length + 1}`); ui.pes = p.id; muda(() => S.pess.push(p), { velha: true }); $('pn' + p.id)?.select(); },
-  abrePes(b) { ui.pes = ui.pes === b.dataset.i ? null : b.dataset.i; render(); },
+  novaPes(b) { const p = pessoa(b.dataset.i, ''); ui.pesSnap = { S: JSON.stringify(S), h: hist.length }; ui.pesNome = `${area(b).nome} ${daArea(b.dataset.i).length + 1}`; ui.pes = p.id; ui.pesNova = true; ui.foco = 'np' + b.dataset.i; muda(() => S.pess.push(p), { velha: true }); },
+  abrePes(b) { ui.pesSnap = { S: JSON.stringify(S), h: hist.length }; ui.pes = b.dataset.i; ui.pesNova = false; ui.foco = 'ed' + b.dataset.i; render(); },
+  pesSalva(b) { const p = pes(b); ui.foco = 'ed' + p.id; ui.pes = ui.pesSnap = null; ui.pesNova = false; if (!p.nome.trim()) muda(() => { p.nome = ui.pesNome || 'Funcionário'; }); else render(); },
+  pesCancela() { document.activeElement?.blur(); const sn = ui.pesSnap; ui.pes = ui.pesSnap = null; ui.pesNova = false; if (sn) { S = JSON.parse(sn.S); hist.length = sn.h; guarda(); } if (ui.foco && !$(ui.foco)) ui.foco = null; render(); },
   async donoSim(b) { muda(() => ligaDono(b.dataset.i), { velha: true, desenha: !completo() }); if (completo()) await montar(); }, donoNao() { muda(() => ligaDono('')); },
-  apagarPes(b) { muda(() => { if (S.apoio?.pid === b.dataset.i) delete S.apoio.pid; S.pess = S.pess.filter(p => p.id !== b.dataset.i); delete S.escala[b.dataset.i]; }, { velha: true }); },
+  apagarPes(b) { const pa = pes(b)?.area; if (ui.pes === b.dataset.i) { ui.pes = ui.pesSnap = null; ui.foco = 'np' + pa; } muda(() => { if (S.apoio?.pid === b.dataset.i) delete S.apoio.pid; S.pess = S.pess.filter(p => p.id !== b.dataset.i); delete S.escala[b.dataset.i]; }, { velha: true }); },
   modo(b) { muda(() => { const p = pes(b); p.modo = b.dataset.v; if (p.modo === 'fixo' && !p.turno && p.tipo === 'socio') { const j = Motor.necessidade(S.areas.find(a => a.id === p.area), cfg().aberto).map(Motor.janela).filter(Boolean); p.turno = { in: j.length ? Math.min(...j.map(x => x[0])) : 480, out: j.length ? Math.max(...j.map(x => x[1])) : 1080, bs: null, be: null }; } if (p.modo === 'fixo' && !p.turno) p.turno = clone(semanasDe(p).flat().find(Boolean) || fechar({ in: Math.min(...(area({ dataset: { i: p.area } })?.faixas.map(f => f.de) || [480])) }, p)); }, { velha: true }); },
   fecha(b) { muda(() => { const p = pes(b); p.turno = fechar(p.turno, p); }, { velha: true }); }, nao(b) { muda(() => liga(pes(b).naoTrabalha, +b.dataset.d), { velha: true }); },
   sem(b) { ui.sem = +b.dataset.v; render(); }, fa(b) { ui.area = b.dataset.v; render(); }, dia(b) { ui.dia = +b.dataset.v; render(); },
@@ -436,7 +450,7 @@ const acao = { ...guia.acao, ...mes.acao,
   copiar(b) { const p = pes(b); copia(b, p.nome, Relatorio.texto(S, p, semanasDe(p), cfg())); },
   pdf() { ocupado('Gerando o PDF…', async () => { const C = cobertura(), L = C.L; const blob = await Relatorio.pdf({ S, C, pausa: textoPausa(), pico: S.picos?.length ? `Horário de pico: ${picoTxt()}. ${S.areas.filter(a => a.fora != null && L.some(x => x.a.id === a.id)).map(a => `${a.nome}: ${pl(a.cheio, 'pessoa', 'pessoas')} no pico e pelo menos ${a.fora} no resto do dia`).join('. ')}.` : '', dono: donoP(), apoio: q => guia.linhasApoio(S, C.blocos, cfg().semanas, q), cfg: cfg(), L, frases: frases(L), R: conferencia(), semanas: Object.fromEntries(S.pess.map(p => [p.id, semanasDe(p)])), segmento: segNome() }); await baixar(`escala-${arqNome()}.pdf`, blob); }); }
 };
-function copia(b, nome, txt) { navigator.clipboard.writeText(txt).then(() => { const t = b.textContent; b.textContent = 'Copiado'; setTimeout(() => b.textContent = t, 1800); }, () => { ed = { fn() {} }; $('dlg').innerHTML = `<form method="dialog"><h2>${esc(nome)}</h2><p style="white-space:pre-wrap;user-select:all">${esc(txt)}</p><button class="b p">Fechar</button></form>`; $('dlg').showModal(); }); }
+function copia(b, nome, txt) { navigator.clipboard.writeText(txt).then(() => { const t = b.innerHTML; b.innerHTML = ic('i-ok', 'ib') + 'Copiado'; b.classList.add('feito'); setTimeout(() => { b.innerHTML = t; b.classList.remove('feito'); }, 1800); }, () => { ed = { fn() {} }; $('dlg').innerHTML = `<form method="dialog"><h2>${esc(nome)}</h2><p style="white-space:pre-wrap;user-select:all">${esc(txt)}</p><button class="b p">Fechar</button></form>`; $('dlg').showModal(); }); }
 const area = b => S.areas.find(a => a.id === b.dataset.i), faixa = b => area(b).faixas.find(f => f.id === b.dataset.f), pes = b => S.pess.find(p => p.id === b.dataset.i);
 const liga = (l, d) => { const i = l.indexOf(d); i < 0 ? l.push(d) : l.splice(i, 1); l.sort(); };
 const arqNome = () => (S.neg.nome || 'negocio').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'negocio';
@@ -511,10 +525,13 @@ function passos(r) {
     else { L = PA.map(([t, ic], k) => ({ t, ic, ok: k < 5 ? E.feito(k + 1) : pronta, el: k < 5 ? `button data-a="gPasso" data-v="${k + 1}"` : k === 5 ? 'a href="#entendi"' : pronta ? 'a href="#pronta"' : '' })); i = r === 'guia' ? E.passo - 1 : r === 'entendi' ? 5 : pronta ? 6 : E.passo - 1; } }
   else return '';
   const n = L.length, pr = L.slice(i + 1).map(x => x.t);
+  // O que falta fica numa linha só, aqui no topo (antes era um painel à parte, repetindo os passos).
+  const fx = ehP(r) ? faltas().find(f => !f.ok) : null;
+  const linhaFalta = fx ? `<p class="passos-falta"><button data-a="vaiFalta" data-v="${fx.h}" data-k="${fx.k}"${fx.alvo ? ` data-alvo="${fx.alvo}"` : ''}${fx.pes ? ` data-i="${fx.pes}"` : ''}><span class="st" aria-hidden="true">!</span><span>Falta: <b>${fx.t}</b> · ${esc(fx.txt)}</span><span aria-hidden="true">›</span></button></p>` : '';
   return `<nav class="passos" aria-label="Progresso"><p class="passos-txt"><b>Passo ${i + 1} de ${n}</b><span class="atual-nome">${L[i].t}${sub ? ` <span class="sub">(${sub})</span>` : ''}</span><span class="prox">${pr.length ? 'Depois: ' + pr.join(' · ') : 'Último passo'}</span></p>
 <div class="trilho" role="progressbar" aria-label="Progresso: passo ${i + 1} de ${n}" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${i + 1}"><i style="width:${((i + 1) / n * 100).toFixed(1)}%"></i></div>
 <ol>${L.map((x, k) => { const c = k === i ? 'atual' : k > i ? 'depois' : x.ok ? 'ok' : 'falta', tag = k === i || !x.el ? 'span' : x.el.split(' ')[0], dentro = `<span class="bola">${c === 'ok' ? '<svg class="i"><use href="#i-ok"/></svg>' : c === 'falta' ? '!' : `<svg class="i"><use href="#${x.ic}"/></svg>`}</span><span class="nome">${x.t}</span><span class="vh">${c === 'ok' ? ' (concluído)' : c === 'falta' ? ' (falta)' : c === 'atual' ? ' (passo atual)' : ''}</span>`;
-    return `<li class="${c}"><${k === i || !x.el ? 'span' : x.el}${k === i ? ' aria-current="step"' : ''}>${dentro}</${tag}></li>`; }).join('')}</ol></nav>`;
+    return `<li class="${c}"><${k === i || !x.el ? 'span' : x.el}${k === i ? ' aria-current="step"' : ''}>${dentro}</${tag}></li>`; }).join('')}</ol>${linhaFalta}</nav>`;
 }
 const PROX = { negocio: 'areas', areas: 'equipe', equipe: 'escala', escala: 'mes', mes: 'relatorio' }, ANT = { negocio: 'inicio', areas: 'negocio', equipe: 'areas', escala: 'equipe', mes: 'escala', relatorio: 'mes' };
 function barra(r) {
@@ -534,19 +551,15 @@ function atualizaBarra() {
   if (b && b.dataset.a !== 'pdf' && b.dataset.a !== 'gLer' && b.dataset.a !== 'gMontar' && b.dataset.a !== 'gPasso' && b.tagName === 'BUTTON') b.disabled = !!m || !!ui.ocup;
   for (const x of [e, g]) if (x) { x.textContent = m; x.hidden = !m; x.classList.remove('falta', 'erro'); x.classList.add(tipoMsg(m)); }
 }
-function painelFalta() {
-  const F = faltas(), n = F.filter(f => !f.ok).length;
-  if (ui.faltaAberta == null) ui.faltaAberta = false;
-  return `<details class="faltas${n ? '' : ' tudo'}" id="faltas"${ui.faltaAberta ? ' open' : ''}><summary><span class="pontos" aria-hidden="true">${F.map(f => `<i class="${f.ok ? 'ok' : 'falta'}"></i>`).join('')}</span><b>${n ? `Falta${n > 1 ? 'm' : ''} ${n} ${n > 1 ? 'itens' : 'item'} para gerar a escala` : 'Tudo pronto para a escala'}</b><span class="abre">${ui.faltaAberta ? 'Fechar' : 'Ver'}</span></summary>
-<ul>${F.map(f => `<li class="${f.ok ? 'ok' : 'falta'}"><button data-a="vaiFalta" data-v="${f.h}" data-k="${f.k}"${f.alvo ? ` data-alvo="${f.alvo}"` : ''}${f.pes ? ` data-i="${f.pes}"` : ''}><span class="st" aria-hidden="true">${f.ok ? '' : '!'}</span><span class="tx"><b>${f.t}</b><span>${esc(f.txt)}</span></span><span class="vai" aria-hidden="true">›</span><span class="vh">${f.ok ? 'concluído' : 'falta'}</span></button></li>`).join('')}</ul></details>`;
-}
 function resumoCad() {
   const ab = S.horas.map((h, d) => h.ab ? `${DIAS[d]} ${relogio(h.de)}–${relogio(h.ate)}` : '').filter(Boolean), it = [
     ['negocio', 'Negócio', `${esc(S.neg.nome || 'Sem nome')} · ${esc(segNome())}<br>${ab.join(', ')}`],
     ['areas', 'Áreas', S.areas.map(a => esc(a.nome)).join(', ')],
     ['equipe', 'Equipe', S.areas.map(a => `${esc(a.nome)}: ${daArea(a.id).map(p => esc(p.nome)).join(', ') || 'ninguém'}`).join('<br>')],
     ['escala', 'Escala', S.velha && completo() ? 'Você mudou algo depois da última montagem.' : `${cfg().semanas > 1 ? 'Duas semanas' : 'Uma semana'}, ${pl(S.pess.length, 'pessoa', 'pessoas')}`]];
-  return `<div class="gr resumo-cad"><h2>O que você cadastrou</h2><ul class="lst ent">${it.map(([h, t, v]) => `<li class="okk"><span class="st" aria-hidden="true"></span><span><b>${t}</b><br>${v}</span><a class="b" href="#${h}">Editar</a></li>`).join('')}</ul></div>`;
+  const icE = { negocio: 'i-empresa', areas: 'i-setores', equipe: 'i-equipe', escala: 'i-escala' };
+  return `<div class="gr resumo-cad"><h2>O que você cadastrou</h2><ul class="lst cad">${it.map(([h, t, v]) => { const al = h === 'escala' && S.velha && completo();
+    return `<li class="${al ? 'alerta' : 'okk'}"><span class="cad-ic">${ic(icE[h])}</span><span class="cad-tx"><b>${t}</b> <span class="status ${al ? 'atencao' : 'bom'}">${ic(al ? 'i-alerta' : 'i-ok')}${al ? 'Monte de novo' : 'Em dia'}</span><br>${v}</span><a class="b" href="#${h}">Editar</a></li>`; }).join('')}</ul></div>`;
 }
 function vaiAlvo() { const a = ui.alvo; ui.alvo = null; const e = a && $(a); if (!e) return false; e.scrollIntoView({ block: 'center' }); e.classList.add('pisca'); setTimeout(() => e.classList.remove('pisca'), 1800); return true; }
 let tS, carregou = false;
@@ -560,9 +573,13 @@ function render() {
   if (trancado) { $('passos').innerHTML = $('barra').innerHTML = ''; document.body.classList.remove('com-passos'); $('teste').innerHTML = msgA; $('tela').innerHTML = telaCompra(); $('tituloTela').textContent = 'Escala 5×2'; return; }
   $('teste').innerHTML = `<span>Versão:</span><span class="seg-v" role="group" aria-label="Versão do app">${[['essencial', 'Essencial'], ['completo', ACESSO.comprado() === 'completo' ? 'Completo' : 'Completo · + R$ 20']].map(([k, t]) => `<button data-a="plano" data-v="${k}" aria-pressed="${Ponte.plano === k}">${t}</button>`).join('')}</span>${msgA}`;
   const pas = passos(r); $('passos').innerHTML = pas; $('barra').innerHTML = barra(r); document.body.classList.toggle('com-passos', !!pas);
-  $('tela').innerHTML = (['negocio', 'areas', 'equipe', 'escala'].includes(r) ? painelFalta() : '') + telas[r](); guia.depois(); $('undo').disabled = !hist.length; $('tituloTela').textContent = TITULOS[r] || 'Escala 5×2'; consultor();
+  const scP = document.querySelector('#dlgPes .folha-corpo')?.scrollTop || 0; if (r !== 'equipe' && ui.pes) ui.pes = ui.pesSnap = null;
+  $('tela').innerHTML = telas[r](); guia.depois();
+  const dp = $('dlgPes'); if (dp) { dp.addEventListener('cancel', e => { e.preventDefault(); acao.pesCancela(); }); dp.addEventListener('click', e => { if (e.target === dp) acao.pesCancela(); }); dp.showModal(); dp.querySelector('.folha-corpo').scrollTop = scP; if (ui.pesNova) { $('pn' + ui.pes)?.focus(); ui.pesNova = false; } } $('undo').disabled = !hist.length; $('tituloTela').textContent = TITULOS[r] || 'Escala 5×2'; consultor();
   document.querySelectorAll('nav a').forEach(a => a.hash === '#' + r || r === 'pronta' && a.hash === '#escala' ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); // progresso (✓) só na barra de passos do topo
+  retoca();
   const s = document.querySelector('.scroll'); if (s) s.scrollLeft = rx; if (f && f !== 'undo') $(f)?.focus({ preventScroll: true });
+  if (!dp && ui.foco) { const fo = $(ui.foco); ui.foco = null; fo?.focus({ preventScroll: true }); }
 }
 addEventListener('hashchange', () => { if (!S) return; ui.msg = ''; ui.acesso = null; render(); if (!vaiAlvo()) scrollTo(0, 0); });
 $('tela').addEventListener('toggle', e => { if (e.target.id === 'faltas') { ui.faltaAberta = e.target.open; const a = e.target.querySelector('.abre'); if (a) a.textContent = e.target.open ? 'Fechar' : 'Ver'; } }, true);
@@ -574,6 +591,92 @@ const TITULOS = { inicio: 'Boas-vindas', negocio: 'Negócio', areas: 'Áreas', e
 const zap = () => { const c = typeof CONFIG !== 'undefined' ? CONFIG : {}, t = encodeURIComponent('Olá, Flávio! Uso o app Escala 5×2 e quero marcar uma consultoria.'); return c.whatsapp ? `https://wa.me/${c.whatsapp}?text=${t}` : '#'; };
 function consultor() { const h = zap(); document.querySelectorAll('.btn-consultor').forEach(a => a.href = h); }
 const CTA = () => `<div class="cta"><div class="topo-cta"><img src="../img/flavio.jpg" alt=""><div><span class="eyebrow">Quer ajuda para implantar?</span><h2>Marque uma consultoria com o Flávio</h2></div></div><p class="sub">Ele revisa com você a escala, a demanda e a equipe, com os números reais do seu negócio.</p><a class="btn-cta btn-consultor" href="${zap()}" target="_blank" rel="noopener">Marcar pelo WhatsApp</a></div>`;
-window.__apice = { novo, pessoa, uid, S: () => S, carrega(n) { muda(() => { S = n; }); }, montar, cobertura, conferencia, frases, semanasDe, donoP, cfg, render, ir, mes, guia, acao, completo };
+// Legenda das cores das células (escala da semana e quadro do mês).
+function legenda(onde) {
+  const it = [['t m', '08:00', 'Entra de manhã (antes das 12h)'], ['t n', '14:00', 'Entra à tarde (12h ou depois)'], ['t f', 'Folga', 'Folga'], ['t f', '–', onde === 'mes' ? 'Casa fechada (dia escuro no topo)' : 'Casa fechada']];
+  if (onde === 'mes') it.push(['t au', 'Fér.', 'Férias ou ausência'], ['t m mx', '08:00', 'Mudado só nesta data']); else it.push(['t m e', '08:00', 'Fora da regra (veja a lista)']);
+  return `<ul class="legenda" aria-label="O que significa cada cor"><li class="leg-tit">${ic('i-olho')}Cores:</li>${it.map(([c, x, t]) => `<li><span class="${c}" aria-hidden="true">${x}</span>${t}</li>`).join('')}${onde === 'mes' ? '<li><b class="ast" aria-hidden="true">*</b>Feriado nacional</li>' : ''}</ul>`;
+}
+/* ---------- rodada 6: ícones nas ações e títulos, ícone por área, escolhas no padrão da marca (só tela; dados e cálculo iguais) ---------- */
+const ic = (id, c = '') => `<svg class="i${c ? ' ' + c : ''}" aria-hidden="true"><use href="#${id}"/></svg>`;
+// ícone da área pelo nome (o nome não muda; área criada pelo usuário sem palavra conhecida fica com o ✓ padrão)
+const IC_AREA = [[/cozinh|chef|\bcopa\b|confeit/, 'a-cozinha'], [/salao|mesa|garco/, 'a-salao'], [/caixa|pagament|tesour/, 'a-caixa'], [/limpez|faxin|higien|zelad|servicos gerais/, 'a-limpeza'], [/estoq|expedi|almox|deposit/, 'a-estoque'],
+  [/entreg|delivery|motoboy|logistic/, 'a-entrega'], [/\bbar\b|bebida|drink|barista/, 'a-bar'], [/recep|portaria/, 'a-recepcao'], [/admin|escritori|financ|gerenc|\brh\b/, 'i-pasta'], [/assist|tecnic|manuten|oficina/, 'a-assist'],
+  [/farmac|drog|medic|enferm/, 'a-farmacia'], [/perecive|hortifrut|acoug|padari|frios|feira/, 'a-pereciveis'], [/reposi|gondol|prateleir/, 'a-reposicao'], [/vend|loja|comerci/, 'a-vendas'], [/seguranc|vigia/, 'a-seguranca'], [/atend|balcao|cliente/, 'i-pessoa']];
+const icArea = nome => (IC_AREA.find(([r]) => r.test(semAc(nome))) || [0, 'a-padrao'])[1];
+const icA = a => ic(icArea(a?.nome), 'ia');
+const av = (nome, c = '') => `<span class="av${c ? ' ' + c : ''}" aria-hidden="true">${esc(String(nome || '').trim().charAt(0).toUpperCase() || '?')}</span>`;
+// cada ação com o ícone do que ela faz (a seta → fica só no Continuar)
+const IC_ACAO = { pdf: 'i-baixar', mPdf: 'i-baixar', copiar: 'i-zap', mCopia: 'i-zap', montar: 'i-montar', montarIr: 'i-montar', gMontar: 'i-montar', gNovo: 'i-montar', gMudar: 'i-montar', mRemonta: 'i-refazer', gCompleto: 'i-ajustes',
+  novaArea: 'i-mais', novaPes: 'i-mais', novaFaixa: 'i-mais', novoPico: 'i-mais', gFun: 'i-mais', mAus: 'i-mais', reforco: 'i-mais', apagarArea: 'i-lixo', apagarPes: 'i-lixo', mAusX: 'i-lixo', abrePes: 'i-lapis', desfazer: 'i-desfazer',
+  testar: 'i-calc', testarTudo: 'i-calc', verDia: 'i-olho', mFecha: 'i-cadeado', mFer: 'i-cadeado', salvarArq: 'i-salvar', abrirArq: 'i-pasta', exemplo: 'i-olho', jaComprei: 'i-chave', lancar: 'i-ok', fecha: 'i-relogio',
+  gFala: 'i-mic', gEnvia: 'i-enviar', gPerg: 'i-lista', gOutra: 'i-desfazer', zerar: 'i-empresa', donoSim: 'i-ok', donoNao: 'i-equipe', pesSalva: 'i-ok', pesCancela: 'i-x' };
+const IC_TXT = [[/^editar/i, 'i-lapis'], [/^(remover|apagar|excluir)/i, 'i-lixo'], [/^(\+|adicionar)/i, 'i-mais'], [/baixar/i, 'i-baixar'], [/imprimir/i, 'i-imprimir'], [/^copiar/i, 'i-copiar'], [/^(montar|remontar)/i, 'i-montar'],
+  [/^(fechar|cancelar|não)$/i, 'i-x'], [/^(salvar|aplicar|pronto|ok|sim)\b/i, 'i-ok'], [/^ver\b/i, 'i-olho'], [/^(falar|gravar)/i, 'i-mic'], [/^calcular/i, 'i-calc'], [/^desfazer/i, 'i-desfazer'], [/^mais$/i, 'i-pontos'],
+  [/whatsapp/i, 'i-zap'], [/^(comprar|liberar|pagar|quero)/i, 'i-chave'], [/^trocar/i, 'i-refazer'], [/^replicar/i, 'i-copiar'], [/^(abrir|usar)/i, 'i-pasta']];
+const IC_TIT = [[/cadastrou/, 'i-lista'], [/horario de cada|horarios de cada/, 'i-relogio'], [/precisa de solucao|onde falta|falta gente|fora da regra/, 'i-alerta'], [/quem cobre|dono/, 'i-dono'], [/pico/, 'i-pico'],
+  [/imprimir|fechar|pdf|folha/, 'i-imprimir'], [/ferias|ausenc/, 'i-folga'], [/resumo|numeros/, 'i-lista'], [/configure|ajuste/, 'i-ajustes'], [/demanda/, 'i-pico'], [/dias|semana|escala|turno|folga/, 'i-escala'],
+  [/horario|abre|funciona|quando/, 'i-relogio'], [/mes\b|mês/, 'i-mes'], [/equipe|pessoa|funcionari|quem/, 'i-equipe'], [/area|setor|funcao|funcoes/, 'i-setores'], [/negocio|loja|segmento|empresa/, 'i-empresa']];
+function enfeita(root) {
+  root.querySelectorAll('button.b, a.b, summary.b, a.btn-cta, a.btn-consultor').forEach(b => {
+    const t = b.textContent.trim(), zap = b.classList.contains('btn-consultor') || b.dataset.a === 'copiar' || b.dataset.a === 'mCopia';
+    if (zap) b.classList.add('zap');
+    if (b.dataset.a === 'seguir' || /^(continuar|voltar)\b/i.test(t) || b.closest('.seg, .seg-v, .qtd, .nav-per, .abas')) return; // Continuar → e Voltar ← vêm do CSS
+    const id = zap ? 'i-zap' : IC_ACAO[b.dataset.a] || (IC_TXT.find(([r]) => r.test(t)) || [])[1];
+    if (!id) return;
+    const velho = b.querySelector(':scope > svg.i');
+    if (velho) { if (!velho.classList.contains('ib')) { velho.classList.add('ib'); velho.querySelector('use')?.setAttribute('href', '#' + id); } return; }
+    const tn = [...b.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
+    if (tn && id === 'i-mais' && t !== '+') tn.textContent = tn.textContent.replace(/^\s*\+\s*/, ''); // o + escrito vira o ícone
+    b.insertAdjacentHTML('afterbegin', ic(id, 'ib'));
+  });
+  root.querySelectorAll('button.x').forEach(b => { if (!b.querySelector('svg') && b.textContent.trim() === '×') b.innerHTML = ic('i-lixo', 'ib'); }); // × de remover vira lixeira
+  root.querySelectorAll('h2').forEach(h => { if (!h.closest('#tela, dialog') || h.querySelector('svg') || h.closest('.cta, .boas, .cab-tela, .folha-cab')) return;
+    const id = (IC_TIT.find(([r]) => r.test(semAc(h.textContent))) || [])[1] || (h.closest('#tela') ? 'i-lista' : ''); if (id) { h.classList.add('com-ic'); h.insertAdjacentHTML('afterbegin', ic(id, 'ih')); } });
+}
+// escolhas: o <select> nativo fica escondido (mesmo id, valor e evento de mudança) e no lugar entra um controle da marca:
+// até 4 opções, segmentado; mais que isso, lista própria (role=listbox, setas, Enter, Esc, aria-expanded).
+let nEsc = 0;
+function escolhas(root) {
+  root.querySelectorAll('select:not([data-pronto])').forEach(s => {
+    s.dataset.pronto = '1'; if (!s.id) s.id = 'esc' + ++nEsc; const id = s.id, ops = [...s.options], lab = s.closest('label');
+    const nome = (lab ? [...lab.childNodes].filter(n => n !== s).map(n => n.textContent).join(' ') : s.getAttribute('aria-label') || '').replace(/Obrigatório/g, '').replace(/\s+/g, ' ').replace(/:$/, '').trim();
+    const icones = s.dataset.ic === 'area' ? ops.map(o => o.value === 'todas' ? 'i-setores' : icArea(S.areas.find(a => a.id === o.value)?.nome || o.textContent)) : null;
+    const modo = s.dataset.ui || (ops.length <= 4 ? 'seg' : 'lista'), txt = o => o.textContent.replace(/ \(falta\)$/, ''), falta = o => / \(falta\)$/.test(o.textContent);
+    s.classList.add('sel-nativo'); s.tabIndex = -1; s.setAttribute('aria-hidden', 'true'); (lab || s.parentNode).classList.add('tem-esc');
+    const troca = v => { if (s.value === v) return; s.value = v; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })); };
+    const w = document.createElement('div'); w.id = id + '-c'; let pinta;
+    if (modo !== 'lista') {
+      w.className = modo === 'abas' ? 'abas' : 'seg seg-sel'; w.setAttribute('role', 'group'); w.setAttribute('aria-label', nome);
+      w.innerHTML = ops.map((o, k) => `<button type="button" data-v="${esc(o.value)}" ${s.disabled ? 'disabled' : ''}${falta(o) ? ' class="tem-falta"' : ''}>${icones ? ic(icones[k], 'ia') : ''}<span>${esc(txt(o))}</span>${falta(o) ? `<span class="pto-falta" title="Falta preencher">${ic('i-alerta')}<span class="vh"> (falta)</span></span>` : ''}</button>`).join('');
+      pinta = () => w.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === s.value));
+      w.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; troca(b.dataset.v); pinta(); });
+    } else {
+      w.className = 'lb'; const lista = ops.map((o, k) => `<li role="option" id="${id}-o${k}" data-k="${k}">${icones ? ic(icones[k], 'ia') : ''}<span>${esc(txt(o))}</span>${ic('i-ok', 'ck')}</li>`).join('');
+      w.innerHTML = `<button type="button" class="lb-btn" id="${id}-b" aria-haspopup="listbox" aria-expanded="false" ${s.disabled ? 'disabled' : ''}><span class="lb-v"></span></button><ul class="lb-lista" role="listbox" tabindex="-1" aria-label="${esc(nome)}" hidden>${lista}</ul>`;
+      const bt = w.firstElementChild, ul = w.lastElementChild, li = [...ul.children]; let at = 0;
+      const cur = () => Math.max(0, ops.findIndex(o => o.value === s.value));
+      const ativa = k => { at = Math.max(0, Math.min(li.length - 1, k)); li.forEach((x, j) => x.classList.toggle('ativo', j === at)); ul.setAttribute('aria-activedescendant', li[at].id); li[at].scrollIntoView({ block: 'nearest' }); };
+      pinta = () => { const k = cur(); li.forEach((x, j) => x.setAttribute('aria-selected', j === k)); bt.querySelector('.lb-v').innerHTML = (icones ? ic(icones[k], 'ia') : '') + `<span>${esc(ops[k] ? txt(ops[k]) : '')}</span>`; bt.setAttribute('aria-label', `${nome ? nome + ': ' : ''}${ops[k] ? txt(ops[k]) : ''}`); };
+      const fecha = foco => { if (ul.hidden) return; ul.hidden = true; bt.setAttribute('aria-expanded', 'false'); w.classList.remove('aberta', 'cima'); if (foco) bt.focus(); };
+      const abre = () => { document.querySelectorAll('.lb.aberta').forEach(x => x._fecha?.(false)); ul.hidden = false; bt.setAttribute('aria-expanded', 'true'); w.classList.add('aberta');
+        const r = bt.getBoundingClientRect(); w.classList.toggle('cima', innerHeight - r.bottom < Math.min(320, ul.scrollHeight + 12) && r.top > innerHeight - r.bottom); ativa(cur()); ul.focus({ preventScroll: true }); };
+      const escolhe = k => { fecha(true); troca(ops[k].value); pinta(); };
+      w._fecha = fecha;
+      bt.addEventListener('click', () => ul.hidden ? abre() : fecha(true));
+      bt.addEventListener('keydown', e => { if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) { e.preventDefault(); abre(); } });
+      ul.addEventListener('keydown', e => { const k = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: li.length - 1, PageDown: at + 5, PageUp: at - 5 }[e.key];
+        if (k != null) { e.preventDefault(); ativa(k); } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); escolhe(at); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fecha(true); } else if (e.key === 'Tab') fecha(false);
+        else if (e.key.length === 1) { const j = li.findIndex((x, n) => n > at && semAc(x.textContent).startsWith(semAc(e.key))), j0 = li.findIndex(x => semAc(x.textContent).startsWith(semAc(e.key))); if (j >= 0 || j0 >= 0) ativa(j >= 0 ? j : j0); } });
+      ul.addEventListener('click', e => { const x = e.target.closest('li'); if (x) { e.preventDefault(); escolhe(+x.dataset.k); } });
+      ul.addEventListener('pointermove', e => { const x = e.target.closest('li'); if (x && +x.dataset.k !== at) ativa(+x.dataset.k); });
+    }
+    s.after(w); pinta(); s.addEventListener('change', pinta);
+  });
+}
+document.addEventListener('pointerdown', e => { document.querySelectorAll('.lb.aberta').forEach(w => { if (!w.contains(e.target)) w._fecha(false); }); }, true);
+function retoca(root = document) { escolhas(root); enfeita(root); }
+new MutationObserver(() => retoca()).observe(document.body, { childList: true, subtree: true });
+window.__apice = { icArea, novo, pessoa, uid, S: () => S, carrega(n) { muda(() => { S = n; }); }, montar, cobertura, conferencia, frases, semanasDe, donoP, cfg, render, ir, mes, guia, acao, completo };
 Ponte.em('abrir', comeca); Ponte.em('plano', () => { if (S) mudouPlano(); }); Ponte.em('aviso', (t, bom) => { ui.acesso = { t, bom }; if (S) render(); }); Ponte.pronto(); ACESSO.inicio();
 }
