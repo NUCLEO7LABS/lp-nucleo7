@@ -109,6 +109,25 @@ ul.check .i{width:13px;height:13px;stroke-width:2.4}
 .plano .btn{margin-top:auto}
 .upgrade{margin-top:18px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:20px 24px;border-radius:var(--raio);border:1px dashed rgba(201,166,107,.7);background:#fff}
 .upgrade p{color:var(--tinta-2)}
+/* demonstrativo animado: telas reais, troca a cada 3 s; com movimento reduzido fica parado e passa à mão */
+.demo-sec{background:var(--branco);border-block:1px solid var(--linha)}
+.demo-grid{display:grid;grid-template-columns:1fr minmax(260px,340px);grid-template-areas:"txt cel" "nav cel";column-gap:clamp(28px,5vw,72px);align-items:start}
+.demo-txt{grid-area:txt;align-self:end}.demo-nav{grid-area:nav}.demo-cel{grid-area:cel;align-self:center}
+.demo-txt .titulo{margin:12px 0 14px}
+.demo-leg{list-style:none;display:grid;gap:6px;margin:22px 0 18px;max-width:30rem}
+.demo-leg button{width:100%;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;border:1px solid var(--linha);background:var(--fundo);font-weight:700;color:var(--tinta-2);text-align:left;cursor:pointer;min-height:48px;transition:background .3s,border-color .3s,color .3s}
+.demo-leg b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--areia-2);color:var(--tinta);font-size:.85rem}
+.demo-leg button[aria-current=true]{background:var(--ouro-bg);border-color:var(--ouro);color:var(--tinta)}
+.demo-leg button[aria-current=true] b{background:var(--navy);color:#fff}
+.demo-ctl{display:flex;gap:8px}
+.demo-ctl .btn{min-height:46px;padding:.6rem 1.1rem}
+.demo-cel{display:grid;gap:12px;justify-items:center;margin:0}
+.moldura{position:relative;width:100%;max-width:340px;aspect-ratio:780/1328;border-radius:34px;border:8px solid var(--navy);background:#fff;overflow:hidden;box-shadow:var(--sombra-2)}
+.moldura img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transition:opacity .7s ease}
+.moldura img.ativo{opacity:1}
+.demo-cel figcaption{font-weight:700;color:var(--tinta-2);min-height:1.6em}
+@media (max-width:860px){.demo-grid{grid-template-columns:1fr;grid-template-areas:"txt" "cel" "nav";row-gap:18px}.demo-leg{grid-template-columns:repeat(6,minmax(0,1fr));margin:0 0 12px;max-width:none;gap:6px}.demo-leg button{justify-content:center;padding:6px 0;min-height:48px;font-size:0;gap:0}.demo-leg b{font-size:.9rem;width:32px;height:32px}.demo-ctl{justify-content:center}}
+@media (prefers-reduced-motion:reduce){.moldura img{transition:none}#demoPausa{display:none}}
 /* faq */
 .faq{display:grid;gap:12px;max-width:820px;margin-inline:auto}
 .faq details{background:#fff;border:1px solid var(--linha);border-radius:16px;padding:0 20px;box-shadow:var(--sombra)}
@@ -146,10 +165,42 @@ ul.check .i{width:13px;height:13px;stroke-width:2.4}
         <span class="eyebrow">Acabou a 6×1. E agora?</span>
         <h1>A escala 5×2 da sua equipe, <em>pronta e conferida</em></h1>
         <p class="lead">Duas folgas por semana para cada pessoa, até 42 horas e alguém cobrindo cada falta, folga e intervalo. O app faz essa conta com você, no celular ou no computador.</p>
-        <div class="acoes"><a class="btn btn-ouro" href="#versoes">Ver as versões</a><a class="btn btn-linha sem-seta" href="../app/?demo=1">Testar grátis com exemplo</a></div>
+        <div class="acoes"><a class="btn btn-ouro" href="#versoes">Ver as versões</a><a class="btn btn-linha sem-seta" href="#passo-a-passo">Ver o passo a passo</a></div>
         <p class="miudo">Pagamento único: Essencial R$ 27 ou Completo R$ 47. Sem mensalidade.</p>
       </div>
-      <div class="tela cel"><img src="img/app-inicio-celular.jpg" width="780" height="1688" alt="Tela inicial do app Escala 5×2 com os dois caminhos: montar escala automaticamente ou personalizada"></div>
+      <div class="tela cel"><img src="img/app-escala-celular.jpg" width="780" height="1328" alt="Escala da semana no celular: barra de progresso no topo, turnos e folgas de cada pessoa"></div>
+    </div>
+  </section>
+
+  <section class="bloco demo-sec" id="passo-a-passo" aria-labelledby="demo-tit">
+    <div class="lim demo-grid">
+      <div class="demo-txt">
+        <span class="eyebrow">Passo a passo</span>
+        <h2 class="titulo" id="demo-tit">Uma pergunta por vez, <em>até a escala pronta</em></h2>
+        <p class="lead">Telas reais do app no celular. A barra no topo mostra em que passo você está e o que vem depois.</p>
+      </div>
+      <div class="demo-nav">
+        <ol class="demo-leg" id="demoLeg">
+          <li><button type="button" data-i="0" aria-current="true"><b>1</b>Escolha como montar</button></li>
+          <li><button type="button" data-i="1"><b>2</b>Diga o tipo de negócio</button></li>
+          <li><button type="button" data-i="2"><b>3</b>Conte quando abre</button></li>
+          <li><button type="button" data-i="3"><b>4</b>Conte quem trabalha</button></li>
+          <li><button type="button" data-i="4"><b>5</b>Confira o resumo</button></li>
+          <li><button type="button" data-i="5"><b>6</b>Escala pronta</button></li>
+        </ol>
+        <div class="demo-ctl"><button type="button" class="btn btn-linha sem-seta" id="demoAnt" aria-label="Tela anterior">‹</button><button type="button" class="btn btn-linha sem-seta" id="demoPausa" aria-pressed="false">Pausar</button><button type="button" class="btn btn-linha sem-seta" id="demoProx" aria-label="Próxima tela">›</button></div>
+      </div>
+      <figure class="demo-cel">
+        <div class="moldura" id="demoTelas" aria-live="off">
+          <img src="img/passo-1.jpg" width="780" height="1328" alt="Tela inicial: os botões Montar escala automaticamente e Montar escala personalizada" class="ativo">
+          <img src="img/passo-2.jpg" width="780" height="1328" alt="Passo 1 de 7: que tipo de negócio você tem, com a barra de progresso" loading="lazy">
+          <img src="img/passo-3.jpg" width="780" height="1328" alt="Passo 2 de 7: quando a loja abre, com os dias e horários" loading="lazy">
+          <img src="img/passo-4.jpg" width="780" height="1328" alt="Passo 3 de 7: quantas pessoas trabalham em cada função" loading="lazy">
+          <img src="img/passo-5.jpg" width="780" height="1328" alt="Passo 6 de 7: resumo do que você respondeu, com Mudar em cada parte" loading="lazy">
+          <img src="img/passo-6.jpg" width="780" height="1328" alt="Passo 7 de 7: escala pronta, com o horário de cada pessoa" loading="lazy">
+        </div>
+        <figcaption id="demoCap">1. Escolha como montar</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -176,11 +227,11 @@ ul.check .i{width:13px;height:13px;stroke-width:2.4}
 
   <section class="bloco claro" id="telas">
     <div class="lim">
-      <div class="cab centro"><span class="eyebrow">Telas do app</span><h2 class="titulo">Veja como fica <em>de verdade</em></h2><p class="lead">Telas reais do app, com o exemplo de restaurante que você pode abrir no teste grátis. Os nomes são fictícios.</p></div>
+      <div class="cab centro"><span class="eyebrow">Telas do app</span><h2 class="titulo">Veja como fica <em>de verdade</em></h2><p class="lead">Telas reais do app, com um restaurante de exemplo. Os nomes são fictícios.</p></div>
       <div class="prints">
         <figure><div class="tela"><img src="img/app-escala-pc.jpg" width="2049" height="1230" alt="Escala da semana com turnos, folgas, horas por pessoa e o que falta cobrir" loading="lazy"></div><figcaption>A escala da semana: turnos, folgas, horas de cada pessoa e quanto falta cobrir.</figcaption></figure>
         <div class="lado">
-          <figure><div class="tela"><img src="img/app-relatorio-celular.jpg" width="780" height="1688" alt="Relatório com pessoas, horas contratadas e pontos fora da regra" loading="lazy"></div><figcaption>Relatório em PDF e o horário de cada pessoa para enviar pelo WhatsApp.</figcaption></figure>
+          <figure><div class="tela"><img src="img/app-relatorio-celular.jpg" width="780" height="1328" alt="Relatório com pessoas, horas contratadas e pontos fora da regra" loading="lazy"></div><figcaption>Relatório em PDF e o horário de cada pessoa para enviar pelo WhatsApp.</figcaption></figure>
           <figure><div class="tela"><img src="img/app-mes-pc.jpg" width="2049" height="1230" alt="Mês com feriados e férias" loading="lazy"></div><figcaption>O mês inteiro, com feriados e férias.</figcaption></figure>
         </div>
       </div>
@@ -210,7 +261,6 @@ ul.check .i{width:13px;height:13px;stroke-width:2.4}
           <a class="btn btn-ouro" href="../comprar/?plano=completo">Comprar a Completo — R$ 47</a></article>
       </div>
       <div class="upgrade"><p><b>Já tem a Essencial?</b> Passe para a Completo pagando só a diferença: R$ 20.</p><a class="btn btn-linha" href="../comprar/?plano=upgrade">Pagar a diferença — R$ 20</a></div>
-      <div class="acoes" style="justify-content:center;margin-top:22px"><a class="btn btn-linha sem-seta" href="../app/?demo=1">Testar grátis com exemplo</a></div>
     </div>
   </section>
 
@@ -224,7 +274,6 @@ ul.check .i{width:13px;height:13px;stroke-width:2.4}
         <details><summary>Posso usar em outro aparelho?</summary><p>Sim. No outro aparelho, abra o app, toque em "Já comprei" e cole o seu código de acesso.</p></details>
         <details><summary>Onde ficam os dados da minha equipe?</summary><p>Só no seu aparelho. Nada vai para servidor. Para levar para outro aparelho ou guardar, use "Salvar uma cópia (arquivo)" no menu do app.</p></details>
         <details><summary>O app substitui o contador?</summary><p>Não. A escala é uma simulação de gestão. Antes de aplicar, confira a convenção coletiva da sua categoria e valide com o responsável trabalhista.</p></details>
-        <details><summary>Posso testar antes de comprar?</summary><p>Sim. O teste grátis abre o app completo com um restaurante de exemplo. Nada do que você mudar no exemplo fica salvo.</p></details>
       </div>
     </div>
   </section>
@@ -233,10 +282,25 @@ ul.check .i{width:13px;height:13px;stroke-width:2.4}
     <div class="lim">
       <span class="eyebrow">Método Flávio Santos · Ápice Consultoria</span>
       <h2 class="titulo" style="margin-top:12px">Monte a escala da sua equipe <em>hoje</em></h2>
-      <div class="acoes"><a class="btn btn-ouro" href="../comprar/?plano=completo">Comprar a Completo — R$ 47</a><a class="btn btn-linha" href="../comprar/?plano=essencial">Comprar a Essencial — R$ 27</a><a class="btn btn-linha sem-seta" href="../app/?demo=1">Testar grátis com exemplo</a></div>
+      <div class="acoes"><a class="btn btn-ouro" href="../comprar/?plano=completo">Comprar a Completo — R$ 47</a><a class="btn btn-linha" href="../comprar/?plano=essencial">Comprar a Essencial — R$ 27</a></div>
     </div>
   </section>
 </main>
 <footer class="rodape"><div class="lim">Flávio Santos, consultor empresarial · Ápice Consultoria. <a href="../">Site do Flávio</a> · Dúvidas: <a href="https://wa.me/5511998138350" target="_blank" rel="noopener">WhatsApp do Flávio</a>.</div></footer>
+<script>
+/* demonstrativo: troca sozinho a cada 3 s; os números e as setas trocam à mão; Pausar para; com movimento reduzido, só à mão */
+(() => {
+  const telas = [...document.querySelectorAll('#demoTelas img')], bts = [...document.querySelectorAll('#demoLeg button')], cap = document.getElementById('demoCap'), pausa = document.getElementById('demoPausa'), caixa = document.getElementById('demoTelas');
+  const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches; let i = 0, t = null, parado = calmo;
+  const mostra = (n, mao) => { i = (n + telas.length) % telas.length; telas.forEach((x, k) => x.classList.toggle('ativo', k === i)); bts.forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false')); cap.textContent = bts[i].textContent.replace(/^(\d)/, '$1. '); caixa.setAttribute('aria-live', mao ? 'polite' : 'off'); };
+  const anda = () => { clearInterval(t); t = parado ? null : setInterval(() => mostra(i + 1), 3000); };
+  bts.forEach((b, k) => b.addEventListener('click', () => { mostra(k, true); anda(); }));
+  document.getElementById('demoAnt').addEventListener('click', () => { mostra(i - 1, true); anda(); });
+  document.getElementById('demoProx').addEventListener('click', () => { mostra(i + 1, true); anda(); });
+  pausa.addEventListener('click', () => { parado = !parado; pausa.setAttribute('aria-pressed', String(parado)); pausa.textContent = parado ? 'Continuar' : 'Pausar'; anda(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) clearInterval(t); else anda(); });
+  mostra(0); anda();
+})();
+</script>
 </body>
 </html>

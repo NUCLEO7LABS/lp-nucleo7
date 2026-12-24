@@ -78,7 +78,7 @@ main{padding:calc(var(--topo) + var(--sat) + 16px) 16px calc(var(--tab) + var(--
   .mini-cta p{font-size:.84rem;color:var(--muted);margin:8px 0 12px}
   .mini-cta b{display:block;font-size:.92rem}
   .mini-cta a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;border-radius:11px;border:1px solid var(--line2);background:var(--card);font-weight:700;font-size:.84rem;text-decoration:none;color:var(--text)}
-  .appbar{position:sticky;grid-column:2;inset:auto;padding:0 32px;height:68px}
+  .appbar{position:sticky;grid-column:2;inset:auto;padding:0 32px;height:68px;backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
   .appbar .marca{display:none}
   .appbar .titulo-tela{display:block;font-weight:700;font-size:1.02rem}
   .appbar .acao .b{min-height:40px;padding:0 16px;font-size:.86rem}
@@ -296,6 +296,104 @@ dialog form{display:grid;gap:14px}
 dialog h2{font-size:1.3rem}
 footer.rodape{margin-top:26px;font-size:.78rem;color:var(--muted);line-height:1.55;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 
+
+/* ---------- rodada 4: passo a passo e cores com função ----------
+   azul "caneta" = a ação principal · verde = concluído · âmbar = falta · vermelho = erro */
+:root{--acao:#1f5fd1;--acao2:#184db0;--acao-bg:#e9f0fd;--ok:#1b7a47;--ok-bg:#e3f4ea;--warn:#7a4f00;--warn-bg:#fff3d1;--warn-line:#e6b33e;--bad:#b3261e;--bad-bg:#fdeceb}
+.b.p{background:var(--acao);border-color:var(--acao);color:#fff;box-shadow:0 10px 24px -12px rgba(31,95,209,.65)}
+.b.p:hover{background:var(--acao2);border-color:var(--acao2)}
+.b:disabled{opacity:.42;cursor:not-allowed;box-shadow:none}
+:focus-visible{outline:3px solid var(--acao);outline-offset:2px}
+input:focus,select:focus,textarea:focus{border-color:var(--acao);box-shadow:0 0 0 4px rgba(31,95,209,.16)}
+.chip[aria-pressed="true"]{background:var(--acao);border-color:var(--acao)}
+.op[aria-pressed=true]{background:var(--acao-bg);color:var(--text);border-color:var(--acao);box-shadow:inset 0 0 0 1px var(--acao)}
+.op[aria-pressed=true] span{color:var(--muted)}
+.op[aria-pressed=true] b::before{content:"✓";display:inline-grid;place-items:center;width:22px;height:22px;margin-right:8px;border-radius:50%;background:var(--acao);color:#fff;font-size:.8rem;vertical-align:1px}
+input[type=checkbox]{accent-color:var(--acao)}
+.um .op:first-child{background:var(--acao);border-color:var(--acao)}
+.ajuda{font-size:1.02rem;color:var(--muted);max-width:62ch}
+.rot{font-weight:800;font-size:.95rem}
+.obr{display:inline-flex;align-items:center;height:22px;padding:0 9px;margin-left:6px;border-radius:999px;background:var(--warn-bg);color:var(--warn);font-family:var(--sans);font-size:.7rem;font-weight:800;letter-spacing:.02em;vertical-align:middle;border:1px solid rgba(230,179,62,.55)}
+.opc{font-weight:600;color:var(--muted);font-size:.82rem}
+.campo-msg{grid-column:1/-1;display:flex;gap:8px;align-items:flex-start;font-size:.92rem;font-weight:700;padding:9px 12px;border-radius:12px;max-width:none}
+.campo-msg::before{content:"!";flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;font-size:.75rem;color:#fff;margin-top:1px}
+.campo-msg.falta{background:var(--warn-bg);color:var(--warn)}.campo-msg.falta::before{background:#c98a00}
+.campo-msg.erro{background:var(--bad-bg);color:var(--bad)}.campo-msg.erro::before{background:var(--bad)}
+.tag{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-size:.72rem;font-weight:800;vertical-align:middle}
+.tag.falta{background:var(--warn-bg);color:var(--warn)}.tag.erro{background:var(--bad-bg);color:var(--bad)}
+.conta-p{font-family:var(--sans);font-size:.74rem;font-weight:800;padding:2px 9px;border-radius:999px;vertical-align:middle;margin-left:4px}
+.conta-p.ok{background:var(--ok-bg);color:var(--ok)}.conta-p.falta{background:var(--warn-bg);color:var(--warn)}
+.area.tem-falta{border-color:var(--warn-line)}
+.vazio{display:grid;gap:2px;padding:16px;border:2px dashed var(--line2);border-radius:var(--r-sm);text-align:center;color:var(--muted)}
+.vazio b{color:var(--text)}
+.pisca{animation:pisca 1.6s ease}
+@keyframes pisca{0%,60%{box-shadow:0 0 0 4px rgba(31,95,209,.35)}100%{box-shadow:none}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#estado.salvo{position:fixed;top:calc(var(--sat) + 35px);left:56px;z-index:40;display:inline-flex;align-items:center;height:20px;padding:0 10px;border-radius:999px;background:var(--ok-bg);color:var(--ok);font-size:.78rem;font-weight:800;white-space:nowrap}
+#estado.salvo.demo{background:var(--warn-bg);color:var(--warn)}
+#estado:empty{display:none!important}
+/* barra de progresso */
+#passos:empty,#barra:empty{display:none}
+#passos{position:sticky;top:calc(var(--topo) + var(--sat));z-index:20;margin:-8px -16px 16px}
+#barra{position:sticky;bottom:0;z-index:20;margin:20px -16px 0}
+.passos{padding:10px 16px 12px;background:rgba(250,248,243,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.passos-txt{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;max-width:none;font-size:.95rem}
+.passos-txt b{color:var(--acao);font-weight:800}
+.atual-nome{font-weight:800;font-family:var(--titulo)}
+.prox{flex-basis:100%;font-size:.8rem;color:var(--muted);font-weight:600}
+.trilho{height:8px;margin:8px 0 10px;border-radius:999px;background:#e7e3d9;overflow:hidden}
+.trilho i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--ok),var(--acao));transition:width .45s cubic-bezier(.2,.7,.2,1)}
+.passos ol{list-style:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px}
+.passos li>*{display:grid;justify-items:center;gap:4px;width:100%;padding:2px 0;color:inherit;text-decoration:none;font-size:.68rem;font-weight:700;text-align:center;line-height:1.15}
+.passos li{color:var(--dim)}
+.bola{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:2px solid #d6d1c5;background:var(--card);font-weight:800;font-size:.95rem}
+.bola svg.i{width:18px;height:18px;stroke-width:2}
+.passos li.ok{color:var(--ok)}.passos li.ok .bola{background:var(--ok);border-color:var(--ok);color:#fff}
+.passos li.atual{color:var(--text)}.passos li.atual .bola{background:var(--acao);border-color:var(--acao);color:#fff;box-shadow:0 0 0 4px var(--acao-bg)}
+.passos li.atual .nome{font-weight:800}
+.passos li.falta{color:var(--warn)}.passos li.falta .bola{background:var(--warn-bg);border-color:var(--warn-line);color:var(--warn)}
+.passos li.depois .bola{opacity:.6}
+/* barra fixa embaixo: Voltar e Continuar */
+	.barra{padding:10px 16px calc(12px + var(--sab));display:grid;gap:8px;background:rgba(255,255,255,.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);box-shadow:0 -14px 30px -22px rgba(22,37,43,.35)}
+.barra .bts{display:grid;grid-template-columns:minmax(96px,auto) minmax(0,1fr);gap:10px}
+.barra .b{min-height:56px;font-size:1.02rem;border-radius:15px;white-space:normal}
+.barra a.b{text-decoration:none}
+.motivo{display:flex;gap:8px;align-items:center;font-size:.9rem;font-weight:700;padding:8px 12px;border-radius:12px;max-width:none}
+.motivo.falta{background:var(--warn-bg);color:var(--warn)}.motivo.erro{background:var(--bad-bg);color:var(--bad)}
+body.com-passos .tabbar{display:none}
+body.com-passos main{padding-bottom:16px}
+/* o que falta */
+.faltas{border:1px solid var(--warn-line);background:#fffaf0;border-radius:var(--r);margin-bottom:16px;box-shadow:var(--sombra)}
+.faltas.tudo{border-color:rgba(27,122,71,.35);background:#f4fbf6}
+.faltas summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 16px;font-size:.96rem}
+.faltas summary::-webkit-details-marker{display:none}
+.faltas summary b{flex:1}
+.faltas .abre{font-size:.82rem;font-weight:800;color:var(--acao)}
+.pontos{display:flex;gap:4px}.pontos i{width:10px;height:10px;border-radius:50%}
+.pontos i.ok{background:var(--ok)}.pontos i.falta{background:#d99a00}
+.faltas ul{list-style:none;display:grid;gap:6px;padding:0 10px 12px}
+.faltas li button{width:100%;display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:10px;border-radius:14px;background:var(--card);border:1px solid var(--line);min-height:56px}
+.faltas li button:hover{border-color:var(--acao)}
+.faltas .st{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff}
+.faltas li.ok .st{background:var(--ok)}.faltas li.falta .st{background:#d99a00}
+.faltas .tx{display:grid}.faltas .tx span{font-size:.86rem;color:var(--muted)}
+.faltas li.falta .tx span{color:var(--warn);font-weight:700}
+.faltas .vai{font-size:1.4rem;color:var(--acao);font-weight:800}
+/* resumo com ✓ */
+.ent li{align-items:flex-start}
+.ent .st{flex:none !important;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--ok);margin-top:2px}
+.ent .ff .st{background:#d99a00}
+.ent li>.b{flex:none}
+@media (min-width:960px){
+  #estado.salvo{top:20px;left:calc(50% + 132px);transform:translateX(-50%);height:28px}
+  #passos{top:0;margin:0 -32px 20px}.passos{padding:14px 32px}
+  .passos li>*{font-size:.78rem}
+  #barra{margin:24px -32px 0}.barra{padding:14px 32px}
+  .barra .bts{grid-template-columns:160px minmax(0,420px);justify-content:end}
+  .lateral nav a.ok svg.i{color:var(--ok)}
+  .lateral nav a.ok .n{color:transparent;position:relative}.lateral nav a.ok .n::after{content:"✓";position:absolute;right:0;color:var(--ok);font-weight:800;font-size:.9rem}
+  .lateral nav a.falta .n{color:var(--warn);font-weight:800}
+}
 @media(max-width:480px){
   .gd th:first-child,.gd td:first-child{width:92px;hyphens:auto;overflow-wrap:break-word;font-size:.76rem;padding-left:6px}
   .gd{min-width:660px}
@@ -321,6 +419,11 @@ footer.rodape{margin-top:26px;font-size:.78rem;color:var(--muted);line-height:1.
   <symbol id="i-escala" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="m8.5 14.5 2.3 2.3 4.7-4.6"/></symbol>
   <symbol id="i-mes" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4M7.5 13h2M11 13h2M14.5 13h2M7.5 16.5h2M11 16.5h2"/></symbol>
   <symbol id="i-relatorio" viewBox="0 0 24 24"><path d="M7 8V3.5h10V8M7 17H5a1.5 1.5 0 0 1-1.5-1.5v-6A1.5 1.5 0 0 1 5 8h14a1.5 1.5 0 0 1 1.5 1.5v6A1.5 1.5 0 0 1 19 17h-2"/><path d="M7 14h10v6.5H7z"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-dono" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/><path d="m15.5 4 1-1.5 1 1.5"/></symbol>
+  <symbol id="i-pico" viewBox="0 0 24 24"><path d="M3.5 18.5 9 12l3.5 3.5L20.5 6"/><path d="M15 6h5.5v5.5"/></symbol>
+  <symbol id="i-lista" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="m3.5 6.5 1.2 1.2 2-2.2M3.5 12l1.2 1.2 2-2.2M3.5 17.5l1.2 1.2 2-2.2"/></symbol>
   <symbol id="i-msg" viewBox="0 0 24 24"><path d="M20 11.6a8 8 0 0 1-11.8 7l-4.2 1.2 1.2-4A8 8 0 1 1 20 11.6z"/></symbol>
 </svg>
 
@@ -353,8 +456,10 @@ footer.rodape{margin-top:26px;font-size:.78rem;color:var(--muted);line-height:1.
 
 <div class="miolo">
 <main>
-  <div class="teste" id="teste" aria-label="Versão em teste"></div>
+  <div class="teste" id="teste" aria-label="Versão do app"></div>
+  <div id="passos"></div>
   <div id="tela"><section><h1>Escala 5×2</h1><p class="sub">Carregando sua escala…</p></section></div>
+  <div id="barra"></div>
   <footer class="rodape"><span id="onde">Os dados ficam salvos só neste aparelho.</span> A escala é uma simulação de gestão: antes de aplicar, confira a convenção coletiva da sua categoria e valide com o responsável trabalhista. Método Flávio Santos, Ápice Consultoria.</footer>
 </main>
 </div>
@@ -377,8 +482,8 @@ const CONFIG = {
 };
 </script>
 <!-- lógica do Ápice Equipes (Flávio Santos): motor, modelos, relatório, leitor, guia e mês sem alteração de cálculo -->
-<script src="motor.js?v=12"></script><script src="modelos.js?v=12"></script><script src="relatorio.js?v=12"></script><script src="leitor.js?v=12"></script><script src="guia.js?v=12"></script><script src="mes.js?v=12"></script><script src="app.js?v=12"></script><script src="voz.js?v=12"></script>
-<script src="jspdf.umd.min.js?v=12" async></script>
+<script src="motor.js?v=13"></script><script src="modelos.js?v=13"></script><script src="relatorio.js?v=13"></script><script src="leitor.js?v=13"></script><script src="guia.js?v=13"></script><script src="mes.js?v=13"></script><script src="app.js?v=13"></script><script src="voz.js?v=13"></script>
+<script src="jspdf.umd.min.js?v=13" async></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));

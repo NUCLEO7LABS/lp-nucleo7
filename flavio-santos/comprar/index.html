@@ -70,8 +70,8 @@ ul.check{list-style:none;display:grid;gap:12px;margin:26px 0 0}
 ul.check li{display:flex;gap:12px;align-items:flex-start;color:var(--tinta-2);font-size:.96rem}
 ul.check span{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--ouro-bg);color:var(--ouro-esc);margin-top:1px}
 ul.check .i{width:13px;height:13px;stroke-width:2.4}
-.gratis{margin-top:18px;font-size:.92rem;color:var(--tinta-3)}
-.gratis a,.gratis button{text-decoration:underline;text-underline-offset:3px;background:none;border:0;color:inherit;cursor:pointer;padding:0}
+.extra{margin-top:18px;font-size:.92rem;color:var(--tinta-3)}
+.extra a,.extra button{text-decoration:underline;text-underline-offset:3px;background:none;border:0;color:inherit;cursor:pointer;padding:0}
 .planos{display:grid;gap:14px;margin-top:26px}
 .plano{background:#fff;border:1px solid var(--linha-2);border-radius:var(--raio);padding:20px 22px;display:grid;gap:10px;box-shadow:var(--sombra);cursor:pointer;transition:border-color .3s,box-shadow .3s}
 .plano:has(input:checked){border-color:var(--ouro);background:linear-gradient(170deg,#fffaf0,#fff 60%);box-shadow:0 0 0 4px rgba(201,166,107,.18),var(--sombra-2)}
@@ -108,7 +108,7 @@ ul.check .i{width:13px;height:13px;stroke-width:2.4}
 <header class="nav">
   <div class="caixa">
     <a href="../" class="marca" aria-label="Flávio Santos, início"><span class="logo"><img src="../img/apice-marca.png" alt=""></span><span><b>Flávio Santos</b><small>Consultor empresarial · Ápice</small></span></a>
-    <a href="../app/?demo=1" class="contato">Testar o app</a>
+    <a href="../escala-5x2/" class="contato">Conhecer o app</a>
   </div>
 </header>
 
@@ -145,7 +145,7 @@ ul.check .i{width:13px;height:13px;stroke-width:2.4}
           <label class="campo" id="upCampo">Código de acesso da Essencial<input id="codEss" maxlength="200" autocomplete="off" spellcheck="false"></label>
         </div>
       </div>
-      <p class="gratis"><span id="mostrarUpW"><button type="button" id="mostrarUp">Já tem a Essencial? Pague só a diferença (R$ 20)</button> · </span><a href="../app/?demo=1">Testar o app com um exemplo</a></p>
+      <p class="extra"><span id="mostrarUpW"><button type="button" id="mostrarUp">Já tem a Essencial? Pague só a diferença (R$ 20)</button></span></p>
     </div>
 
     <div class="diag" id="caixa">

@@ -77,10 +77,10 @@ const PAGO = ['testarTudo', 'testar', 'criar', 'montar', 'montarIr', 'reforco', 
 const completo = () => Ponte.plano === 'completo', selo = () => completo() ? '' : '<span class="selo">Completo</span>';
 function convite() { const c = ACESSO.comprado(); ed = { fn: () => Ponte.manda('quero-completo') }; $('dlg').innerHTML = `<form method="dialog"><h2>Este recurso é da versão Completo</h2><p>Nela, você conta como é o seu negócio e o app:</p><ul style="margin:0;padding-left:20px"><li>calcula quantas pessoas você precisa;</li><li>monta os turnos e as folgas;</li><li>sugere reforço onde falta gente;</li><li>remonta a escala quando alguém sai de férias.</li></ul>${c === 'completo' ? '' : c === 'essencial' ? '<p>Você já tem a Essencial: pague só a diferença, <b>R$ 20</b>, pagamento único. Pix, cartão ou boleto.</p>' : '<p><b>R$ 47</b>, pagamento único. Pix, cartão ou boleto.</p>'}<div class="lin"><button class="b p" value="sim">${c === 'completo' ? 'Usar a versão Completo' : c === 'essencial' ? 'Liberar a Completo por + R$ 20' : 'Comprar a versão Completo · R$ 47'}</button>${c === 'completo' ? '' : '<button class="b" type="button" id="jaComprei">Já comprei</button>'}<button class="b" value="nao">Agora não</button></div></form>`; $('dlg').showModal(); const j = $('jaComprei'); if (j) j.onclick = jaComprei; }
 function jaComprei() { ed = { fn: () => ACESSO.usar($('dcod')?.value) }; $('dlg').innerHTML = `<form method="dialog"><h2>Já comprei o app</h2><p class="sub">Cole o código de acesso que apareceu depois do pagamento.</p><input id="dcod" aria-label="Código de acesso" maxlength="200" autocomplete="off" spellcheck="false"><div class="lin"><button class="b p" value="sim">Liberar</button><button class="b" value="nao">Cancelar</button></div></form>`; if (!$('dlg').open) $('dlg').showModal(); $('dcod').focus(); }
-// sem código válido (e sem ?demo) o app não abre o uso: mostra as duas versões, "Já comprei" e o link de teste
+// sem código válido (e sem ?demo) o app não abre o uso: mostra as duas versões e "Já comprei"
 const telaCompra = () => `<section class="guia"><div class="boas"><div class="selo-logo"><img src="../img/apice-marca.png" alt="Ápice Consultoria"></div><span class="eyebrow">Acabou a 6×1. E agora?</span></div><div class="gr"><h1>Escolha a sua versão do app</h1><p>Pagamento único, sem mensalidade. Pix, cartão ou boleto. Seus dados ficam só neste aparelho.</p></div>
 <div class="ops um"><a class="op" href="${ACESSO.COMPRA}?plano=completo" style="text-decoration:none"><b>Completo · R$ 47</b><span>O app calcula a equipe, monta os turnos e as folgas, sugere reforço e remonta a escala nas férias. Inclui tudo da Essencial.</span></a><a class="op" href="${ACESSO.COMPRA}?plano=essencial" style="text-decoration:none;color:inherit"><b>Essencial · R$ 27</b><span>Você lança áreas, pessoas e horários, e o app confere as regras, mostra onde falta gente, monta o mês e o PDF.</span></a></div>
-<div class="lin"><button class="b" data-a="jaComprei">Já comprei</button><a class="b" href="?demo=1#inicio" style="text-decoration:none">Testar o app com um exemplo</a></div>
+<div class="lin"><button class="b" data-a="jaComprei">Já comprei</button></div>
 <div class="autor"><img src="../img/flavio.jpg" alt=""><span><b>Método Flávio Santos</b>Ápice Consultoria</span></div></section>`;
 function mudouPlano() { ui.msg = ''; if (!completo() && TELAS_PAGAS.includes(location.hash.slice(1))) ir('inicio'); else render(); }
 
@@ -102,7 +102,7 @@ function porPico() { const pk = S.picos || [];
     else if ((!pk.length || a.det) && a.fora != null) { if (a.detF) a.faixas = a.detF; delete a.detF; delete a.fora; delete a.cheio; }
     if (pk.length && a.fora != null) { a.px = pk; a.faixas.forEach(f => f.qtd = a.cheio); } else delete a.px; } }
 function juntaFaixas(fs, qtd) { const m = new Map(); for (let d = 0; d < 7; d++) { const l = fs.filter(f => f.qtd > 0 && f.dias.includes(d)).map(f => [f.de, f.ate <= f.de ? f.ate + 1440 : f.ate]).sort((x, y) => x[0] - y[0]), r = []; for (const x of l) if (r.length && x[0] <= r.at(-1)[1]) r.at(-1)[1] = Math.max(r.at(-1)[1], x[1]); else r.push([...x]); for (const [a, b] of r) { const k = a + '-' + b; if (!m.has(k)) m.set(k, { id: uid(), dias: [], de: a, ate: b % 1440, qtd }); m.get(k).dias.push(d); } } return [...m.values()]; }
-function guarda() { S.soc = 1; porPico(); Ponte.salva({ S, g: guia.foto() }); }
+function guarda() { S.soc = 1; porPico(); Ponte.salva({ S, g: guia.foto() }); salvo(); if (carregou) atualizaBarra(); }
 function muda(fn, { velha = false, desenha = true } = {}) { hist.push(JSON.stringify(S)); if (hist.length > 60) hist.shift(); fn(); if (velha) S.velha = true; guarda(); if (desenha) render(); }
 // dono cadastrado como pessoa da equipe: é ele mesmo quem cobre, não um segundo dono. S.apoio.pid: id da pessoa; '' = é outra pessoa; sem valor = usa quem estiver como sócio
 const semAc = t => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(), deGestao = id => /\b(gestao|gerencia|administracao|administrativo|direcao|diretoria|dono|dona|proprietari[oa]|socio)\b/.test(semAc(S.areas.find(a => a.id === id)?.nome));
@@ -181,12 +181,12 @@ const proximo = (h, t) => `<div class="lin"><a class="b p" href="#${h}" style="t
 const faixaTxt = t => `${relogio(t.in)} às ${relogio(t.out)}` + (t.bs != null ? `, intervalo ${relogio(t.bs)} às ${relogio(t.be)}` : '');
 
 const telas = {
-negocio: () => `<section><div class="gr"><h1>Seu negócio</h1><p class="sub">Nome, tipo de negócio e quando abre.</p></div>
+negocio: () => `<section><div class="gr"><h1>Como é o seu negócio e quando ele abre?</h1><p class="ajuda">Marque os dias e o horário em que a casa atende o público. Exemplo: segunda a sábado, das 8h às 18h.</p></div>
 ${S.exemplo ? `<div class="nota lin"><span style="flex:1 1 260px">Você está vendo um exemplo pronto, com nomes fictícios.</span><button class="b p" data-a="zerar">Começar com o meu negócio</button></div>` : ''}
-<div class="gr c2"><label>Nome do negócio<input id="nome" value="${esc(S.neg.nome)}" placeholder="Sai no relatório" data-c="neg.nome"></label>
-<label>Segmento<select id="seg" data-c="seg">${Object.entries(Modelos).map(([k, m]) => `<option value="${k}" ${S.neg.seg === k ? 'selected' : ''}>${m.nome}</option>`).join('')}</select></label>${S.neg.seg === 'outro' ? `<label>Informe:<input id="segOutro" value="${esc(S.neg.outro || '')}" placeholder="Ex.: pet shop, academia, oficina" maxlength="60" data-c="neg.outro"></label>` : ''}
-<label>Responsável pela escala<input id="resp" value="${esc(S.neg.resp)}" data-c="neg.resp"></label></div>
-<div class="gr"><h2>Quando a casa abre para o público</h2><div>${S.horas.map((h, d) => `<div class="dia"><label class="ck"><input type="checkbox" id="ab${d}" data-c="ab" data-d="${d}" ${h.ab ? 'checked' : ''}>${DIAL[d]}</label>${h.ab ? `<input type="time" id="hd${d}" aria-label="${DIAL[d]}, abre" value="${relogio(h.de)}" data-c="h.de" data-d="${d}"><input type="time" id="ha${d}" aria-label="${DIAL[d]}, fecha" value="${relogio(h.ate)}" data-c="h.ate" data-d="${d}">` : '<span class="sub">Fechado</span>'}</div>`).join('')}</div>
+<div class="gr c2"><label><span>Nome do negócio <span class="opc">opcional</span></span><input id="nome" value="${esc(S.neg.nome)}" placeholder="Ex.: Padaria Pão Quente" data-c="neg.nome"></label>
+<label><span>Segmento <span class="obr">Obrigatório</span></span><select id="seg" data-c="seg">${Object.entries(Modelos).map(([k, m]) => `<option value="${k}" ${S.neg.seg === k ? 'selected' : ''}>${m.nome}</option>`).join('')}</select></label>${S.neg.seg === 'outro' ? `<label>Informe:<input id="segOutro" value="${esc(S.neg.outro || '')}" placeholder="Ex.: pet shop, academia, oficina" maxlength="60" data-c="neg.outro"></label>` : ''}
+ <label><span>Responsável pela escala <span class="opc">opcional</span></span><input id="resp" value="${esc(S.neg.resp)}" data-c="neg.resp"></label></div>
+<div class="gr" id="dias"><h2>Quando a casa abre para o público <span class="obr">Obrigatório</span></h2>${S.horas.some(h => h.ab) ? '' : '<p class="campo-msg falta">Marque pelo menos um dia em que a casa abre.</p>'}<div>${S.horas.map((h, d) => `<div class="dia"><label class="ck"><input type="checkbox" id="ab${d}" data-c="ab" data-d="${d}" ${h.ab ? 'checked' : ''}>${DIAL[d]}</label>${h.ab ? `<input type="time" id="hd${d}" aria-label="${DIAL[d]}, abre" value="${relogio(h.de)}" data-c="h.de" data-d="${d}"><input type="time" id="ha${d}" aria-label="${DIAL[d]}, fecha" value="${relogio(h.ate)}" data-c="h.ate" data-d="${d}">` : '<span class="sub">Fechado</span>'}${h.ab && h.de === h.ate ? '<p class="campo-msg erro">Fecha na mesma hora em que abre. Confira os horários.</p>' : ''}</div>`).join('')}</div>
 <p class="sub">Preparação antes de abrir e limpeza depois de fechar entram na próxima etapa, área por área.</p></div>
 <div class="gr"><h2>Horários de pico</h2><p class="sub">São as horas de mais movimento, em que o quadro precisa estar completo. No resto do dia, a casa funciona com menos gente.</p>
 ${(S.picos || []).map(p => `<div class="faixa">${hora('kd' + p.id, p.de, 'Das', `data-c="k.de" data-f="${p.id}"`)}${hora('ka' + p.id, p.ate, 'Até', `data-c="k.ate" data-f="${p.id}"`)}<button class="x" aria-label="Remover horário de pico" data-a="apagarPico" data-f="${p.id}">×</button>${chipsDias(p.dias, `data-a="picoDia" data-f="${p.id}"`, cfg().aberto)}${avisoPico(p) ? `<p class="nota olho" style="grid-column:1/-1">${avisoPico(p)}</p>` : ''}</div>`).join('')}
@@ -195,30 +195,30 @@ ${(S.picos || []).map(p => `<div class="faixa">${hora('kd' + p.id, p.de, 'Das', 
 <div class="gr"><h2>Regra da jornada</h2><div class="chips"><button class="chip" aria-pressed="${S.limite === 42}" data-a="limite" data-v="42">42h por semana (agora)</button><button class="chip" aria-pressed="${S.limite === 40}" data-a="limite" data-v="40">40h (a partir de 16/12/2027)</button></div>
 <p>${S.limite}h por semana em 5 dias dá ${hm(S.limite * 12)} por dia. Na folha, isso corresponde a <b>${S.limite * 5} horas por mês</b>, já com os descansos pagos.</p>
 <label class="ck"><input type="checkbox" id="cct" data-c="cct" ${S.cct ? 'checked' : ''}><span>Tenho convenção ou acordo coletivo que autoriza dias com horas diferentes. <span class="sub">Sem isso, o app não passa de ${hm(S.limite * 12)} por dia.</span></span></label></div>
-${proximo('areas', 'Definir as áreas')}</section>`,
+</section>`,
 
-areas: () => `<section><div class="gr"><h1>De quantas pessoas cada área precisa?</h1><p class="sub">Informe quantas pessoas precisam estar trabalhando ao mesmo tempo em cada horário. Não é o total de contratados.</p>${S.picos?.length ? `<p class="sub"><b>Pico:</b> ${picoTxt()}. <a href="#negocio" style="color:inherit">Mudar</a></p>` : ''}</div>${pedePico()}
+areas: () => `<section><div class="gr"><h1>De quantas pessoas cada área precisa?</h1><p class="ajuda">Diga quantas pessoas precisam estar trabalhando ao mesmo tempo em cada horário. Não é o total de contratados. Exemplo: no caixa, 1 pessoa das 8h às 18h.</p>${S.picos?.length ? `<p class="sub"><b>Pico:</b> ${picoTxt()}. <a href="#negocio" style="color:inherit">Mudar</a></p>` : ''}</div>${pedePico()}
 <div class="lin"><button class="b p" data-a="testarTudo" ${ui.ocup ? 'disabled' : ''}>Calcular a equipe de todas as áreas${selo()}</button></div>${aviso()}
 ${S.areas.map(a => { const dm = Motor.demanda(a, cfg().aberto), r = S.dim[a.id], vale = r && r.chave === chaveDim(a), tem = daArea(a.id).length;
-  return `<article class="area"><div class="lin"><label style="flex:1 1 200px">Nome da área<input id="an${a.id}" value="${esc(a.nome)}" data-c="a.nome" data-i="${a.id}"></label><button class="b l" data-a="apagarArea" data-i="${a.id}">Remover área</button></div>
+  return `<article class="area${dm.semana ? '' : ' tem-falta'}" id="ar${a.id}"><div class="lin"><label style="flex:1 1 200px">Nome da área<input id="an${a.id}" value="${esc(a.nome)}" data-c="a.nome" data-i="${a.id}"></label><button class="b l" data-a="apagarArea" data-i="${a.id}">Remover área</button></div>
 <label class="ck"><input type="checkbox" id="cr${a.id}" data-c="a.critica" data-i="${a.id}" ${a.critica ? 'checked' : ''}><span>Este posto não pode ficar vazio <span class="sub">(farmacêutico, assistência, caixa)</span></span></label>
 ${S.picos?.length ? `<div class="chips"><button class="chip" aria-pressed="${a.fora != null}" data-a="modoArea" data-v="pico" data-i="${a.id}">Pelo horário de pico</button><button class="chip" aria-pressed="${a.fora == null}" data-a="modoArea" data-v="det" data-i="${a.id}">Hora a hora</button></div>` : ''}
 ${a.fora != null ? `<div class="gr c2"><label>Pessoas no pico (quadro completo)<input type="number" min="1" max="40" inputmode="numeric" id="ac${a.id}" value="${a.cheio}" data-c="a.cheio" data-i="${a.id}"></label><label>Mínimo fora do pico<input type="number" min="0" max="40" inputmode="numeric" id="af${a.id}" value="${a.fora}" data-c="a.fora" data-i="${a.id}"></label></div><p class="sub">${tem ? `${pl(tem, 'pessoa cadastrada', 'pessoas cadastradas')} nesta área. ` : ''}Horário em que a área funciona:</p>` : ''}
 ${a.faixas.map(f => `<div class="faixa">${hora('fd' + f.id, f.de, 'Das', `data-c="f.de" data-i="${a.id}" data-f="${f.id}"`)}${hora('fa' + f.id, f.ate, 'Até', `data-c="f.ate" data-i="${a.id}" data-f="${f.id}"`)}${a.fora != null ? '' : `<label>Pessoas<input type="number" min="0" max="40" inputmode="numeric" id="fq${f.id}" value="${f.qtd}" data-c="f.qtd" data-i="${a.id}" data-f="${f.id}"></label>`}<button class="x" aria-label="Remover horário" data-a="apagarFaixa" data-i="${a.id}" data-f="${f.id}">×</button>${chipsDias(f.dias, `data-a="faixaDia" data-i="${a.id}" data-f="${f.id}"`, cfg().aberto)}</div>`).join('')}
-<div class="lin"><button class="b" data-a="novaFaixa" data-i="${a.id}">Adicionar horário</button></div>
+${dm.semana ? '' : '<p class="campo-msg falta">Falta dizer quantas pessoas trabalham ao mesmo tempo nesta área. Coloque pelo menos 1 em um horário.</p>'}<div class="lin"><button class="b" data-a="novaFaixa" data-i="${a.id}">+ Adicionar horário</button></div>
 <div class="num"><div><strong>${dec(dm.semana / 60)}h</strong><span>de trabalho por semana</span></div><div><strong>${dec(dm.semana / 60 / S.limite)}</strong><span>pessoas na divisão por ${S.limite}h</span></div>${vale && completo() ? `<div><strong>${r.n ?? '+' + (r.piso + 10)}</strong><span>pessoas para cobrir hora a hora</span></div>` : ''}</div>
 ${vale && completo() ? resultado(a, r, tem) : `<div class="lin"><button class="b" data-a="testar" data-i="${a.id}" ${ui.ocup || !dm.semana ? 'disabled' : ''}>Calcular quantas pessoas preciso${selo()}</button></div>`}</article>`; }).join('')}
-<div class="lin"><button class="b" data-a="novaArea">Adicionar área</button></div>${proximo('equipe', 'Cadastrar a equipe')}</section>`,
+<div class="lin"><button class="b" data-a="novaArea">+ Adicionar área</button></div></section>`,
 
-equipe: () => `<section><div class="gr"><h1>Quem trabalha em cada área?</h1><p class="sub">Cada pessoa tem o próprio horário. ${completo() ? 'Defina você mesmo ou deixe o app sugerir o melhor.' : 'Informe o horário e as folgas, e lance na escala.'}</p></div>
-${S.areas.map(a => { const eq = daArea(a.id); return `<div><div class="lin" style="justify-content:space-between"><h2>${esc(a.nome)}</h2><button class="b" data-a="novaPes" data-i="${a.id}">Adicionar pessoa</button></div><div style="margin-top:12px">${eq.map(cartao).join('') || '<p class="sub">Ninguém cadastrado nesta área.</p>'}</div></div>`; }).join('')}
+equipe: () => `<section><div class="gr"><h1>Quem trabalha em cada área?</h1><p class="ajuda">Cadastre cada pessoa na área em que ela trabalha. ${completo() ? 'Você pode definir o horário ou deixar o app sugerir.' : 'Depois informe o horário e as folgas e toque em Lançar na escala.'} Exemplo: Ana e Beto no atendimento, Carla no caixa.</p></div>
+${S.areas.map(a => { const eq = daArea(a.id); return `<div id="eq${a.id}"><div class="lin" style="justify-content:space-between"><h2>${esc(a.nome)} <span class="conta-p ${eq.length ? 'ok' : 'falta'}">${eq.length ? pl(eq.length, 'pessoa', 'pessoas') : 'ninguém ainda'}</span></h2><button class="b" data-a="novaPes" data-i="${a.id}">+ Adicionar pessoa</button></div><div style="margin-top:12px">${eq.map(cartao).join('') || `<div class="vazio"><b>Ainda não tem ninguém em ${esc(a.nome)}.</b><span>Toque em + Adicionar pessoa.</span></div>`}</div></div>`; }).join('')}
 <div class="area"><h2>Quem cobre intervalos e folgas?</h2>${completo() ? '' : '<p class="sub">O app não muda o horário de ninguém: ele usa esta regra para mostrar, na Escala, quem cobre cada falta.</p>'}<label class="ck"><input type="checkbox" id="apd" data-c="apoio" ${S.apoio?.dono ? 'checked' : ''}><span>O dono cobre quando falta alguém</span></label>
 ${S.apoio?.dono ? `<label style="max-width:360px">O dono está na lista da equipe?<select id="dpid" data-c="donoPid"><option value="">Não, a lista só tem funcionários</option>${S.pess.map(p => `<option value="${p.id}" ${p === donoP() ? 'selected' : ''}>Sim, é ${esc(p.nome)}</option>`).join('')}</select></label>${donoP() ? `<p class="sub">${esc(donoP().nome)} fica disponível o dia todo e cobre um posto de cada vez.${areasOp().length < S.areas.length ? ` A área ${esc(S.areas.find(a => a.id === donoP().area).nome)} não conta como posto a cobrir.` : ''}</p>` : ''}<div><p class="sub">Dias em que ele pode</p>${chipsDias(S.apoio.dias, 'data-a="apDia"', cfg().aberto)}</div><div><p class="sub">Áreas em que ele pode ficar</p><div class="chips">${S.areas.map(a => `<button class="chip" aria-pressed="${S.apoio.areas.includes(a.id)}" data-a="apArea" data-i="${a.id}">${esc(a.nome)}</button>`).join('')}</div></div>` : ''}
 ${S.areas.length > 1 ? `<div><p class="sub">Áreas em que os funcionários podem se revezar. Exige treino e função compatível.</p><div class="chips">${S.areas.map(a => `<button class="chip" aria-pressed="${!!S.apoio?.ajuda.includes(a.id)}" data-a="apAjuda" data-i="${a.id}">${esc(a.nome)}</button>`).join('')}</div></div>` : ''}</div>
-${completo() ? `${aviso()}<div class="lin"><button class="b p" data-a="montarIr" ${ui.ocup ? 'disabled' : ''}>Montar a escala</button></div>` : `<div class="lin"><button class="b p" data-a="irEscala">Ver a escala</button><button class="b" data-a="montarIr">Montar turnos e folgas sozinho${selo()}</button></div>`}</section>`,
+${completo() ? aviso() : `<div class="lin"><button class="b" data-a="montarIr">Montar turnos e folgas sozinho${selo()}</button></div>`}</section>`,
 
 escala: () => {
-  if (!S.pess.length) return `<section><h1>A escala aparece aqui</h1><p class="sub">Primeiro cadastre quem trabalha em cada área.</p>${proximo('equipe', 'Cadastrar a equipe')}</section>`;
+  if (!S.pess.length) return `<section><h1>A escala aparece aqui</h1><div class="vazio"><b>Ainda não tem ninguém na equipe.</b><span>Volte ao passo Equipe e toque em + Adicionar pessoa.</span></div>${proximo('equipe', 'Cadastrar a equipe')}</section>`;
   const c = cfg(), C = cobertura(), L = C.L, R = conferencia(), F = frases(L), erros = R.flatMap(r => r.itens.filter(i => i.nivel === 'erro').map(i => ({ ...i, p: r.p }))), avisos = R.flatMap(r => r.itens.filter(i => i.nivel === 'aviso').map(i => ({ ...i, p: r.p })));
   const tot = L.reduce((s, x) => s + x.total, 0), pronta = Object.keys(S.escala).length > 0; ui.sem = Math.min(ui.sem, c.semanas - 1); if (!S.horas[ui.dia].ab) ui.dia = S.horas.findIndex(h => h.ab); if (ui.dia < 0) ui.dia = 0;
   const areas = S.areas.filter(a => ui.area === 'todas' || a.id === ui.area);
@@ -235,17 +235,18 @@ ${linhaDoDia(areas, L, C.blocos)}
 ${listaApoio(C)}${F.length ? `<div class="gr"><h2>Onde falta gente</h2><ul class="lst">${F.slice(0, 12).map(f => `<li><span>${f.area.critica && f.g.zero ? '<b>Posto obrigatório.</b> ' : ''}${esc(f.txt)}</span><button class="b" data-a="verDia" data-v="${f.g.w}" data-d="${f.g.d}">Ver o dia</button></li>`).join('')}</ul>${F.length > 12 ? `<p class="sub">E mais ${F.length - 12} horários menores.</p>` : ''}
 ${!completo() ? `<div class="nota lin"><span style="flex:1 1 260px">O app pode calcular o melhor reforço para estes horários.</span><button class="b" data-a="reforco">Ver sugestão${selo()}</button></div>` : L.map(x => { const r = Motor.reforco(x.a, c, x); if (!r) return ''; return `<div class="nota lin"><span style="flex:1 1 280px"><b>Reforço para ${esc(x.a.nome)}:</b> uma pessoa das ${relogio(r.t.in)} às ${relogio(r.t.out)}, ${r.dias.map(d => DIAS[d].toLowerCase() + (d === 6 ? ` da semana ${r.domW + 1}` : '')).join(', ')} (${dec(r.horas)}h${r.dias.includes(6) ? ' na semana cheia' : ' por semana'}), cobre ${Math.round(r.resolve * 100)}% do que falta.</span><button class="b" data-a="reforco" data-i="${x.a.id}">Adicionar na escala</button></div>`; }).join('')}</div>` : ''}
 ${erros.length ? `<div class="gr"><h2>Fora da regra</h2><ul class="lst">${erros.map(problema).join('')}</ul></div>` : ''}${avisos.length ? `<div class="gr"><h2>Para conferir</h2><ul class="lst">${avisos.map(problema).join('')}</ul></div>` : ''}
-<div class="lin"><a class="b p" href="#mes" style="text-decoration:none">Ver a escala do mês</a><a class="b" href="#relatorio" style="text-decoration:none">Ver o relatório</a></div></section>`;
+</section>`;
 },
 
 relatorio: () => { const L = lacunas(), R = conferencia(), F = frases(L), tot = L.reduce((s, x) => s + x.total, 0), er = R.flatMap(r => r.itens.filter(i => i.nivel === 'erro').map(i => ({ ...i, p: r.p })));
   if (!Object.keys(S.escala).length) return `<section><h1>O relatório sai da escala</h1><p class="sub">Monte a escala para gerar o PDF com o nome do seu negócio.</p>${proximo('escala', 'Ir para a escala')}</section>`;
   const contr = S.pess.filter(p => p.tipo !== 'socio').reduce((s, p) => s + p.horas, 0);
   return `<section><div class="gr"><h1>${esc(S.neg.nome || 'Relatório da escala')}</h1><p class="sub">${esc(segNome())}. Escala ${cfg().semanas > 1 ? 'de duas semanas, com domingo de folga alternado' : 'semanal'}.</p></div>
+${resumoCad()}
 <div class="resumo"><div><strong>${S.pess.length}</strong><span>pessoas</span></div><div><strong>${dec(contr)}h</strong><span>contratadas por semana</span></div><div><strong>${dec(contr * 5)}h</strong><span>por mês, na base da folha</span></div><div><strong>${tot >= 1 ? hm(tot) : '0h'}</strong><span>sem cobertura por semana</span></div><div><strong>${er.length}</strong><span>pontos fora da regra</span></div></div>
 <div class="gr c2"><label>Primeira segunda-feira da escala<input type="date" id="inicio" value="${S.inicio || ''}" data-c="inicio"></label></div>
 <label class="ck"><input type="checkbox" id="indiv" data-c="indiv" ${S.indiv ? 'checked' : ''}><span>Incluir uma folha por funcionário, com espaço para assinatura</span></label>
-<div class="lin"><button class="b p" data-a="pdf" ${ui.ocup ? 'disabled' : ''}>Baixar o PDF</button></div>${aviso()}
+${aviso()}
 <div class="gr"><h2>Horário de cada pessoa</h2><p class="sub">Copie e envie pelo WhatsApp.</p><ul class="lst">${S.pess.map(p => `<li><span><b>${esc(p.nome)}</b>, ${esc(S.areas.find(a => a.id === p.area)?.nome || '')}<br><span class="sub">${semanasDe(p).map((s, w) => `${cfg().semanas > 1 ? `Semana ${w + 1}: ` : ''}folga ${s.map((t, d) => t ? '' : DIAS[d].toLowerCase()).filter(Boolean).join(', ')}`).join('. ')}</span></span><button class="b" data-a="copiar" data-i="${p.id}">Copiar</button></li>`).join('')}</ul></div>
 ${F.length ? `<div class="gr"><h2>O que ainda precisa de solução</h2><ul class="lst">${F.slice(0, 8).map(f => `<li><span>${esc(f.txt)}</span></li>`).join('')}</ul></div>` : ''}
 ${CTA()}</section>`; }
@@ -268,14 +269,15 @@ ${r.mix ? `<p><b>Outra opção:</b> ${r.mix.cheios ? pl(r.mix.cheios, 'pessoa', 
 }
 function cartao(p) {
   const ab = ui.pes === p.id, alvo = Motor.alvoDia(p), c = p.turno && Motor.conta(p.turno), at = `data-i="${p.id}"`;
-  return `<div class="pes"><div class="cab"><div><b>${esc(p.nome)}</b><br><span class="sub">${TIPOS[p.tipo]}${p.tipo === 'socio' ? '' : `, ${dec(p.horas)}h por semana (${dec(p.horas * 5)}h na folha)`}. ${p.modo === 'fixo' && p.turno ? faixaTxt(p.turno) : p.tipo === 'socio' ? 'O tempo todo em que a casa abre, sem intervalo obrigatório' : completo() ? 'O app sugere o horário' : 'Horário ainda não informado'}</span></div><button class="b" data-a="abrePes" ${at} aria-expanded="${ab}">${ab ? 'Fechar' : 'Editar'}</button></div>
+  const semH = !completo() && p.tipo !== 'socio' && !S.escala[p.id], ruim = p.turno && !valido(p.turno) && (p.modo === 'fixo' || !completo());
+  return `<div class="pes" id="pc${p.id}"><div class="cab"><div><b>${esc(p.nome)}</b>${ruim ? ' <span class="tag erro">Horário com erro</span>' : semH ? ' <span class="tag falta">Falta lançar o horário</span>' : ''}<br><span class="sub">${TIPOS[p.tipo]}${p.tipo === 'socio' ? '' : `, ${dec(p.horas)}h por semana (${dec(p.horas * 5)}h na folha)`}. ${p.modo === 'fixo' && p.turno ? faixaTxt(p.turno) : p.tipo === 'socio' ? 'O tempo todo em que a casa abre, sem intervalo obrigatório' : completo() ? 'O app sugere o horário' : 'Horário ainda não informado'}</span></div><button class="b" data-a="abrePes" ${at} aria-expanded="${ab}">${ab ? 'Fechar' : 'Editar'}</button></div>
 ${ab ? `<div class="gr"><div class="gr c2"><label>Nome<input id="pn${p.id}" value="${esc(p.nome)}" data-c="p.nome" ${at}></label><label>Área<select id="pa${p.id}" data-c="p.area" ${at}>${S.areas.map(a => `<option value="${a.id}" ${a.id === p.area ? 'selected' : ''}>${esc(a.nome)}</option>`).join('')}</select></label>
 <label>Contrato<select id="pt${p.id}" data-c="p.tipo" ${at}>${Object.entries(TIPOS).map(([k, v]) => `<option value="${k}" ${k === p.tipo ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
 ${p.tipo === 'parcial' || p.tipo === 'especial' ? `<label>Horas por semana<input type="number" min="4" max="${p.tipo === 'parcial' ? 30 : S.limite}" id="ph${p.id}" value="${p.horas}" data-c="p.horas" ${at}></label><label>Dias por semana<input type="number" min="1" max="5" id="pd${p.id}" value="${p.dias}" data-c="p.dias" ${at}></label>` : ''}</div>
 ${p.tipo === 'parcial' ? '<p class="sub">Tempo parcial vai até 30h por semana, sem hora suplementar.</p>' : p.tipo === 'especial' ? '<p class="sub">Para categorias com limite próprio: fisioterapeuta, 30h; técnico em radiologia, 24h; ou o que a convenção definir.</p>' : p.tipo === 'socio' ? '<p class="sub">Sócio não tem limite de horas, folga nem intervalo obrigatórios. O app só tira dele o que você marcar aqui.</p>' : ''}
 ${completo() ? '' : '<p class="sub">Horário de trabalho</p>'}<div class="chips"${completo() || p.tipo === 'socio' ? '' : ' hidden style="display:none"'}><button class="chip" aria-pressed="${p.modo === 'auto'}" data-a="modo" data-v="auto" ${at}>${p.tipo === 'socio' ? 'O tempo todo em que abre' : 'O app sugere o horário'}</button><button class="chip" aria-pressed="${p.modo === 'fixo'}" data-a="modo" data-v="fixo" ${at}>Eu defino o horário</button></div>
 ${p.modo === 'fixo' || !completo() && p.tipo !== 'socio' ? `<div class="gr c2">${[['in', 'Entrada'], ['bs', p.tipo === 'socio' ? 'Sai para o intervalo (opcional)' : 'Sai para o intervalo'], ['be', p.tipo === 'socio' ? 'Volta do intervalo (opcional)' : 'Volta do intervalo'], ['out', 'Saída']].map(([k, r]) => hora('t' + k + p.id, p.turno?.[k], r, `data-c="t.${k}" ${at}`)).join('')}</div>
-<div class="lin">${p.tipo === 'socio' ? '' : `<button class="b" data-a="fecha" ${at}>Ajustar a saída para ${hm(alvo)}</button>`}${c ? `<span class="sub">${hm(c.computado)} por dia${c.noturno ? `, com hora noturna reduzida (${hm(c.relogio)} no relógio)` : ''}</span>` : ''}</div>` : ''}
+${ruim ? '<p class="campo-msg erro">A saída precisa ser depois da entrada, e o intervalo fica entre as duas.</p>' : ''}<div class="lin">${p.tipo === 'socio' ? '' : `<button class="b" data-a="fecha" ${at}>Ajustar a saída para ${hm(alvo)}</button>`}${c ? `<span class="sub">${hm(c.computado)} por dia${c.noturno ? `, com hora noturna reduzida (${hm(c.relogio)} no relógio)` : ''}</span>` : ''}</div>` : ''}
 <div><p class="sub" style="margin-bottom:6px">${p.tipo === 'socio' ? 'Dias em que não trabalha. Sem marcar nada, o app conta com o dono em todos os dias abertos.' : completo() ? 'Dias em que não pode trabalhar' : 'Dias de folga. Marque pelo menos dois, contando os dias em que a casa fecha.'}</p>${chipsDias(p.naoTrabalha, `data-a="nao" ${at}`, cfg().aberto)}</div>
 <div class="lin">${completo() ? '' : `<button class="b p" data-a="lancar" ${at} ${p.turno ? valido(p.turno) ? '' : 'disabled' : p.tipo === 'socio' ? '' : 'disabled'}>Lançar na escala</button>`}<button class="b l" data-a="apagarPes" ${at}>Remover ${esc(p.nome)}</button></div>${completo() ? '' : aviso()}</div>` : ''}</div>`;
 }
@@ -345,6 +347,8 @@ const apBase = () => S.apoio || (S.apoio = { dono: false, dias: [], areas: [], a
 /* ---------- ações ---------- */
 const acao = { ...guia.acao, ...mes.acao,
   irEscala() { ir('escala'); }, sair() { Ponte.manda('sair'); },
+  seguir(b) { const m = motivoP(rota()); if (m) { atualizaBarra(); return; } ir(b.dataset.v); },
+  vaiFalta(b) { const h = b.dataset.v; ui.alvo = b.dataset.alvo || (b.dataset.i ? 'pc' + b.dataset.i : null); if (b.dataset.i) ui.pes = b.dataset.i; if (rota() === h) { render(); vaiAlvo(); } else location.hash = h; },
   lancar(b) { const p = pes(b), W = cfg().semanas, jd = Motor.necessidade(S.areas.find(a => a.id === p.area), cfg().aberto).map(Motor.janela), so = p.tipo === 'socio' && !(p.modo === 'fixo' && p.turno); muda(() => { if (!so) p.modo = 'fixo'; S.escala[p.id] = Array.from({ length: W }, () => S.horas.map((h, d) => !h.ab || p.naoTrabalha.includes(d) ? null : so ? jd[d] && { in: jd[d][0], out: jd[d][1], bs: null, be: null } : clone(p.turno))); }, { desenha: false }); const e = Motor.regras(p, semanasDe(p), cfg()).itens.filter(i => i.nivel === 'erro').map(i => i.msg); ui.msg = `${p.nome}: horário lançado na escala.` + (e.length ? ` Atenção: ${[...new Set(e)].join('; ')}.` : ''); render(); },
   apDia(b) { muda(() => liga(apBase().dias, +b.dataset.d), { velha: true }); }, apArea(b) { muda(() => liga(apBase().areas, b.dataset.i), { velha: true }); }, apAjuda(b) { muda(() => liga(apBase().ajuda, b.dataset.i), { velha: true }); },
   desfazer() { if (hist.length) { S = JSON.parse(hist.pop()); guarda(); render(); } },
@@ -408,22 +412,99 @@ $('tela').addEventListener('change', e => { const el = e.target; if (el.dataset.
 $('tela').addEventListener('focusout', e => { if (e.target.dataset.sujo) { clearTimeout(tR); tR = setTimeout(render, 220); } });
 $('arq').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const n = JSON.parse(await f.text()); if (n.v !== 1 || !Array.isArray(n.areas) || !Array.isArray(n.pess) || !Modelos[n.neg?.seg]) throw 0; muda(() => { S = n; }); } catch { ui.msg = 'Este arquivo não é uma escala salva pelo Ápice Equipes.'; render(); } });
 
+/* ---------- passo a passo: barra de progresso, "o que falta", Voltar/Continuar fixos e "Salvo ✓" (só tela; dados e cálculo iguais) ---------- */
+const PP = [['negocio', 'Negócio', 'i-empresa'], ['areas', 'Áreas', 'i-setores'], ['equipe', 'Equipe', 'i-equipe'], ['escala', 'Escala', 'i-escala'], ['mes', 'Mês', 'i-mes'], ['relatorio', 'Relatório', 'i-relatorio']];
+const PA = [['Negócio', 'i-empresa'], ['Horário', 'i-relogio'], ['Equipe', 'i-equipe'], ['Você', 'i-dono'], ['Pico', 'i-pico'], ['Conferir', 'i-lista'], ['Pronta', 'i-escala']];
+const PT = [['Contar', 'i-msg'], ['Conferir', 'i-lista'], ['Pronta', 'i-escala']];
+const ehP = r => PP.some(x => x[0] === r), ehA = r => ['conta', 'guia', 'entendi', 'pronta'].includes(r);
+const dmA = a => Motor.demanda(a, cfg().aberto).semana, diaRuim = () => S.horas.findIndex(h => h.ab && h.de === h.ate), montada = () => Object.keys(S.escala).length > 0;
+function faltas() {
+  const ab = S.horas.filter(h => h.ab).length, dr = diaRuim(), semQ = S.areas.filter(a => !dmA(a)), eq = pessOp(), op = eq.filter(p => p.tipo !== 'socio');
+  const precisa = S.areas.reduce((t, a) => { const r = S.dim[a.id], m = dmA(a); return t + (r && r.chave === chaveDim(a) && r.n ? r.n : m ? Math.max(1, Math.ceil(m / 60 / S.limite)) : 0); }, 0);
+  const vaz = S.areas.find(a => dmA(a) && !daArea(a.id).length), semH = completo() ? [] : op.filter(p => !S.escala[p.id]);
+  return [
+    { k: 'negocio', t: 'Negócio', ok: ab > 0 && dr < 0, txt: !ab ? 'Marque os dias em que a casa abre' : dr >= 0 ? `${DIAL[dr]}: fecha na mesma hora em que abre` : `Aberto ${pl(ab, 'dia', 'dias')} por semana`, h: 'negocio', alvo: 'dias' },
+    { k: 'areas', t: 'Áreas', ok: !semQ.length, txt: semQ.length ? `${semQ.map(a => a.nome).join(', ')}: falta dizer quantas pessoas` : `${pl(S.areas.length, 'área', 'áreas')} com quantidade de pessoas`, h: 'areas', alvo: semQ[0] && 'ar' + semQ[0].id },
+    { k: 'pessoas', t: 'Pessoas', ok: eq.length > 0 && !vaz && eq.length >= precisa, txt: `${eq.length} de ${precisa} ${precisa === 1 ? 'necessária' : 'necessárias'}${vaz ? ` · ${vaz.nome} sem ninguém` : ''}`, h: 'equipe', alvo: 'eq' + (vaz || S.areas[0])?.id },
+    { k: 'horarios', t: 'Horários', ok: S.pess.length > 0 && !semH.length, txt: !S.pess.length ? 'Depois de cadastrar a equipe' : completo() ? 'O app sugere o horário de cada pessoa' : `${op.length - semH.length} de ${pl(op.length, 'pessoa', 'pessoas')} com horário lançado`, h: 'equipe', pes: semH[0]?.id },
+    { k: 'escala', t: 'Escala', ok: montada() && !(S.velha && completo()), txt: !montada() ? 'Ainda não montada' : S.velha && completo() ? 'Você mudou algo depois: monte de novo' : 'Montada', h: 'escala' }];
+}
+const okPassos = () => { const F = faltas(); return { negocio: F[0].ok, areas: F[1].ok, equipe: F[2].ok && F[3].ok, escala: F[4].ok, mes: F[4].ok, relatorio: F[4].ok }; };
+function motivoP(r) {
+  if (r === 'negocio') { const d = diaRuim(); return !S.horas.some(h => h.ab) ? 'Marque pelo menos um dia em que a casa abre.' : d >= 0 ? `${DIAL[d]}: a hora de fechar é igual à de abrir.` : ''; }
+  if (r === 'areas') return S.areas.some(dmA) ? '' : 'Diga quantas pessoas pelo menos uma área precisa.';
+  if (r === 'equipe') return S.pess.length ? '' : 'Cadastre pelo menos uma pessoa.';
+  if (r === 'escala') return montada() ? '' : completo() ? 'Toque em Montar a escala, acima.' : 'Lance o horário de pelo menos uma pessoa.';
+  return '';
+}
+const tipoMsg = t => /^(Marque|Diga|Cadastre|Lance|Toque|Escolha|Responda)/.test(t) ? 'falta' : 'erro';
+function passos(r) {
+  let L, i, sub = '';
+  if (ehP(r)) { const ok = okPassos();
+    L = PP.map(([h, t, ic]) => ({ t, ic, ok: ok[h], el: `a href="#${h}"` })); i = PP.findIndex(x => x[0] === r); }
+  else if (ehA(r)) { const E = guia.estado(), pronta = !!S.guia && montada();
+    if (r === 'conta' || E.texto) { L = PT.map(([t, ic], k) => ({ t, ic, ok: [E.frase, !E.falta, pronta][k], el: ['button data-a="gConta"', 'a href="#entendi"', pronta ? 'a href="#pronta"' : ''][k] })); i = r === 'conta' ? 0 : r === 'pronta' && pronta ? 2 : 1; if (r === 'guia') sub = 'respondendo: ' + PA[E.passo - 1][0].toLowerCase(); }
+    else { L = PA.map(([t, ic], k) => ({ t, ic, ok: k < 5 ? E.feito(k + 1) : pronta, el: k < 5 ? `button data-a="gPasso" data-v="${k + 1}"` : k === 5 ? 'a href="#entendi"' : pronta ? 'a href="#pronta"' : '' })); i = r === 'guia' ? E.passo - 1 : r === 'entendi' ? 5 : pronta ? 6 : E.passo - 1; } }
+  else return '';
+  const n = L.length, pr = L.slice(i + 1).map(x => x.t);
+  return `<nav class="passos" aria-label="Progresso"><p class="passos-txt"><b>Passo ${i + 1} de ${n}</b><span class="atual-nome">${L[i].t}${sub ? ` <span class="sub">(${sub})</span>` : ''}</span><span class="prox">${pr.length ? 'Depois: ' + pr.join(' · ') : 'Último passo'}</span></p>
+<div class="trilho" role="progressbar" aria-label="Progresso: passo ${i + 1} de ${n}" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${i + 1}"><i style="width:${((i + 1) / n * 100).toFixed(1)}%"></i></div>
+<ol>${L.map((x, k) => { const c = k === i ? 'atual' : x.ok ? 'ok' : k < i ? 'falta' : 'depois', tag = k === i || !x.el ? 'span' : x.el.split(' ')[0], dentro = `<span class="bola">${c === 'ok' ? '<svg class="i"><use href="#i-ok"/></svg>' : c === 'falta' ? '!' : `<svg class="i"><use href="#${x.ic}"/></svg>`}</span><span class="nome">${x.t}</span><span class="vh">${c === 'ok' ? ' (concluído)' : c === 'falta' ? ' (falta)' : c === 'atual' ? ' (passo atual)' : ''}</span>`;
+    return `<li class="${c}"><${k === i || !x.el ? 'span' : x.el}${k === i ? ' aria-current="step"' : ''}>${dentro}</${tag}></li>`; }).join('')}</ol></nav>`;
+}
+const PROX = { negocio: 'areas', areas: 'equipe', equipe: 'escala', escala: 'mes', mes: 'relatorio' }, ANT = { negocio: 'inicio', areas: 'negocio', equipe: 'areas', escala: 'equipe', mes: 'escala', relatorio: 'mes' };
+function barra(r) {
+  let b;
+  if (ehP(r)) { const m = motivoP(r), oc = ui.ocup ? 'disabled' : '';
+    b = { volta: `<a class="b" href="#${ANT[r]}">Voltar</a>`, motivo: m,
+      vai: r === 'relatorio' ? (montada() ? `<button class="b p" id="seguir" data-a="pdf" ${oc}>Baixar o PDF</button>` : `<a class="b p" id="seguir" href="#escala">Ir para a escala</a>`)
+        : r === 'equipe' && completo() && (!montada() || S.velha) ? `<button class="b p" id="seguir" data-a="montarIr" ${oc || m ? 'disabled' : ''}>Montar a escala</button>`
+        : `<button class="b p" id="seguir" data-a="seguir" data-v="${PROX[r]}" ${m ? 'disabled' : ''}>Continuar: ${PP.find(x => x[0] === PROX[r])[1]}</button>` }; }
+  else if (ehA(r)) b = guia.barra(r);
+  if (!b) return '';
+  return `<div class="barra"><p class="motivo ${tipoMsg(b.motivo || '')}" id="motivo" role="status"${b.motivo ? '' : ' hidden'}>${esc(b.motivo || '')}</p><div class="bts">${b.volta}${b.vai}</div></div>`;
+}
+// depois de digitar (sem redesenhar a tela): liga ou desliga o Continuar e troca o motivo
+function atualizaBarra() {
+  const r = rota(), m = ehP(r) ? motivoP(r) : guia.motivo(r), b = $('seguir'), e = $('motivo'), g = $('motivoG');
+  if (b && b.dataset.a !== 'pdf' && b.dataset.a !== 'gLer' && b.dataset.a !== 'gMontar' && b.dataset.a !== 'gPasso' && b.tagName === 'BUTTON') b.disabled = !!m || !!ui.ocup;
+  for (const x of [e, g]) if (x) { x.textContent = m; x.hidden = !m; x.classList.remove('falta', 'erro'); x.classList.add(tipoMsg(m)); }
+}
+function painelFalta() {
+  const F = faltas(), n = F.filter(f => !f.ok).length;
+  if (ui.faltaAberta == null) ui.faltaAberta = false;
+  return `<details class="faltas${n ? '' : ' tudo'}" id="faltas"${ui.faltaAberta ? ' open' : ''}><summary><span class="pontos" aria-hidden="true">${F.map(f => `<i class="${f.ok ? 'ok' : 'falta'}"></i>`).join('')}</span><b>${n ? `Falta${n > 1 ? 'm' : ''} ${n} ${n > 1 ? 'itens' : 'item'} para gerar a escala` : 'Tudo pronto para a escala'}</b><span class="abre">${ui.faltaAberta ? 'Fechar' : 'Ver'}</span></summary>
+<ul>${F.map(f => `<li class="${f.ok ? 'ok' : 'falta'}"><button data-a="vaiFalta" data-v="${f.h}" data-k="${f.k}"${f.alvo ? ` data-alvo="${f.alvo}"` : ''}${f.pes ? ` data-i="${f.pes}"` : ''}><span class="st" aria-hidden="true">${f.ok ? '✓' : '!'}</span><span class="tx"><b>${f.t}</b><span>${esc(f.txt)}</span></span><span class="vai" aria-hidden="true">›</span><span class="vh">${f.ok ? 'concluído' : 'falta'}</span></button></li>`).join('')}</ul></details>`;
+}
+function resumoCad() {
+  const ab = S.horas.map((h, d) => h.ab ? `${DIAS[d]} ${relogio(h.de)}–${relogio(h.ate)}` : '').filter(Boolean), it = [
+    ['negocio', 'Negócio', `${esc(S.neg.nome || 'Sem nome')} · ${esc(segNome())}<br>${ab.join(', ')}`],
+    ['areas', 'Áreas', S.areas.map(a => esc(a.nome)).join(', ')],
+    ['equipe', 'Equipe', S.areas.map(a => `${esc(a.nome)}: ${daArea(a.id).map(p => esc(p.nome)).join(', ') || 'ninguém'}`).join('<br>')],
+    ['escala', 'Escala', S.velha && completo() ? 'Você mudou algo depois da última montagem.' : `${cfg().semanas > 1 ? 'Duas semanas' : 'Uma semana'}, ${pl(S.pess.length, 'pessoa', 'pessoas')}`]];
+  return `<div class="gr resumo-cad"><h2>O que você cadastrou</h2><ul class="lst ent">${it.map(([h, t, v]) => `<li class="okk"><span class="st" aria-hidden="true">✓</span><span><b>${t}</b><br>${v}</span><a class="b" href="#${h}">Editar</a></li>`).join('')}</ul></div>`;
+}
+function vaiAlvo() { const a = ui.alvo; ui.alvo = null; const e = a && $(a); if (!e) return false; e.scrollIntoView({ block: 'center' }); e.classList.add('pisca'); setTimeout(() => e.classList.remove('pisca'), 1800); return true; }
+let tS, carregou = false;
+function salvo() { const e = $('estado'); if (!carregou || !e) return; e.textContent = Ponte.demo ? 'Exemplo: não salva' : 'Salvo ✓'; e.className = Ponte.demo ? 'salvo demo' : 'salvo'; clearTimeout(tS); tS = setTimeout(() => { e.textContent = ''; }, 2200); }
 const rota = () => { const h = location.hash.slice(1); return telas[h] && (completo() || !TELAS_PAGAS.includes(h)) ? h : 'inicio'; };
 function ir(h) { if (rota() === h) render(); else location.hash = h; }
 function render() {
   const f = document.activeElement?.id, rx = document.querySelector('.scroll')?.scrollLeft || 0, r = rota();
   const msgA = ui.acesso ? `<p class="nota ${ui.acesso.bom ? 'bem' : 'olho'}" role="status" id="acessoMsg" style="flex-basis:100%">${esc(ui.acesso.t)}</p>` : '', trancado = !ACESSO.tem();
   document.body.classList.toggle('trancado', trancado); guia.solta();
-  if (trancado) { $('teste').innerHTML = msgA; $('tela').innerHTML = telaCompra(); $('tituloTela').textContent = 'Escala 5×2'; return; }
+  if (trancado) { $('passos').innerHTML = $('barra').innerHTML = ''; document.body.classList.remove('com-passos'); $('teste').innerHTML = msgA; $('tela').innerHTML = telaCompra(); $('tituloTela').textContent = 'Escala 5×2'; return; }
   $('teste').innerHTML = `<span>Versão:</span>${[['essencial', 'Essencial'], ['completo', ACESSO.comprado() === 'completo' ? 'Completo' : 'Completo · + R$ 20']].map(([k, t]) => `<button data-a="plano" data-v="${k}" aria-pressed="${Ponte.plano === k}">${t}</button>`).join('')}${msgA}`;
-  $('tela').innerHTML = telas[r](); guia.depois(); $('undo').disabled = !hist.length; $('tituloTela').textContent = TITULOS[r] || 'Escala 5×2'; consultor();
-  document.querySelectorAll('nav a').forEach(a => a.hash === '#' + r || r === 'pronta' && a.hash === '#escala' ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  const pas = passos(r); $('passos').innerHTML = pas; $('barra').innerHTML = barra(r); document.body.classList.toggle('com-passos', !!pas);
+  $('tela').innerHTML = (['negocio', 'areas', 'equipe', 'escala'].includes(r) ? painelFalta() : '') + telas[r](); guia.depois(); $('undo').disabled = !hist.length; $('tituloTela').textContent = TITULOS[r] || 'Escala 5×2'; consultor();
+  const ok = okPassos(); document.querySelectorAll('nav a').forEach(a => { a.hash === '#' + r || r === 'pronta' && a.hash === '#escala' ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); const h = a.hash.slice(1); a.classList.toggle('ok', !!ok[h]); a.classList.toggle('falta', h in ok && !ok[h] && PP.findIndex(x => x[0] === h) < PP.findIndex(x => x[0] === r)); });
   const s = document.querySelector('.scroll'); if (s) s.scrollLeft = rx; if (f && f !== 'undo') $(f)?.focus({ preventScroll: true });
 }
-addEventListener('hashchange', () => { if (!S) return; ui.msg = ''; ui.acesso = null; render(); scrollTo(0, 0); });
+addEventListener('hashchange', () => { if (!S) return; ui.msg = ''; ui.acesso = null; render(); if (!vaiAlvo()) scrollTo(0, 0); });
+$('tela').addEventListener('toggle', e => { if (e.target.id === 'faltas') { ui.faltaAberta = e.target.open; const a = e.target.querySelector('.abre'); if (a) a.textContent = e.target.open ? 'Fechar' : 'Ver'; } }, true);
 // escalas salvas antes desta regra: o app preenchia horário e intervalo de sócio sozinho
 function semPausaSocio() { if (S.soc) return; S.pess.filter(p => p.tipo === 'socio').forEach(p => { const t = p.turno; if (t) { if (t.bs != null && Motor.conta(t).computado === Motor.alvoDia(p)) { p.modo = 'auto'; p.turno = null; } else { t.bs = t.be = null; } } (S.escala[p.id] || []).forEach(s => s.forEach(x => { if (x) x.bs = x.be = null; })); S.velha = true; }); }
-function comeca(d) { S = d?.S?.v === 1 ? d.S : Ponte.demo ? clone(Exemplo) : novo('rua'); hist = []; ui.msg = ''; semPausaSocio(); guia.volta(d?.g || null); $('onde').textContent = Ponte.demo ? 'Este é um exemplo: nada do que você mudar aqui fica salvo.' : 'Os dados ficam salvos só neste aparelho.'; render(); guarda(); }
+function comeca(d) { S = d?.S?.v === 1 ? d.S : Ponte.demo ? clone(Exemplo) : novo('rua'); hist = []; ui.msg = ''; semPausaSocio(); guia.volta(d?.g || null); $('onde').textContent = Ponte.demo ? 'Este é um exemplo: nada do que você mudar aqui fica salvo.' : 'Os dados ficam salvos só neste aparelho.'; render(); guarda(); carregou = true; }
 /* ---------- Escala 5×2: títulos, consultor e gancho de teste ---------- */
 const TITULOS = { inicio: 'Boas-vindas', negocio: 'Negócio', areas: 'Áreas', equipe: 'Equipe', escala: 'Escala', mes: 'Mês', relatorio: 'Relatório', conta: 'Monte para mim', entendi: 'Monte para mim', guia: 'Monte para mim', pronta: 'Sua escala' };
 const zap = () => { const c = typeof CONFIG !== 'undefined' ? CONFIG : {}, t = encodeURIComponent(`Olá, Flávio! Usei o app Escala 5×2${S?.neg.nome ? ` para a ${S.neg.nome}` : ''} e quero agendar uma consultoria (R$ 250/h).`); return c.agenda || (c.whatsapp ? `https://wa.me/${c.whatsapp}?text=${t}` : '#'); };
